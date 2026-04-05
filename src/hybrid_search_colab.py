@@ -1,0 +1,560 @@
+# ==============================================================================
+# 🚀 MINI-README: ¿QUÉ HACE EXACTAMENTE ESTE SCRIPT?
+# Este es un Motor de Búsqueda Académica Híbrida (Retrieve & Re-Rank). Su misión es
+# ingerir miles de exportaciones masivas sucias (CSVs de Scopus, EBSCO, WoS), limpiarlas,
+# y usar Inteligencia Artificial (BM25 + SBERT + Cross-Encoders) para leer los
+# resúmenes (abstracts) y rankear exclusivamente los papers más útiles para tu tesis,
+# ahorrándote muchísimas horas de lectura humana e identificando la literatura exacta que buscas.
+# ==============================================================================
+
+# ==============================================================================
+# 🚨 PASO 0: CAMBIO DE ENTORNO A GPU Y PREPARACIÓN DEL SCRIPT (¡LEER ANTES DE EJECUTAR!)
+# ==============================================================================
+# 1. ENTORNO GPU: Antes de presionar cualquier botón de "Play", debes activar la GPU:
+#    - Ve al menú superior de Colab -> "Entorno de ejecución".
+#    - Clic en "Cambiar tipo de entorno de ejecución".
+#    - En "Acelerador de hardware", selecciona "T4 GPU" (o similar) y dale a Guardar.
+#    (Si omites esto, el escaneo profundo tardará horas en lugar de segundos).
+#
+# 2. CONFIGURACIÓN (BLOQUE 2): No corras el código ciegamente. Baja en este mismo
+#    texto hasta encontrar el "BLOQUE 2: CONFIGURACIÓN DEL TARGET" y reemplaza el
+#    texto que está entre las comillas triples en la variable `thesis_target`.
+#    Utiliza a ChatGPT o Claude para obtener el mejor 'thesis_target' posible
+#    tal como se indica abajo.
+#
+# 3. CAPACIDAD DE CSVs: Puedes subir tantos archivos CSV como quieras sin miedo.
+#    El sistema soporta hasta ~50,000 artículos combinados en una T4 gratuita
+#    de Colab sin problemas de memoria. Para una tesis típica (500-5,000 papers),
+#    el procesamiento tomará solo segundos. Con volúmenes extremos (50,000+),
+#    la fase SBERT puede escalar a ~5-10 minutos (las demás fases no se afectan).
+#
+# 4. FORMATO: Exporta tus resultados de Scopus, EBSCO, Web of Science, etc.
+#    en formato CSV. Es el único formato compatible con este sistema.
+#    Otros formatos (.xlsx, .ris, .bib) NO son compatibles.
+# ==============================================================================
+
+# ==============================================================================
+# 🚀 SISTEMA DE BÚSQUEDA "STATE OF THE ART" (RETRIEVE & RE-RANK)
+# ==============================================================================
+# BLOQUE 1: INSTALACIÓN DE DEPENDENCIAS E IMPORTACIONES
+# ==============================================================================
+!pip install -q sentence-transformers pandas numpy rank_bm25 itables plotly tqdm openpyxl
+
+import pandas as pd
+import numpy as np
+import io
+import re
+import time
+import torch
+from google.colab import files
+from sentence_transformers import SentenceTransformer, CrossEncoder, util
+from rank_bm25 import BM25Okapi
+from IPython.display import display, HTML
+import plotly.express as px
+from itables import init_notebook_mode, show
+from tqdm.auto import tqdm
+
+init_notebook_mode(all_interactive=True)
+
+# Helper UI: Banners Modernos (B2B Premium Style)
+def print_banner(text, color="#1E40AF", icon="🚀"):
+    # {color}1A inyecta el fondo pastel dinámicamente con ~10% de opacidad del propio color
+    display(HTML(f"""
+    <div style="background-color: {color}1A; border-left: 4px solid {color}; padding: 16px 20px; border-radius: 8px; font-family: inherit; margin: 20px 0 10px 0; display: flex; align-items: center; gap: 12px;">
+        <span style="font-size: 1.4em; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));">{icon}</span>
+        <h3 style="margin: 0; color: {color}; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">{text}</h3>
+    </div>
+    """))
+
+# ==============================================================================
+# BLOQUE 2: CONFIGURACIÓN DEL TARGET DE INVESTIGACIÓN (Tesis)
+# ==============================================================================
+# 🚨🚨🚨 INSTRUCCIÓN CRÍTICA DE MÁXIMA IMPORTANCIA 🚨🚨🚨
+# El 'thesis_target' es el ALMA de este sistema. Si este texto es malo, los resultados serán mediocres.
+# NO redactes esto a mano como si fuera Google. Sigue ESTRICTAMENTE estas reglas matemáticas:
+#
+# REGLA 1: LONGITUD EXACTA (Evita el Truncamiento)
+# El texto DEBE tener entre 50 y 250 palabras (Un párrafo).
+# - Si superas las 300 palabras (~384 tokens), la IA SBERT cortará el texto y juzgará a ciegas.
+# - Si es muy corto, pierdes potencial de encontrar sinónimos.
+#
+# REGLA 2: DENSIDAD TÉCNICA (Evita la Dilución BM25)
+# Cero palabras de relleno ("En esta tesis quiero...", "La historia de la empresa...").
+# Si pones basura léxica, el modelo BM25 posicionará papers basura.
+# Solo usa: Variables medibles, nombres de metodologías, técnicas exactas, contexto industrial (EN INGLÉS).
+#
+# 🤖 MÉTODO RECOMENDADO (PROMPT PARA CHATGPT/CLAUDE):
+# Sube tu protocolo de tesis a una IA y pégale exactamente esto:
+# "Lee mi tesis y resume TODA la esencia técnica, el problema, el marco metodológico y las variables
+# medibles en un ÚNICO párrafo denso de 150 palabras, en inglés. Escríbelo estructurado narrativa
+# y semánticamente para ser ingerido por modelos SBERT-BiEncoder. Omite introducciones triviales,
+# ve directo a algoritmos, industria, y métricas de optimización."
+# ==============================================================================
+thesis_target = """
+Inventory management in metalworking SME (Make to Order - MTO). Reduce urgent purchases and rush deliveries.
+Stochastic demand, custom manufacturing, aluminum profiles, glass.
+Discrete event simulation, safety stock, reorder point, periodic review policy (R, s, S), min-max inventory.
+Cost-benefit analysis, overstock, stockouts, supply chain optimization.
+"""
+
+# ==============================================================================
+# BLOQUE 2.5: SELECTOR CENTRAL DE INTELIGENCIA DE RANKING (Antes de arrancar)
+# ==============================================================================
+# @markdown ### 🤖 Arquitectura Neuronal (Cross-Encoder)
+modelo_ranking = "cross-encoder/ms-marco-MiniLM-L-6-v2 (~2s | INGENIER\u00cdA | Algoritmos y Operaciones Exactas)" # @param ["cross-encoder/ms-marco-MiniLM-L-6-v2 (~2s | INGENIER\u00cdA | Algoritmos y Operaciones Exactas)", "mixedbread-ai/mxbai-rerank-large-v1 (~20s | NEGOCIOS | Administraci\u00f3n y Mercado)", "BAAI/bge-reranker-base (~15s | CIENCIAS SOCIALES | Letras y Conceptos)", "BAAI/bge-reranker-v2-m3 (~30s | MEDICINA | Abstracci\u00f3n Cl\u00ednica)"]
+
+# @markdown ---
+# @markdown <div style="font-size: 11px; color: #666; line-height: 1.4;">
+# @markdown <b>📚 TAXONOMÍA DE ARQUITECTURAS MULTI-DISCIPLINARES</b><br>
+# @markdown El sistema cuenta con un selector de cuádruple arquitectura iterativa. Los modelos operan en una Escalera de Abstracción:<br>
+# @markdown <b>[1] ⚙️ INGENIERÍA (ms-marco)</b> &bull; <i>Especialidad:</i> Alta coincidencia operativa ("Buscador Avanzado"). Implacable buscando ecuaciones exactas y operaciones explícitas (Ej. EOQ, Odoo). <i>Uso Obligatorio:</i> Tesis correlacionales clásicas donde la presencia de la Variable Exacta dictamina la utilidad del paper.<br>
+# @markdown <b>[2] 💼 NEGOCIOS (mxbai-large)</b> &bull; <i>Especialidad:</i> Adaptabilidad semántica general. Interpola increíblemente bien conceptos abstractos con lenguaje corporativo y de startups.<br>
+# @markdown <b>[3] 🧠 CIENCIAS SOCIALES (bge-base)</b> &bull; <i>Especialidad:</i> Densidad cualitativa media. Destaca ante tesis que evalúan dinámicas abstractas mitigando el sobre-peso numérico y literal.<br>
+# @markdown <b>[4] ⚕️ MEDICINA (Avanzado Súper-Abstracto)</b> &bull; <i>Especialidad:</i> Máxima asociación semántica mundial. Logra relacionar un cuadro general asumiendo contextos complejísimos. No usar para variables matemáticas exactas.<br>
+# @markdown <br>
+# @markdown <b>💡 CONCEPTOS CRÍTICOS (¡Leer para evitar destruir tus resultados!)</b><br>
+# @markdown <b>1. La Paradoja de la IA (Analogía de la Ferretería):</b> Existe el falso mito de que el modelo "más avanzado o complejo" siempre es mejor. Si le pides a Ingeniería un "Tornillo de 5mm", te traerá exactamente un clavo de esa medida (Rígido). Si se lo pides al modelo más Abstracto, la IA interpretará tu necesidad de "unir bloques" y podría traerte "Pegamento Termoplástico". Por tanto, en tesis de Ingeniería, usar el modelo más complejo destruye el resultado matemático al inundarlo de filosofías (ej. Lean, JIT), perdiendo la ecuación literal.<br>
+# @markdown <b>2. Polinización Cruzada:</b> Elija la red según el comportamiento que desee en su embudo, no estrictamente por su carrera. Un Administrador buscando metodologías matemáticas estrictas usará Ingeniería. Un Ingeniero investigando el estrés psicológico de sus obreros usará Ciencias Sociales.
+# @markdown </div>
+
+# ==============================================================================
+# BLOQUE 3: ETL UNIVERSAL Y RESILIENTE (Limpieza de CSVs)
+# ==============================================================================
+display(HTML("<hr>"))
+print_banner("Paso 1: Sube tus bases de datos (Scopus, EBSCO, etc.)", color="#EA4335", icon="📤")
+uploaded = files.upload()
+
+if not uploaded:
+    raise ValueError("❌ No subiste ningún archivo. Vuelve a ejecutar la celda.")
+
+dfs = []
+for filename, content in uploaded.items():
+    if not filename.endswith('.csv'): continue
+    try:
+        # Cascada de encodings: intenta UTF-8 primero, luego fallbacks para EBSCO/WoS latinos
+        df_temp = None
+        for enc in ['utf-8', 'utf-8-sig', 'latin-1', 'cp1252']:
+            try:
+                df_temp = pd.read_csv(io.BytesIO(content), encoding=enc, on_bad_lines='skip', low_memory=False)
+                break
+            except UnicodeDecodeError:
+                continue
+        if df_temp is None:
+            print(f"⚠️ No se pudo decodificar {filename}. Saltando...")
+            continue
+        df_temp.columns = df_temp.columns.str.lower().str.strip()
+        
+        df_std = pd.DataFrame()
+        col_title = next((c for c in ['title', 'article title', 'document title'] if c in df_temp.columns), None)
+        col_abs = next((c for c in ['abstract', 'summary'] if c in df_temp.columns), None)
+        col_doi = next((c for c in ['doi', 'eid'] if c in df_temp.columns), None)
+        col_authors = next((c for c in ['authors', 'author', 'creators', 'contributors', 'author full names', 'document author', 'author(s)', 'writer'] if c in df_temp.columns), None)
+        col_year = next((c for c in ['year', 'publicationdate', 'coverdate', 'publication year', 'date', 'published', 'pub year', 'fecha'] if c in df_temp.columns), None)
+        
+        df_std['title'] = df_temp[col_title] if col_title else 'N/A'
+        df_std['abstract'] = df_temp[col_abs].fillna('') if col_abs else ''
+        df_std['doi'] = df_temp[col_doi] if col_doi else "N/A"
+        df_std['authors'] = df_temp[col_authors] if col_authors else 'N/A'
+        
+        if col_year:
+            df_std['year'] = df_temp[col_year].astype(str).str.extract(r'^(\d{4})', expand=False).fillna('N/A')
+        else:
+            df_std['year'] = 'N/A'
+            
+        # --- Fallback de emergencia para el Año ---
+        # Si la columna viene vacía (como pasa a veces en Scopus), extraemos el último año mencionado en el abstract (casi siempre es el "© YYYY")
+        mask_na = df_std['year'] == 'N/A'
+        if mask_na.any():
+            def force_extract_year(text):
+                matches = re.findall(r'\b(19\d{2}|20\d{2})\b', str(text))
+                return matches[-1] if matches else 'N/A'
+            df_std.loc[mask_na, 'year'] = df_std.loc[mask_na, 'abstract'].apply(force_extract_year)
+        
+        kw_cols = [c for c in ['author keywords', 'index keywords', 'keywords'] if c in df_temp.columns]
+        df_std['all_keywords'] = df_temp[kw_cols].fillna('').astype(str).agg(' '.join, axis=1) if kw_cols else ''
+            
+        df_std['source_file'] = filename
+        dfs.append(df_std)
+    except Exception as e: 
+        print(f"❌ Error al procesar {filename}: {e}")
+
+df_master = pd.concat(dfs, ignore_index=True)
+df_master = df_master[df_master['abstract'].str.strip() != '']
+df_master = df_master.drop_duplicates(subset=['title']).reset_index(drop=True)
+df_master['corpus_text'] = df_master['title'] + " " + df_master['abstract'] + " " + df_master['all_keywords']
+
+print(f"\n📊 Artículos únicos y válidos preparados: {len(df_master)}")
+
+# ==============================================================================
+# BLOQUE 4: FASE 1 - RECUPERACIÓN MÁSIVA ("LA RED DE ARRASTRE")
+# Motivo: El Cross-Encoder explotaría si procesa mil artículos. Necesitamos
+# reducir el grupo de candidatos a los 200 mejores primero.
+# ==============================================================================
+display(HTML("<hr>"))
+print_banner("Paso 2: Ejecutando Red de Arrastre (BM25 + SBERT)", color="#FBBC05", icon="🕸️")
+display(HTML("<p><i>Buscando a los mejores candidatos iniciales (Esto es muy rápido)...</i></p>"))
+
+# --> PRE-FILTRO A: MOTOR LÉXICO (BM25)
+# Tokenización limpia: regex extrae solo palabras alfanuméricas (elimina comas, paréntesis, puntos pegados)
+tokenized_corpus = [re.findall(r'\w+', doc.lower()) for doc in df_master['corpus_text'].tolist()]
+tokenized_query = re.findall(r'\w+', thesis_target.lower())
+# Calculamos Score BM25 en todo el Pool
+bm25 = BM25Okapi(tokenized_corpus)
+df_master['Score_BM25'] = bm25.get_scores(tokenized_query)
+
+# Calculamos Score SBERT en todo el Pool al mismo tiempo
+print("Activando red SBERT (110M parámetros, 768 dimensiones). Entendiendo contextos...")
+sbert_model = SentenceTransformer('all-mpnet-base-v2') 
+target_emb = sbert_model.encode(thesis_target, convert_to_tensor=True)
+corpus_embs = sbert_model.encode(df_master['corpus_text'].tolist(), convert_to_tensor=True, batch_size=64)
+df_master['Score_SBERT'] = util.cos_sim(target_emb, corpus_embs)[0].cpu().numpy()
+
+# Liberación de memoria: SBERT ya cumplió su función, liberar ~570MB antes de cargar el Cross-Encoder
+del sbert_model, target_emb, corpus_embs
+torch.cuda.empty_cache()
+
+# AHORA rescatamos los TOP 100 con ambos puntajes ya calculados
+top_bm25 = df_master.nlargest(100, 'Score_BM25').copy()
+top_bm25['Atrapado_Por'] = '🟠 BM25 (Léxico)'
+
+top_sbert = df_master.nlargest(100, 'Score_SBERT').copy()
+top_sbert['Atrapado_Por'] = '🔵 SBERT (Semántico)'
+
+# --> CREAMOS LA "PISCINA" FINAL CRUZADA (Unión de conjuntos, borrando duplicados)
+df_pool = pd.concat([top_bm25, top_sbert]).drop_duplicates(subset=['title']).reset_index(drop=True)
+
+# Detectar visualmente si alguno fue atrapado por ambos antes de Re-Rankear
+titulos_ambos = set(top_bm25['title']).intersection(set(top_sbert['title']))
+df_pool.loc[df_pool['title'].isin(titulos_ambos), 'Atrapado_Por'] = '🟢 AMBOS Filtros'
+
+print(f"✅ La Red atrapó a {len(df_pool)} candidatos élite para que el Juez los evalúe.")
+
+# ==============================================================================
+# BLOQUE 5: FASE 2 - RE-RANKING NEURONAL ("EL GOD MODE / CROSS-ENCODER")
+# Motivo: MS-MARCO analiza palabra por palabra, texto A contra texto B.
+# Es la cúspide de la certeza, ordenando la piscina del filtro anterior.
+# ==============================================================================
+display(HTML("<hr>"))
+print_banner("Paso 3: Análisis Neuronal de Precisión (Cross-Encoder)", color="#34A853", icon="🔬")
+display(HTML("<p><i>Despertando al Jurado Supremo. El tiempo dependerá de la arquitectura que elegiste al inicio...</i></p>"))
+
+# Aislamos el string del modelo exacto (cortamos antes del primer espacio)
+modelo_elegido_id = modelo_ranking.split(" ")[0]
+
+# Cargamos el modelo en precisión completa (FP32) garantizando la ejecución de código remoto (Requisito BAAI)
+print(f"Descargando y/o Inicializando el motor: {modelo_elegido_id} ...")
+cross_encoder = CrossEncoder(modelo_elegido_id, trust_remote_code=True)
+
+# Preparamos las parejas a evaluar: [Tesis, Artículo Candidato]
+pares_evaluacion = [[thesis_target, doc] for doc in df_pool['corpus_text'].tolist()]
+
+display(HTML(f"<p><b>Evaluando matriz O(N²) para {len(df_pool)} artículos. Calculando Relevancia Verdadera...</b></p>"))
+# El CrossEncoder dispara puntajes "Logits" (-10 a +10 usualmente) y muestra barra de progreso nativa
+df_pool['Score_Definitivo_CE'] = cross_encoder.predict(pares_evaluacion, show_progress_bar=True)
+
+# ==============================================================================
+# BLOQUE 6: ORDENAMIENTO FINAL Y VISUALIZACIÓN (MÁXIMA UI/UX)
+# ==============================================================================
+display(HTML("<hr>"))
+print_banner("Paso 4: Pódium de Resultados Definitivos", color="#8A2BE2", icon="👑")
+
+# Ordenamos por la ley divina del CrossEncoder (Score más alto primero)
+df_final = df_pool.sort_values(by='Score_Definitivo_CE', ascending=False).reset_index(drop=True)
+df_final.insert(0, 'Rank', np.arange(1, len(df_final) + 1))
+
+# Normalizamos el Score del CE a "0-100%" relativo al pool actual.
+# Esto significa: 100% = el artículo MÁS relevante encontrado, 0% = el menos relevante del grupo.
+# NO es una probabilidad absoluta, es un ranking visual para facilitar la lectura.
+min_sc = df_final['Score_Definitivo_CE'].min()
+max_sc = df_final['Score_Definitivo_CE'].max()
+df_final['Match_Score (%)'] = ((df_final['Score_Definitivo_CE'] - min_sc) / (max_sc - min_sc) * 100).round(1)
+
+# Sigmoid: probabilidad ABSOLUTA de relevancia (independiente del pool)
+df_final['Relevancia_Absoluta (%)'] = (torch.sigmoid(torch.tensor(df_final['Score_Definitivo_CE'].values)).numpy() * 100).round(1)
+
+# --- KPI CARDS: Resumen visual instantáneo ---
+total_analizados = len(df_final)
+ambos_filtros = len(df_final[df_final['Atrapado_Por'] == '🟢 AMBOS Filtros'])
+top_score = df_final['Match_Score (%)'].max()
+years_valid = df_final[df_final['year'] != 'N/A']['year']
+rango_anos = f"{years_valid.min()}-{years_valid.max()}" if not years_valid.empty else "N/A"
+
+kpi_html = f"""
+<style>
+  .kpi-container {{
+    display: flex;
+    gap: 12px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+    font-family: inherit;
+  }}
+  
+  .kpi-card {{
+    flex: 1;
+    min-width: 150px;
+    background: #ffffff;
+    border-radius: 8px; /* High density corners */
+    border: 1px solid rgba(15, 23, 42, 0.08); /* Static border, no shadow */
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-between;
+    overflow: hidden; /* Ensures full-height badge background is clipped to borders */
+  }}
+  
+  .kpi-info {{
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }}
+  
+  .kpi-title {{
+    font-size: 11px; /* Smaller uppercase track */
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 4px 0;
+  }}
+  
+  /* Badge full height right side */
+  .kpi-badge {{
+    background: #eff6ff; 
+    color: #1d4ed8; 
+    border-left: 1px solid rgba(37, 99, 235, 0.2); 
+    padding: 0 20px; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }}
+  
+  .kpi-badge.emerald {{
+    background: #ecfdf5;
+    color: #047857;
+    border-left-color: rgba(5, 150, 105, 0.2);
+  }}
+
+  .kpi-badge.amber {{
+    background: #fffbeb;
+    color: #b45309;
+    border-left-color: rgba(217, 119, 6, 0.2);
+  }}
+
+  .kpi-badge.purple {{
+    background: #faf5ff;
+    color: #7e22ce;
+    border-left-color: rgba(147, 51, 234, 0.2);
+  }}
+  
+  .kpi-value {{
+    font-size: 24px; /* Slightly larger due to horizontal layout */
+    font-weight: 600;
+    color: #1E3A8A; /* Texto oscuro primario */
+    letter-spacing: -0.02em;
+    margin: 0;
+  }}
+</style>
+
+<div class="kpi-container">
+    <div class="kpi-card">
+        <div class="kpi-info">
+            <h3 class="kpi-title">Rankeados</h3>
+            <span class="kpi-value">{total_analizados}</span>
+        </div>
+        <div class="kpi-badge purple">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+        </div>
+    </div>
+    
+    <div class="kpi-card">
+        <div class="kpi-info">
+            <h3 class="kpi-title">Matches Dobles</h3>
+            <span class="kpi-value">{ambos_filtros}</span>
+        </div>
+        <div class="kpi-badge emerald">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-info">
+            <h3 class="kpi-title">Rango Años</h3>
+            <span class="kpi-value">{rango_anos}</span>
+        </div>
+        <div class="kpi-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+    </div>
+</div>
+"""
+display(HTML(kpi_html))
+
+# Estética de la Tabla
+df_visual = df_final[['Rank', 'Match_Score (%)', 'title', 'doi', 'authors', 'year', 'Atrapado_Por']].copy()
+df_visual = df_visual.rename(columns={
+    'title': 'Título del Artículo (Leer Inmediatamente)', 
+    'doi': 'DOI',
+    'authors': 'Autor(es)',
+    'year': 'Año',
+    'Atrapado_Por': 'Radar Inicial'
+})
+
+# --- UI HACK 1: Tabla ITables + Color Gradient ---
+styled_df = df_visual.style.background_gradient(subset=['Match_Score (%)'], cmap='Greens', vmin=0, vmax=100)
+
+display(HTML("<h4>📚 Tabla de Literatura Filtrada (Navegable y Exportable)</h4>"))
+# Quitamos scrollY para matar el scroll_inception. lengthMenu permite al usuario seguir escogiendo 100+ filas.
+show(styled_df, classes="display compact cell-border", paging=True, lengthMenu=[15, 25, 50, 100], allow_html=True)
+
+
+output_file = "Tesis_Resultados_RAG_GodMode.xlsx"
+
+# --- EXCEL PROFESIONAL (B2B Premium) con openpyxl ---
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.formatting.rule import ColorScaleRule
+from openpyxl.utils import get_column_letter
+
+df_final.to_excel(output_file, index=False, engine='openpyxl', sheet_name='Resultados RAG')
+
+import openpyxl
+wb = openpyxl.load_workbook(output_file)
+ws = wb['Resultados RAG']
+
+# 1. Freeze top row + Auto-filters
+ws.freeze_panes = 'A2'
+ws.auto_filter.ref = ws.dimensions
+
+# 2. Header styling (dark slate + white text)
+header_font = Font(name='Calibri', bold=True, color='FFFFFF', size=11)
+header_fill = PatternFill(start_color='1E293B', end_color='1E293B', fill_type='solid')
+header_align = Alignment(horizontal='center', vertical='center', wrap_text=True)
+
+for cell in ws[1]:
+    cell.font = header_font
+    cell.fill = header_fill
+    cell.alignment = header_align
+
+# 3. Data rows: alternating row color + alignment
+data_font = Font(name='Calibri', size=10)
+data_align = Alignment(vertical='center', wrap_text=False)
+stripe_fill = PatternFill(start_color='F8FAFC', end_color='F8FAFC', fill_type='solid')
+white_fill = PatternFill(start_color='FFFFFF', end_color='FFFFFF', fill_type='solid')
+thin_border = Border(
+    left=Side(style='thin', color='E2E8F0'),
+    right=Side(style='thin', color='E2E8F0'),
+    top=Side(style='thin', color='E2E8F0'),
+    bottom=Side(style='thin', color='E2E8F0')
+)
+
+for row_idx, row in enumerate(ws.iter_rows(min_row=2, max_row=ws.max_row, max_col=ws.max_column), start=2):
+    fill = stripe_fill if row_idx % 2 == 0 else white_fill
+    for cell in row:
+        cell.font = data_font
+        cell.alignment = data_align
+        cell.fill = fill
+        cell.border = thin_border
+
+# 4. Auto-width columns (capped at 45 chars for readability)
+for col_idx in range(1, ws.max_column + 1):
+    col_letter = get_column_letter(col_idx)
+    max_len = 0
+    for row in ws.iter_rows(min_row=1, max_row=min(ws.max_row, 50), min_col=col_idx, max_col=col_idx):
+        for cell in row:
+            if cell.value:
+                max_len = max(max_len, len(str(cell.value)))
+    ws.column_dimensions[col_letter].width = min(max_len + 3, 45)
+
+# 5. Color gradient on Match_Score (%) and Relevancia_Absoluta (%) columns
+for col_idx in range(1, ws.max_column + 1):
+    header_val = ws.cell(row=1, column=col_idx).value
+    if header_val in ['Match_Score (%)', 'Relevancia_Absoluta (%)']:
+        col_letter = get_column_letter(col_idx)
+        cell_range = f"{col_letter}2:{col_letter}{ws.max_row}"
+        ws.conditional_formatting.add(cell_range, ColorScaleRule(
+            start_type='min', start_color='FEF3C7',
+            mid_type='percentile', mid_value=50, mid_color='6EE7B7',
+            end_type='max', end_color='059669'
+        ))
+
+# 6. Header border (bottom accent line)
+header_border = Border(
+    left=Side(style='thin', color='1E293B'),
+    right=Side(style='thin', color='1E293B'),
+    top=Side(style='thin', color='1E293B'),
+    bottom=Side(style='medium', color='059669')
+)
+for cell in ws[1]:
+    cell.border = header_border
+
+wb.save(output_file)
+
+# Reemplazamos los "print" por display HTML corporativo B2B
+try:
+    files.download(output_file)
+    display(HTML(f"""
+    <div style="background-color: #ecfdf5; border: 1px solid rgba(5, 150, 105, 0.2); padding: 16px; border-radius: 8px; font-family: 'Fira Sans', sans-serif; margin-top: 16px;">
+        <div style="color: #047857; font-weight: 600; font-size: 14px; margin-bottom: 4px;">✅ Excel Generado Exitosamente</div>
+        <div style="color: #065f46; font-size: 13px;">El archivo <b style="font-family: 'Fira Code', monospace;">{output_file}</b> se ha descargado de forma automática.</div>
+    </div>
+    """))
+except:
+    display(HTML(f"""
+    <div style="background-color: #fffbeb; border: 1px solid rgba(217, 119, 6, 0.2); padding: 16px; border-radius: 8px; font-family: 'Fira Sans', sans-serif; margin-top: 16px;">
+        <div style="color: #b45309; font-weight: 600; font-size: 14px; margin-bottom: 4px;">⚠️ Excel Generado (Atención Requerida)</div>
+        <div style="color: #92400e; font-size: 13px;">El archivo <b style="font-family: 'Fira Code', monospace;">{output_file}</b> fue creado, pero debes descargarlo manualmente desde la carpeta de Colab.</div>
+    </div>
+    """))
+
+# ==============================================================================
+# BLOQUE 7: PRÓXIMOS PASOS - PROMPTS PARA PROFUNDIZACIÓN CON IAs (FASE 2 a 4)
+# ==============================================================================
+display(HTML('<hr style="border: 0; height: 1px; background: rgba(15, 23, 42, 0.06); margin: 30px 0;">'))
+print_banner("Paso 5: Tu Siguiente Misión (Extracción Profunda de PDFs)", color="#E11D48", icon="🤖")
+display(HTML("<p style='color: #666;'><i>(👆 <b>Nota:</b> La Tabla Interactiva se generó con éxito. Haz scroll hacia <b>ARRIBA</b> de esta celda para explorarla).</i></p>"))
+
+next_steps_md = """
+¡Felicidades por completar el filtrado híbrido! Literalmente la IA de Colab acaba de hacerte el trabajo sucio de leer y rankear por relevancia 500+ papers basándose en su abstract.
+
+Ahora necesitas **datos crudos desde adentro de los PDFs**. Descarga los 20 mejores artículos rankeados en tu Excel, abre una nueva ventana con ChatGPT(Plus)/Claude(Pro) y pégale exactamente la siguiente guía interactiva:
+
+---
+
+### ✅ PASO 1: Análisis Extractivo de PDFs (Copiar a la IA)
+**Instrucción para ti:** Adjunta los **20 PDFs completos** del Pódium a tu IA favorita y pégale el prompt de abajo. 
+*(⚠️ IMPORTANTE: Algunas IAs como ChatGPT tienen límite de archivos por mensaje. Si no te permite subir los 20 juntos, hazlo por lotes de 10. Solo súbelos en bloques y cuando termines de adjuntar el último bloque, pégale esta instrucción).*
+
+> **Contexto:** Aquí están los PDFs completos correspondientes a los mejores artículos seleccionados para mi estado del arte.
+> 
+> **Instrucción:**
+> Realiza una lectura profunda y exhaustiva de cada PDF. Tu objetivo es encontrar los datos duros que no estaban presentes en el abstract. No generes la tabla final aún. Estructura la información en tu memoria con el siguiente rigor:
+> 
+> - **Datos Cuantitativos:** Ubica números exactos (ej. % de mejora, reducción de costos, variaciones de tiempo, P-values, coeficientes, niveles de servicio). Extrae las variables matemáticas optimizadas o evaluadas.
+> - **Metodología y Software:** Define con precisión la técnica, herramienta (ej. AnyLogic, Arena, Odoo), software o modelo estadístico empleado en el paper.
+> - **Aporte Específico:** Evalúa críticamente cómo los resultados empíricos de estos artículos sirven para sustentar, discutir o contrastar las hipótesis y objetivos de mi tesis.
+> 
+> **Responde únicamente:** *"Extracción cuantitativa de todos los documentos almacenada en mi base de datos mental."* y resalta 2 o 3 hallazgos numéricos clave de altísimo valor empírico que acabas de descubrir en los textos.
+
+---
+
+### ✅ PASO 2: Construcción de la Matriz Final (Copiar a la misma IA)
+**Instrucción para ti:** ¡Momento de la verdad! En el mismo chat, una vez que la IA haya procesado los textos, pega este prompt:
+
+> **Instrucción Final:**
+> Construye la tabla comparativa definitiva consolidando la información profunda extraída de los PDFs procesados. Integra los datos empíricos reales encontrados en tus memorias recientes.
+> La columna de "Resultados Principales" debe ser estrictamente empírica/cuantitativa, ideal para la Discusión de mi tesis.
+> 
+> **Estructura estricta de la tabla (No omitas ni fusiones columnas, usa Markdown riguroso nivel ingeniería):**
+> 1. N° (Del 1 al 20)
+> 2. Relevancia / Tipo de Aporte (Alta/Media/Baja | Teórico/Metodológico/Empírico)
+> 3. Referencia, Fuente e Industria (Autor y Año, DOI, Base de datos y Sector de aplicación)
+> 4. Título del Artículo
+> 5. Objetivo(s)
+> 6. Metodología Empleada (Herramientas, simuladores, ecuaciones estructurales, etc.)
+> 7. Resultados Principales (Datos Cuantitativos. Prioriza % de variación, indicadores de eficiencia, métricas de validación extraídas. **DA TODOS LOS DATOS RELEVANTES**)
+> 8. Conclusiones Relevantes (Directas del documento)
+> 9. Aporte Estratégico a la Tesis (¿Para qué me sirve? Aplicabilidad directa para justificar mi marco metodológico o mis resultados)
+> 10. Score del Cross-Encoder y Ranking Inicial (Del 1 al 20 basado en el Match previo)
+"""
+from IPython.display import Markdown
+display(Markdown(next_steps_md))
