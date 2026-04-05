@@ -5,15 +5,15 @@
 ![PRISMA](https://img.shields.io/badge/Methodology-PRISMA-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
 
-Una herramienta que lee miles de artículos académicos por ti y te entrega solo los que realmente sirven para tu tesis. Corre gratis en Google Colab y tarda menos de 5 minutos.
+Una **herramienta de apoyo metodológico** que lee miles de artículos académicos por ti y te entrega solo los que realmente sirven para tu tesis. Corre gratis en Google Colab y tarda menos de 5 minutos.
 
 ---
 
 ## ¿Qué hace exactamente?
 
-Cuando buscas papers en Scopus, EBSCO o Web of Science, esas bases de datos te devuelven miles de resultados. El problema es que leerlos todos es imposible, y si usas mal las palabras clave, pierdes artículos importantes.
+Cuando buscas papers en Scopus, EBSCO o Web of Science, esas bases de datos te devuelven miles de resultados. Leer todos manualmente es el mayor cuello de botella de cualquier revisión sistemática, y si usas mal las palabras clave, pierdes artículos importantes.
 
-Esta herramienta soluciona eso en 3 pasos:
+Esta herramienta lo soluciona con una **arquitectura algorítmica de Embudo de Tres Fases**:
 
 1. **BM25** — busca los artículos que contienen exactamente las palabras que escribiste (siglas, términos técnicos como `EOQ`, `MTO`).
 2. **SBERT** — busca artículos que hablan del mismo tema aunque usen palabras distintas (ej: entiende que *"Stockout"* y *"Shortage"* significan lo mismo).
@@ -65,6 +65,6 @@ Al final te entrega una tabla Excel lista para revisar, con los artículos ranke
 **José Jesús Alejandro Soria Vásquez**  
 Ingeniería Industrial — USAT, Chiclayo, Perú
 
-Creé esta herramienta para buscar los antecedentes de mi propia tesis sobre gestión de inventarios en empresas metalmecánicas Make To Order. Después de comprobar que funcionaba, la dejé disponible para cualquiera que la necesite.
+Creé esta herramienta de apoyo metodológico para buscar los antecedentes de mi tesis sobre gestión de inventarios en empresas metalmecánicas Make To Order. Fue concebida inicialmente para ese caso específico y luego generalizada para cualquier investigador que necesite automatizar su revisión de antecedentes bajo PRISMA.
 
 > Cualquier sugerencia o mejora es bienvenida — puedes abrir un *Issue* en este repositorio.
