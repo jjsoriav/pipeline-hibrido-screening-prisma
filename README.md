@@ -86,7 +86,7 @@ buscador-sistematico-antecedentes-rag/
 **José Jesús Alejandro Soria Vásquez**  
 Estudiante de Ingeniería Industrial — Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.
 
-Este sistema fue desarrollado como herramienta de apoyo para la búsqueda y selección de **antecedentes** de la siguiente investigación de tesis:
+Este sistema fue desarrollado como herramienta de apoyo para la búsqueda y selección de **antecedentes** de la siguiente investigación de tesis **[en curso]**:
 
 > **"Propuesta de Mejora en Gestión de Inventarios para Reducir Compras Urgentes en una MYPE Metalmecánica Make To Order en Chiclayo"**
 >
