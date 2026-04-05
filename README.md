@@ -40,7 +40,8 @@ El sistema funciona en 3 fases encadenadas (patrón *Sparse → Dense → Rerank
 
 ## 🚀 Cómo empezar
 
-1. **Abre el Notebook en Google Colab** *(link disponible próximamente — el archivo `.ipynb` está en `src/`)*
+1. **Abre el Notebook en Google Colab:**  
+   [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1HtOkZc1HA6B6NM8WnpwahqkBsPXKivIv?usp=sharing)
 2. Activa la aceleración **GPU T4** en Colab: `Entorno de ejecución → Cambiar tipo → GPU T4`.
 3. Sube tus archivos `.csv` exportados de Scopus, EBSCO, IEEE Xplore o Web of Science.
 4. Define tu `thesis_target` (objetivos de investigación y variables clave de tu tesis).
