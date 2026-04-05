@@ -83,7 +83,16 @@ buscador-sistematico-antecedentes-rag/
 
 ## 📝 Autor
 
-Desarrollado como instrumento de apoyo metodológico para la construcción del Estado del Arte en investigaciones de tesis, con énfasis en ciencias exactas, logística e ingeniería.
+**José Jesús Alejandro Soria Vásquez**  
+Estudiante de Ingeniería Industrial — Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.
+
+Este sistema fue desarrollado como herramienta de apoyo metodológico para la construcción del Estado del Arte de la siguiente investigación de tesis:
+
+> **"Propuesta de Mejora en Gestión de Inventarios para Reducir Compras Urgentes en una MYPE Metalmecánica Make To Order en Chiclayo"**
+>
+> *Pregunta de investigación:* ¿De qué manera una propuesta de mejora en la gestión de inventarios reducirá los costos por compras urgentes en la empresa?
+
+El pipeline fue concebido inicialmente para resolver la búsqueda de literatura especializada en variables como *Rush Deliveries*, políticas de inventario MTO, modelos `(R,s,S)` y simulación en PyMEs metalmecánicas — y luego generalizado para cualquier investigador que necesite automatizar su screening PRISMA.
 
 **Repositorio:** [github.com/redentor159/buscador-sistematico-antecedentes-rag](https://github.com/redentor159/buscador-sistematico-antecedentes-rag)
 
