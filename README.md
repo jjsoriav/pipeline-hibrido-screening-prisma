@@ -1,99 +1,70 @@
-# 🎓 Sistema Híbrido RAG para Revisión Sistemática de Literatura (PRISMA)
+# 🔍 Buscador Sistemático de Antecedentes — RAG Híbrido
 
 ![Python](https://img.shields.io/badge/Python-3.10-blue.svg)
 ![Google Colab](https://img.shields.io/badge/Google%20Colab-T4%20GPU-F9AB00.svg)
-![Standard](https://img.shields.io/badge/Methodology-PRISMA-brightgreen)
-![AI](https://img.shields.io/badge/AI_Architecture-Retrieve_&_Re--Rank-purple)
+![PRISMA](https://img.shields.io/badge/Methodology-PRISMA-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
 
-Motor de búsqueda académica híbrida implementado en Python (Google Colaboratory), diseñado para solucionar el mayor cuello de botella en las revisiones sistemáticas de literatura: el **cribado manual de miles de artículos**.
-
-Al integrar **BM25 (Recuperación Léxica)**, **SBERT/MPNet (Vectores Semánticos Densos)** y **Cross-Encoders (Re-ordenamiento Neuronal)**, el sistema reduce una base de 5,000+ candidatos a un **Top 20 de alta precisión en menos de 5 minutos**, listo para extracción asistida por LLMs.
+Una herramienta que lee miles de artículos académicos por ti y te entrega solo los que realmente sirven para tu tesis. Corre gratis en Google Colab y tarda menos de 5 minutos.
 
 ---
 
-## 🎯 ¿Qué problema resuelve?
+## ¿Qué hace exactamente?
 
-Las bases de datos académicas (Scopus, EBSCO, WoS) operan con lógica booleana, lo que genera dos problemas estructurales para los investigadores:
+Cuando buscas papers en Scopus, EBSCO o Web of Science, esas bases de datos te devuelven miles de resultados. El problema es que leerlos todos es imposible, y si usas mal las palabras clave, pierdes artículos importantes.
 
-| Tipo de Error | Causa | Consecuencia |
-|---|---|---|
-| **Silencio Documental** | El autor del paper usó un sinónimo no previsto (*Vocabulary Mismatch*) | Artículos clave quedan fuera del corpus |
-| **Fatiga Cognitiva** | Lectura manual de miles de abstracts (*Screening* PRISMA) | Semanas de trabajo humano propenso a error |
+Esta herramienta soluciona eso en 3 pasos:
 
-**La Solución:** Un pipeline *Retrieve & Re-Rank* de Generación 5 que funde coincidencia exacta léxica, comprensión semántica de conceptos y arbitraje neuronal token-a-token.
+1. **BM25** — busca los artículos que contienen exactamente las palabras que escribiste (siglas, términos técnicos como `EOQ`, `MTO`).
+2. **SBERT** — busca artículos que hablan del mismo tema aunque usen palabras distintas (ej: entiende que *"Stockout"* y *"Shortage"* significan lo mismo).
+3. **Cross-Encoder** — actúa como un juez: toma los mejores resultados de los dos pasos anteriores y los ordena del más al menos útil para tu investigación.
 
----
+Al final te entrega una tabla Excel lista para revisar, con los artículos rankeados por relevancia.
 
-## 📊 Arquitectura del Pipeline
-
-El sistema funciona en 3 fases encadenadas (patrón *Sparse → Dense → Rerank*):
-
-1. **Fase 1 — Recuperación Léxica:** `BM25 Okapi` — Búsqueda literal exacta, garantiza recuperar siglas y variables técnicas duras (`EOQ`, `MTO`, `(R,s,S)`).
-2. **Fase 2 — Recuperación Semántica:** `SBERT (all-mpnet-base-v2)` — Comprensión de lenguaje natural; entiende que *"Stockout"* y *"Shortage"* son el mismo concepto.
-3. **Fase 3 — Juez Neuronal:** `Cross-Encoder (ms-marco-MiniLM / mxbai / BGE)` — Evalúa la interdependencia profunda entre tu pregunta de tesis y cada abstract candidato, generando un ranking decisivo.
-
-> 📚 **Fundamentación matemática y metodológica completa:**
-> Consulta el **[Manual Técnico v2](./docs/Manual_Tecnico_RAG_v2.md)** — incluye glosario, formulaciones matemáticas, diagramas Mermaid, benchmarking contra Elicit/Covidence y protocolos de extracción PRISMA.
+> 📖 ¿Quieres entender la matemática y la arquitectura detrás? Lee el **[Manual Técnico completo](./docs/Manual_Tecnico_RAG_v2.md)**
 
 ---
 
-## 🚀 Cómo empezar
+## 🚀 Cómo usarlo
 
-1. **Abre el Notebook en Google Colab:**  
+1. Abre el notebook en Google Colab:  
    [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1HtOkZc1HA6B6NM8WnpwahqkBsPXKivIv?usp=sharing)
-2. Activa la aceleración **GPU T4** en Colab: `Entorno de ejecución → Cambiar tipo → GPU T4`.
-3. Sube tus archivos `.csv` exportados de Scopus, EBSCO, IEEE Xplore o Web of Science.
-4. Define tu `thesis_target` (objetivos de investigación y variables clave de tu tesis).
-5. Ejecuta las celdas secuencialmente y exporta la **Matriz Excel con el Top rankeado**.
+
+2. Activa la GPU gratuita en Colab: `Entorno de ejecución → Cambiar tipo de entorno → GPU T4`
+3. Sube tus archivos `.csv` exportados de Scopus, EBSCO, IEEE o Web of Science
+4. Escribe tu `thesis_target` — los objetivos y variables clave de tu tesis
+5. Ejecuta las celdas y descarga tu tabla Excel con los artículos más relevantes
 
 ---
 
-## 📁 Estructura del Proyecto
+## 📁 Qué hay en este repositorio
 
-```text
-buscador-sistematico-antecedentes-rag/
-│
+```
 ├── docs/
-│   ├── Manual_Tecnico_RAG_v2.md       # Manual técnico principal (glosario, matemática, PRISMA)
-│   ├── Manual_Tecnico_RAG.md          # Versión anterior del manual
-│   └── Research_Analisis_Pipeline.md  # Análisis comparativo del pipeline
-│
+│   ├── Manual_Tecnico_RAG_v2.md       # Manual técnico con toda la explicación matemática
+│   └── Research_Analisis_Pipeline.md  # Análisis comparativo del sistema
 ├── src/
-│   └── hybrid_search_colab.py         # Código fuente del motor de búsqueda híbrida
-│
+│   └── hybrid_search_colab.py         # El código fuente de la herramienta
 ├── data/
-│   └── *.csv                          # Exportaciones de ejemplo de bases de datos académicas
-│
-├── .gitignore
+│   └── *.csv                          # Archivos de ejemplo para probar
 └── README.md
 ```
 
 ---
 
-## 🤝 Casos de Uso
+## ¿Para quién sirve?
 
-- ✅ Revisiones Sistemáticas de Literatura (SLR) bajo metodología PRISMA.
-- ✅ Mapeos Sistemáticos y Bibliometrías.
-- ✅ Construcción del *Estado del Arte* para Tesis de Pregrado, Maestría y Doctorado.
-- ✅ *Screening* masivo de metadatos bibliométricos offline.
-- ✅ Investigaciones en Ingeniería Industrial, Logística, Ciencias Exactas y Administración.
+- Estudiantes de pregrado, maestría o doctorado que necesitan encontrar antecedentes de investigación
+- Investigadores que hacen revisiones sistemáticas bajo la metodología PRISMA
+- Cualquiera que quiera ahorrar horas de lectura manual de abstracts
 
 ---
 
-## 📝 Autor
+## Autor
 
 **José Jesús Alejandro Soria Vásquez**  
-Estudiante de Ingeniería Industrial — Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.
+Ingeniería Industrial — USAT, Chiclayo, Perú
 
-Este sistema fue desarrollado como herramienta de apoyo para la búsqueda y selección de **antecedentes** de la siguiente investigación de tesis:
+Creé esta herramienta para buscar los antecedentes de mi propia tesis sobre gestión de inventarios en empresas metalmecánicas Make To Order. Después de comprobar que funcionaba, la dejé disponible para cualquiera que la necesite.
 
-> **"Propuesta de Mejora en Gestión de Inventarios para Reducir Compras Urgentes en una MYPE Metalmecánica Make To Order en Chiclayo"**
->
-> *Pregunta de investigación:* ¿De qué manera una propuesta de mejora en la gestión de inventarios reducirá los costos por compras urgentes en la empresa?
-
-El pipeline fue concebido inicialmente para buscar literatura especializada en variables como *Rush Deliveries*, políticas de inventario MTO, modelos `(R,s,S)` y simulación en PyMEs metalmecánicas — y luego generalizado para cualquier investigador que necesite automatizar su revisión de antecedentes bajo PRISMA.
-
-**Repositorio:** [github.com/redentor159/buscador-sistematico-antecedentes-rag](https://github.com/redentor159/buscador-sistematico-antecedentes-rag)
-
-> Se aceptan *Pull Requests*, *Issues* y sugerencias de mejora para el pipeline.
+> Cualquier sugerencia o mejora es bienvenida — puedes abrir un *Issue* en este repositorio.
