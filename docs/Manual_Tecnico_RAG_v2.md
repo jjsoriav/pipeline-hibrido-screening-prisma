@@ -1,10 +1,10 @@
 # Manual Técnico: Pipeline Híbrido de Recuperación de Información Académica
 
-> **Clasificación:** Documentación técnica de arquitectura computacional — Nivel de publicación científica  
+> **Clasificación:** Documentación técnica de arquitectura computacional 
 > **Dominio:** Recuperación de Información (IR), Procesamiento de Lenguaje Natural (NLP), Revisión Sistemática de Literatura (SLR)  
 > **Entorno de ejecución:** Google Colaboratory (GPU Tesla T4)
 
-Este documento formaliza el principio de funcionamiento, la formulación matemática, la configuración de hiperparámetros, las limitaciones operativas y la arquitectura algorítmica del pipeline de búsqueda híbrida *Retrieve & Re-Rank* implementado en Google Colab. El sistema fue concebido para la extracción y depuración del Estado del Arte en trabajos de tesis orientados a ciencias exactas, logística e ingeniería, bajo metodologías de revisión sistemática como PRISMA (*Preferred Reporting Items for Systematic Reviews and Meta-Analyses*).
+Este documento formaliza el principio de funcionamiento, la formulación matemática, la configuración de hiperparámetros, las limitaciones operativas y la arquitectura algorítmica del pipeline de búsqueda híbrida *Retrieve & Re-Rank* implementado en Google Colab. El sistema fue concebido para la extracción y depuración antecedentes para trabajos de tesis orientados a ciencias exactas, logística e ingeniería, bajo metodologías de revisión sistemática como PRISMA (*Preferred Reporting Items for Systematic Reviews and Meta-Analyses*).
 
 ---
 
@@ -69,7 +69,7 @@ El pipeline resuelve una deficiencia estructural en la Revisión Sistemática de
 | Tipo de Error | Denominación Técnica | Causa Raíz | Consecuencia Investigativa |
 |:---|:---|:---|:---|
 | **Falso Positivo** | Ruido documental | Homonimia léxica (polisemia no resuelta) | Saturación del corpus con artículos irrelevantes |
-| **Falso Negativo** | Silencio documental | Sinonimia no prevista por el investigador | Omisión de artículos capitales para el Estado del Arte |
+| **Falso Negativo** | Silencio documental | Sinonimia no prevista por el investigador | Omisión de artículos de alta relevancia |
 
 El sistema neutraliza ambos errores mediante una arquitectura algorítmica de **Embudo de Tres Fases**, cuya topología replica la utilizada en motores de búsqueda industriales de última generación (Bing Search, Google AI Overviews, Amazon Product Search).
 
@@ -449,7 +449,7 @@ El paradigma metodológico universitario tradicional establece una progresión e
 | **(B)** | Ejecución en bases de datos (Scopus/WoS) | Baja |
 | **(C)** | Extracción de exportables masivos (CSVs) | Baja |
 | **(D)** | Lectura humana exhaustiva de miles de abstracts (*Abstract Screening* manual) | **Extrema** |
-| **(E)** | Redacción del Estado del Arte | Alta |
+| **(E)** | Redacción usando antecedentes | Alta |
 
 La arquitectura del pipeline **extirpa y reemplaza íntegramente la Fase D**, sustituyendo el análisis heurístico-humano falible por un ensamble de arquitecturas neuronales (BM25 + SBERT + Cross-Encoder). Esta intervención transforma semanas de lectura secuencial en minutos de validación semántico-matemática automatizada.
 
