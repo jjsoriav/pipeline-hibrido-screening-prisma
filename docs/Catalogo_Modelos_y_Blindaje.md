@@ -36,28 +36,29 @@ El pipeline implementa una arquitectura de búsqueda híbrida de **Generación 5
 
 Una de las fortalezas más importantes de este pipeline frente a alternativas "superiores" como BGE-M3 es que **cada decisión del sistema es visible, rastreable y explicable ante un jurado**:
 
-```
-┌────────────────────────────────────────────────────────────────┐
-│              AUDITABILIDAD: Pipeline Actual vs BGE-M3          │
-├─────────────────────────────────┬──────────────────────────────┤
-│   ESTE PIPELINE (3 fases)      │   BGE-M3 (modelo unificado)  │
-├─────────────────────────────────┼──────────────────────────────┤
-│                                 │                              │
-│ Fase 1: BM25                    │   Todo pasa dentro de UNA    │
-│  → Score léxico visible         │   sola inferencia neuronal   │
-│  → Puedes ver QUÉ palabras      │                              │
-│    exactas activaron el match   │   Salida: 1 vector de 1024   │
-│                                 │   dimensiones                │
-│ Fase 2: SBERT                   │                              │
-│  → Score semántico visible      │   NO puedes separar:         │
-│  → Similitud coseno explicable  │   - qué fue léxico           │
-│                                 │   - qué fue semántico        │
-│ Fase 3: Cross-Encoder           │   - qué fue multi-vector     │
-│  → Logit + Sigmoid visibles     │                              │
-│  → Probabilidad absoluta        │   Es una "caja negra"        │
-│                                 │   más precisa, pero opaca    │
-│ ✅ CADA SCORE ES AUDITABLE      │   ⚠️ SCORE UNIFICADO OPACO  │
-└─────────────────────────────────┴──────────────────────────────┘
+#### Comparativa de Auditabilidad: Pipeline Actual vs BGE-M3
+
+| Aspecto | ✅ Este Pipeline (3 fases separadas) | ⚠️ BGE-M3 (modelo unificado) |
+|:---|:---|:---|
+| **Fase 1: BM25** | Score léxico visible. Se puede ver **QUÉ palabras exactas** activaron el match | Todo pasa dentro de **UNA sola inferencia** neuronal |
+| **Fase 2: SBERT** | Score semántico visible. Similitud coseno explicable como **ángulo entre vectores** | Salida: 1 vector de 1024 dimensiones |
+| **Fase 3: Cross-Encoder** | Logit + Sigmoid visibles. **Probabilidad absoluta** calculable | **NO se puede separar**: qué fue léxico, qué fue semántico, qué fue multi-vector |
+| **Diagnóstico** | "BM25 dio 18.7, SBERT dio 0.82, CE dio 98.5%" | "El modelo dio un vector cercano" |
+| **Veredicto** | ✅ **Cada score es auditable e independiente** | ⚠️ **Score unificado opaco** (más preciso, pero inexplicable) |
+
+```mermaid
+graph LR
+    subgraph ESTE_PIPELINE["✅ Este Pipeline — 3 Scores Independientes"]
+        B["BM25\n🟠 Score: 18.7"] --> F(("Fusión A∪B"))
+        S["SBERT\n🔵 Score: 0.82"] --> F
+        F --> CE["Cross-Encoder\n🟢 Logit: 4.2 → 98.5%"]
+    end
+    subgraph BGE["⚠️ BGE-M3 — 1 Score Opaco"]
+        U["Inferencia Unificada\n⬛ Score: 0.91"] --> R["¿Léxico? ¿Semántico?\n❓ Imposible saber"]
+    end
+
+    style ESTE_PIPELINE fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style BGE fill:#fff3e0,stroke:#e65100,stroke-width:2px
 ```
 
 **¿Por qué esto importa para una tesis?** Cuando un jurado pregunta "¿por qué este artículo quedó en el Top 10?", puedes responder: "BM25 le dio 18.7 porque contiene '(R,s,S)' literalmente. SBERT le dio 0.82 de similitud coseno. El Cross-Encoder le asignó un logit de 4.2, equivalente a 98.5% de probabilidad Sigmoid." Con BGE-M3, la respuesta sería: "el modelo le dio un vector cercano al de la consulta" — sin posibilidad de descomponer la decisión.
@@ -66,24 +67,25 @@ Una de las fortalezas más importantes de este pipeline frente a alternativas "s
 
 ## 2. Las 3 Familias de Modelos (Y por qué solo usamos 2)
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    LAS 3 FAMILIAS DE MODELOS                    │
-├──────────────────┬──────────────────┬───────────────────────────┤
-│   BI-ENCODER     │  CROSS-ENCODER   │   LLM GENERATIVO         │
-│   (Fase 2)       │  (Fase 3)        │   (Descartado)           │
-├──────────────────┼──────────────────┼───────────────────────────┤
-│ Codifica textos  │ Lee AMBOS textos │ GENERA texto nuevo        │
-│ POR SEPARADO     │ JUNTOS como uno  │ token por token           │
-│                  │ solo             │                           │
-│ Salida: Vector   │ Salida: Un solo  │ Salida: Texto escrito     │
-│ de 768 números   │ número (logit)   │ ("Creo que es relevante") │
-│                  │                  │                           │
-│ Velocidad: ⚡⚡⚡ │ Velocidad: ⚡⚡   │ Velocidad: ⚡             │
-│ Precisión: ⭐⭐   │ Precisión: ⭐⭐⭐⭐ │ Precisión: ⭐⭐⭐ (variable)│
-│ VRAM: ~500MB     │ VRAM: ~200MB     │ VRAM: ~10GB+             │
-│ Auditable: ✅    │ Auditable: ✅    │ Auditable: ❌            │
-└──────────────────┴──────────────────┴───────────────────────────┘
+| Característica | **Bi-Encoder** (Fase 2) ✅ | **Cross-Encoder** (Fase 3) ✅ | **LLM Generativo** ❌ Descartado |
+|:---|:---|:---|:---|
+| **Función** | Codifica textos **POR SEPARADO** | Lee AMBOS textos **JUNTOS** como uno solo | **GENERA** texto nuevo token por token |
+| **Salida** | Vector de 768 números | Un solo número (logit) | Texto escrito ("Creo que es relevante") |
+| **Velocidad** | ⚡⚡⚡ Altísima | ⚡⚡ Alta | ⚡ Lenta |
+| **Precisión** | ⭐⭐ Buena | ⭐⭐⭐⭐ Máxima | ⭐⭐⭐ Variable (inconsistente) |
+| **VRAM en Colab T4** | ~500MB | ~200MB | ~10GB+ (no cabe) |
+| **Auditable** | ✅ Sí — score coseno explicable | ✅ Sí — logit + Sigmoid | ❌ No — texto libre sin repetibilidad |
+| **Ejemplo** | `all-mpnet-base-v2` | `ms-marco-MiniLM-L-6-v2` | Gemma, GPT-4 |
+
+```mermaid
+graph LR
+    A["📚 Bi-Encoder\n(Fase 2)\nCodifica POR SEPARADO\n⚡⚡⚡ Velocidad"] -->|"Top 100\ncandidatos"| B["⚖️ Cross-Encoder\n(Fase 3)\nLee AMBOS JUNTOS\n⭐⭐⭐⭐ Precisión"]
+    C["🤖 LLM Generativo\n(Descartado)\nGenera TEXTO\n❌ Lento + Costoso"] -.->|"No se usa"| X(("❌"))
+
+    style A fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    style B fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style C fill:#ffebee,stroke:#c62828,stroke-width:1px
+    style X fill:#ffebee,stroke:#c62828
 ```
 
 ### 2.1 ¿Por qué NO usar un LLM (Gemma, GPT) como reranker?
@@ -113,16 +115,24 @@ Una de las fortalezas más importantes de este pipeline frente a alternativas "s
 
 Los modelos `all-mpnet-base-v2` y `ms-marco-MiniLM-L-6-v2` **NO aparecen bajo la página oficial de Microsoft en HuggingFace** (`huggingface.co/microsoft`). La cadena de propiedad real, verificada en abril 2026:
 
-```
-Microsoft Research → Creó la ARQUITECTURA (MPNet, MiniLM)
-         ↓ (publicó solo el modelo base: microsoft/mpnet-base)
-Nils Reimers (TU Darmstadt, Alemania)
-         → Entrenó los MODELOS finales con 1,170M de pares
-         → Los publicó como sentence-transformers/all-mpnet-base-v2
-         ↓
-Hugging Face (Tom Aarsen, líder del proyecto)
-         → MANTIENE todo desde octubre 2025
-         → sentence-transformers transferido oficialmente de TU Darmstadt a HF
+| Nivel | Quién | Qué hizo | Año |
+|:---:|:---|:---|:---:|
+| **1. Arquitectura** | **Microsoft Research** | Creó las arquitecturas `MPNet` y `MiniLM`. Solo publicó el modelo base (`microsoft/mpnet-base`) | 2020 |
+| **2. Entrenamiento** | **Nils Reimers** (TU Darmstadt, Alemania) | Tomó el modelo base, lo entrenó con **1,170 millones de pares** de textos, y lo publicó como `sentence-transformers/all-mpnet-base-v2` | 2021 |
+| **3. Mantenimiento** | **Hugging Face** (Tom Aarsen, líder del proyecto) | La librería `sentence-transformers` fue transferida oficialmente de TU Darmstadt a Hugging Face | Oct 2025 |
+
+```mermaid
+graph TD
+    MS["🏢 Microsoft Research\nCreó la ARQUITECTURA\n(los 'ladrillos')"]
+    NR["🎓 Nils Reimers\nTU Darmstadt, Alemania\nEntrenó los MODELOS finales\n(los 'edificios')\n1,170M pares de textos"]
+    HF["🤗 Hugging Face\nTom Aarsen\nMANTIENE todo desde Oct 2025\n(el 'administrador')"]
+
+    MS -->|"Publicó microsoft/mpnet-base"| NR
+    NR -->|"Publicó sentence-transformers/all-mpnet-base-v2"| HF
+
+    style MS fill:#e3f2fd,stroke:#1565c0
+    style NR fill:#fff3e0,stroke:#e65100
+    style HF fill:#e8f5e9,stroke:#2e7d32,stroke-width:3px
 ```
 
 ### 3.2 Análisis de riesgo por proveedor
@@ -254,6 +264,12 @@ La diferencia es de **0.01** en ambas métricas — ruido estadístico. A cambio
 
 **Resultado: 10 de 12 frentes 🟢 totalmente cubiertos. 2 frentes 🟡 con riesgo menor que afecta solo a modelos alternativos, no al core.**
 
+```mermaid
+pie title Mapa de Blindaje — 12 Frentes
+    "🟢 Cubierto (10)" : 10
+    "🟡 Riesgo menor (2)" : 2
+```
+
 ---
 
 ## 7. Respuesta a Críticas Externas Documentadas
@@ -289,5 +305,31 @@ Si algún día se requiere mejorar el rendimiento sin cambiar la arquitectura, e
 La tendencia mundial de la IA busca entrenar "cerebros creativos de conocimiento general" — modelos que entienden todo pero no son rigurosos en nada. Esto **perjudica activamente** a disciplinas que necesitan precisión exacta: Supply Chain, Ingeniería Industrial, Matemáticas, Algorítmica.
 
 El pipeline resuelve esto con un principio simple: **usar 3 herramientas especializadas en cascada en vez de 1 herramienta generalista**. BM25 atrapa las variables exactas. SBERT entiende los sinónimos. El Cross-Encoder arbitra con precisión. Cada fase es auditable, cada score es explicable, y todo corre gratis en un navegador.
+
+```mermaid
+graph LR
+    subgraph GRATIS["✅ Este Pipeline — $0 USD"]
+        B1["BM25\nVariables exactas\n♾️ Atemporal"] --> S1["SBERT / Nomic\nSinónimos\n~3-5 años"]
+        S1 --> CE1["Cross-Encoder\nJuez final\n~2-3 años"]
+    end
+    subgraph PAGO["❌ SOTA Absoluto — $50-500/mes"]
+        BGE["BGE-M3\n🟠 BAAI sancionado"] --> CO["Cohere Rerank\n💰 $2/1000 queries"]
+        CO --> AS["ASReview\n❌ No aplica a tesis"]
+    end
+
+    style GRATIS fill:#e8f5e9,stroke:#2e7d32,stroke-width:3px
+    style PAGO fill:#ffebee,stroke:#c62828,stroke-width:1px
+```
+
+### Resumen visual final
+
+| Dimensión | Este pipeline | SOTA de pago | Ganador para tesis |
+|:---|:---:|:---:|:---:|
+| **Costo** | $0 | $50–500/mes | ✅ Este pipeline |
+| **Accesibilidad** | Cualquier navegador (Colab) | GPU dedicada / API key | ✅ Este pipeline |
+| **Reproducibilidad** | CSV estático = idéntico siempre | API dinámica = varía cada día | ✅ Este pipeline |
+| **Auditabilidad** | 3 scores independientes explicables | 1 score opaco | ✅ Este pipeline |
+| **Precisión bruta** | ~95% del SOTA | 100% teórico | ⚠️ SOTA (pero compensado) |
+| **Precisión funcional (ing.)** | ~98% | 100% | ✅ Prácticamente igual |
 
 Para que un sistema supere significativamente a este pipeline de forma gratuita y accesible, alguien tendría que entrenar un modelo específico para logística industrial e ingeniería de operaciones con cientos de miles de papers técnicos — un esfuerzo que ninguna organización del mundo ha hecho ni tiene incentivos para hacer. Hasta que eso ocurra, este pipeline representa el **techo práctico** de lo que un investigador universitario puede lograr sin presupuesto.
