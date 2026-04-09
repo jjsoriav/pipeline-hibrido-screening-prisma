@@ -311,9 +311,23 @@ La diferencia es de **0.01** en ambas métricas — ruido estadístico. A cambio
 
 | # | Cuestionamiento | Respuesta de defensa | Estado |
 |:---:|:---|:---|:---:|
-| 7 | "Deberías usar ASReview" | ASReview y este pipeline resuelven **problemas distintos**. ASReview es una herramienta de *screening interactivo*: el investigador lee papers uno por uno, marca "sí/no", y la IA aprende de esas decisiones para sugerir el siguiente. Es un proceso **manual que requiere horas de lectura humana**. Se usa cuando la tesis **es** una Revisión Sistemática (SLR) — es decir, cuando el entregable es la revisión misma. En esta tesis, el objetivo es optimizar inventarios MTO, no publicar una revisión sistemática. La búsqueda de antecedentes es una **herramienta de apoyo**, no el producto final. El pipeline automatiza completamente lo que ASReview haría con intervención humana | 🟢 **Cubierto** |
+| 7 | "Deberías usar ASReview" | Esta crítica (originada por Gemini) **asume erróneamente** que el pipeline se usa para publicar una Revisión Sistemática (SLR). No es el caso — ver detalle abajo | 🟢 **Cubierto** |
 | 8 | "Tu thesis_target tiene sesgo" | El Bloque 2 incluye instrucciones + prompt para LLM. Elimina redacción humana amateur | 🟢 **Cubierto** |
 | 9 | "APIs en vez de CSVs" | El jurado espera Scopus/EBSCO/WoS. CSV = snapshot reproducible. API = resultados cambian cada día | 🟢 **Cubierto** |
+
+#### Detalle del frente #7: ¿Qué es ASReview y por qué NO aplica aquí?
+
+**ASReview** es una herramienta de *screening interactivo* (Active Learning): el investigador lee papers uno por uno, marca "sí me sirve" / "no me sirve", y la IA aprende de esas decisiones para sugerir el siguiente paper más probable. Es un proceso **manual que requiere horas de lectura humana**. Este pipeline, en cambio, es **100% automático** — la IA rankea sin intervención.
+
+ASReview se necesita **únicamente** cuando el producto final del trabajo académico **ES** la revisión de literatura misma:
+
+| Escenario | ¿Necesita ASReview? | Razón |
+|:---|:---:|:---|
+| **Esta tesis** (inventarios MTO — buscando antecedentes) | ❌ **No** | El entregable es una tesis sobre optimización de inventarios. La búsqueda de papers es herramienta de apoyo, no es el producto final |
+| **Publicar el Colab como artículo** (ej: "Herramienta RAG para búsqueda académica") | ❌ **No** | El artículo sería sobre la herramienta construida (el código), no sobre una revisión de literatura |
+| **Publicar un artículo tipo SLR** (ej: "Revisión Sistemática sobre MTO en PyMEs 2015-2025") | ✅ **Sí** | Aquí el producto final ES la revisión. Los revisores del journal exigirían documentar cómo se decidió incluir/excluir CADA paper, con inter-rater reliability y diagrama PRISMA completo |
+
+> **La crítica de Gemini no aplica a ninguno de los dos primeros casos.** Gemini asumió que el pipeline se usa para producir una SLR formal publicable en una revista indexada (Q1). En realidad, se usa para encontrar antecedentes de forma eficiente — un propósito diferente.
 
 ### 6.3 Frentes de Mantenibilidad
 
