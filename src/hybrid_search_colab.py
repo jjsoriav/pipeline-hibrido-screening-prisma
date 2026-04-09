@@ -56,6 +56,18 @@ from tqdm.auto import tqdm
 
 init_notebook_mode(all_interactive=True)
 
+# --- VERIFICACIÓN DE GPU ---
+if torch.cuda.is_available():
+    gpu_name = torch.cuda.get_device_name(0)
+    gpu_mem = torch.cuda.get_device_properties(0).total_mem / 1024**3
+    print(f"✅ GPU DETECTADA: {gpu_name} ({gpu_mem:.1f} GB VRAM)")
+    print(f"   El procesamiento será rápido (~1-3 minutos para 5,000+ artículos).")
+else:
+    print("⚠️⚠️⚠️ NO SE DETECTÓ GPU ⚠️⚠️⚠️")
+    print("Estás ejecutando en CPU. El Paso 2 (SBERT) será ~50x más lento.")
+    print("Para activar GPU: Menú → Entorno de ejecución → Cambiar tipo → T4 GPU")
+    print("Sin GPU: 5,000 artículos tardarán ~15-25 minutos en vez de ~15 segundos.")
+
 # Helper UI: Banners Modernos (B2B Premium Style)
 def print_banner(text, color="#1E40AF", icon="🚀"):
     # {color}1A inyecta el fondo pastel dinámicamente con ~10% de opacidad del propio color
@@ -135,8 +147,12 @@ if not uploaded:
     raise ValueError("❌ No subiste ningún archivo. Vuelve a ejecutar la celda.")
 
 dfs = []
+t_etl_start = time.time()
+total_raw_rows = 0
 for filename, content in uploaded.items():
     if not filename.endswith('.csv'): continue
+    file_size_mb = len(content) / (1024 * 1024)
+    print(f"\n   📂 Procesando: {filename} ({file_size_mb:.1f} MB)")
     try:
         # Cascada de encodings: intenta UTF-8 primero, luego fallbacks para EBSCO/WoS latinos
         df_temp = None
@@ -147,9 +163,11 @@ for filename, content in uploaded.items():
             except UnicodeDecodeError:
                 continue
         if df_temp is None:
-            print(f"⚠️ No se pudo decodificar {filename}. Saltando...")
+            print(f"   ⚠️ No se pudo decodificar {filename}. Saltando...")
             continue
         df_temp.columns = df_temp.columns.str.lower().str.strip()
+        total_raw_rows += len(df_temp)
+        print(f"   📊 {len(df_temp)} filas leídas | {len(df_temp.columns)} columnas detectadas | Encoding: {enc}")
         
         df_std = pd.DataFrame()
         col_title = next((c for c in ['title', 'article title', 'document title'] if c in df_temp.columns), None)
@@ -158,6 +176,12 @@ for filename, content in uploaded.items():
         col_authors = next((c for c in ['authors', 'author', 'creators', 'contributors', 'author full names', 'document author', 'author(s)', 'writer'] if c in df_temp.columns), None)
         col_year = next((c for c in ['year', 'publicationdate', 'coverdate', 'publication year', 'date', 'published', 'pub year', 'fecha'] if c in df_temp.columns), None)
         
+        # Reportar columnas encontradas
+        found = [c for c in [col_title, col_abs, col_doi, col_authors, col_year] if c]
+        print(f"   🔍 Columnas mapeadas: {', '.join(found)}")
+        if not col_abs:
+            print(f"   ⚠️ Sin columna de Abstract — los artículos de {filename} no tendrán score SBERT")
+
         df_std['title'] = df_temp[col_title] if col_title else 'N/A'
         df_std['abstract'] = df_temp[col_abs].fillna('') if col_abs else ''
         df_std['doi'] = df_temp[col_doi] if col_doi else "N/A"
@@ -182,15 +206,27 @@ for filename, content in uploaded.items():
             
         df_std['source_file'] = filename
         dfs.append(df_std)
+        print(f"   ✅ {filename} procesado correctamente")
     except Exception as e: 
-        print(f"❌ Error al procesar {filename}: {e}")
+        print(f"   ❌ Error al procesar {filename}: {e}")
 
 df_master = pd.concat(dfs, ignore_index=True)
+sin_abstract = len(df_master[df_master['abstract'].str.strip() == ''])
 df_master = df_master[df_master['abstract'].str.strip() != '']
+duplicados = len(df_master) - len(df_master.drop_duplicates(subset=['title']))
 df_master = df_master.drop_duplicates(subset=['title']).reset_index(drop=True)
 df_master['corpus_text'] = df_master['title'] + " " + df_master['abstract'] + " " + df_master['all_keywords']
+t_etl = time.time() - t_etl_start
 
-print(f"\n📊 Artículos únicos y válidos preparados: {len(df_master)}")
+print(f"\n{'='*60}")
+print(f"📊 RESUMEN ETL:")
+print(f"   📁 Archivos procesados: {len(uploaded)}")
+print(f"   📄 Filas brutas totales: {total_raw_rows:,}")
+print(f"   🗑️ Sin abstract (eliminados): {sin_abstract:,}")
+print(f"   🔄 Duplicados por título (eliminados): {duplicados:,}")
+print(f"   ✅ Artículos únicos y válidos: {len(df_master):,}")
+print(f"   ⏱️ Tiempo ETL: {t_etl:.1f}s")
+print(f"{'='*60}")
 
 # ==============================================================================
 # BLOQUE 4: FASE 1 - RECUPERACIÓN MÁSIVA ("LA RED DE ARRASTRE")
