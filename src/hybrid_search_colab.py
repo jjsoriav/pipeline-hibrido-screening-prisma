@@ -201,38 +201,78 @@ display(HTML("<hr>"))
 print_banner("Paso 2: Ejecutando Red de Arrastre (BM25 + SBERT)", color="#FBBC05", icon="🕸️")
 display(HTML("<p><i>Buscando a los mejores candidatos iniciales (Esto es muy rápido)...</i></p>"))
 
-# --> PRE-FILTRO A: MOTOR LÉXICO (BM25)
+# ---> PRE-FILTRO A: MOTOR LÉXICO (BM25)
+print_banner("Paso 2a: Motor Léxico BM25 (Busca palabras exactas en todo el texto)", color="#FF6F00", icon="🟠")
+display(HTML("<p><i>BM25 lee CADA abstract completo, sin límite de tokens. Busca coincidencias exactas con tu thesis_target...</i></p>"))
+
+t0 = time.time()
 # Tokenización limpia: regex extrae solo palabras alfanuméricas (elimina comas, paréntesis, puntos pegados)
 tokenized_corpus = [re.findall(r'\w+', doc.lower()) for doc in df_master['corpus_text'].tolist()]
 tokenized_query = re.findall(r'\w+', thesis_target.lower())
+print(f"   📝 Tokenización completada: {len(tokenized_corpus)} documentos fragmentados en palabras")
+print(f"   🔑 Tu thesis_target tiene {len(tokenized_query)} palabras únicas que BM25 buscará")
+
 # Calculamos Score BM25 en todo el Pool
 bm25 = BM25Okapi(tokenized_corpus)
 df_master['Score_BM25'] = bm25.get_scores(tokenized_query)
+t_bm25 = time.time() - t0
+print(f"   ✅ BM25 completado en {t_bm25:.1f}s — {len(df_master)} artículos escaneados léxicamente")
+print(f"   📊 Score BM25 máximo: {df_master['Score_BM25'].max():.2f} | Promedio: {df_master['Score_BM25'].mean():.2f}")
 
-# Calculamos Score SBERT en todo el Pool al mismo tiempo
+# ---> PRE-FILTRO B: MOTOR SEMÁNTICO (SBERT)
 # Selección dinámica del Bi-Encoder según el selector del BLOQUE 2.5
 biencoder_id = modelo_biencoder.split(" ")[0]
 es_nomic = 'nomic' in biencoder_id.lower()
 
+display(HTML("<hr>"))
+print_banner("Paso 2b: Motor Semántico Bi-Encoder (Entiende sinónimos y contexto)", color="#1565C0", icon="🔵")
+
 if es_nomic:
-    print(f"Activando red Nomic v1.5 (137M parámetros, 768 dims, 8192 tokens). Contexto extendido...")
+    display(HTML("<p><i>Inicializando Nomic v1.5 (137M parámetros, 768 dims, 8192 tokens). Los prefijos search_query/search_document se agregan automáticamente...</i></p>"))
+    t1 = time.time()
     sbert_model = SentenceTransformer(biencoder_id, trust_remote_code=True)
+    t_load = time.time() - t1
+    print(f"   ⏱️ Modelo Nomic cargado en GPU en {t_load:.1f}s")
     # Nomic requiere prefijos de tarea para embeddings de calidad
     target_text_sbert = f"search_query: {thesis_target}"
     corpus_texts_sbert = [f"search_document: {doc}" for doc in df_master['corpus_text'].tolist()]
+    print(f"   🏷️ Prefijos 'search_query:' y 'search_document:' inyectados automáticamente a {len(corpus_texts_sbert)} textos")
 else:
-    print("Activando red SBERT (110M parámetros, 768 dimensiones). Entendiendo contextos...")
+    display(HTML("<p><i>Inicializando MPNet (110M parámetros, 768 dimensiones). Descargando pesos si es la primera vez...</i></p>"))
+    t1 = time.time()
     sbert_model = SentenceTransformer(biencoder_id)
+    t_load = time.time() - t1
+    print(f"   ⏱️ Modelo MPNet cargado en GPU en {t_load:.1f}s")
     target_text_sbert = thesis_target
     corpus_texts_sbert = df_master['corpus_text'].tolist()
 
+# Paso 1: Codificar el thesis_target (instantáneo)
+print(f"\n   🧠 Codificando tu thesis_target en un vector de 768 dimensiones...")
+t2 = time.time()
 target_emb = sbert_model.encode(target_text_sbert, convert_to_tensor=True)
-corpus_embs = sbert_model.encode(corpus_texts_sbert, convert_to_tensor=True, batch_size=64)
+print(f"   ✅ thesis_target codificado en {time.time()-t2:.2f}s → 1 vector de 768 coordenadas en el hiperespacio")
+
+# Paso 2: Codificar TODOS los abstracts (esta es la operación que tarda)
+print(f"\n   🔄 Codificando {len(corpus_texts_sbert)} abstracts en vectores de 768 dimensiones (batch_size=64)...")
+print(f"   ⏳ Esto puede tardar ~5-30 segundos dependiendo del volumen. Barra de progreso abajo:")
+t3 = time.time()
+corpus_embs = sbert_model.encode(corpus_texts_sbert, convert_to_tensor=True, batch_size=64, show_progress_bar=True)
+t_encode = time.time() - t3
+print(f"   ✅ {len(corpus_texts_sbert)} abstracts codificados en {t_encode:.1f}s ({len(corpus_texts_sbert)/t_encode:.0f} docs/seg)")
+
+# Paso 3: Calcular similitud coseno (instantáneo)
+print(f"\n   📐 Calculando Similitud Coseno entre tu tesis y los {len(corpus_texts_sbert)} vectores...")
 df_master['Score_SBERT'] = util.cos_sim(target_emb, corpus_embs)[0].cpu().numpy()
+print(f"   ✅ Similitud coseno calculada — Score máximo: {df_master['Score_SBERT'].max():.4f} | Promedio: {df_master['Score_SBERT'].mean():.4f}")
 
 # Liberación de memoria: SBERT ya cumplió su función, liberar ~570MB antes de cargar el Cross-Encoder
 del sbert_model, target_emb, corpus_embs
 torch.cuda.empty_cache()
+print(f"   🗑️ Memoria SBERT liberada (~570MB devueltos a la GPU)")
+
+# ---> FUSIÓN A ∪ B: Creación de la piscina cruzada
+display(HTML("<hr>"))
+print_banner("Paso 2c: Fusión A∪B (Unión de los mejores de BM25 + SBERT)", color="#2E7D32", icon="🟢")
 
 # AHORA rescatamos los TOP 100 con ambos puntajes ya calculados
 top_bm25 = df_master.nlargest(100, 'Score_BM25').copy()
@@ -248,7 +288,16 @@ df_pool = pd.concat([top_bm25, top_sbert]).drop_duplicates(subset=['title']).res
 titulos_ambos = set(top_bm25['title']).intersection(set(top_sbert['title']))
 df_pool.loc[df_pool['title'].isin(titulos_ambos), 'Atrapado_Por'] = '🟢 AMBOS Filtros'
 
-print(f"✅ La Red atrapó a {len(df_pool)} candidatos élite para que el Juez los evalúe.")
+solo_bm25 = len(top_bm25) - len(titulos_ambos)
+solo_sbert = len(top_sbert) - len(titulos_ambos)
+ambos_count = len(titulos_ambos)
+
+print(f"   🟠 BM25 atrapó {solo_bm25} papers ÚNICOS (no encontrados por SBERT)")
+print(f"   🔵 SBERT atrapó {solo_sbert} papers ÚNICOS (no encontrados por BM25)")
+print(f"   🟢 AMBOS filtros coincidieron en {ambos_count} papers (máxima confianza)")
+print(f"\n   ✅ Piscina final: {len(df_pool)} candidatos élite pasan al Cross-Encoder (Juez Final)")
+t_total = time.time() - t0
+print(f"   ⏱️ Tiempo total Fase 1 completa: {t_total:.1f}s")
 
 # ==============================================================================
 # BLOQUE 5: FASE 2 - RE-RANKING NEURONAL ("EL GOD MODE / CROSS-ENCODER")
@@ -263,15 +312,23 @@ display(HTML("<p><i>Despertando al Jurado Supremo. El tiempo dependerá de la ar
 modelo_elegido_id = modelo_ranking.split(" ")[0]
 
 # Cargamos el modelo en precisión completa (FP32) garantizando la ejecución de código remoto (Requisito BAAI)
-print(f"Descargando y/o Inicializando el motor: {modelo_elegido_id} ...")
+print(f"   📥 Descargando y/o inicializando: {modelo_elegido_id}")
+t_ce_start = time.time()
 cross_encoder = CrossEncoder(modelo_elegido_id, trust_remote_code=True)
+t_ce_load = time.time() - t_ce_start
+print(f"   ⏱️ Cross-Encoder cargado en {t_ce_load:.1f}s")
 
 # Preparamos las parejas a evaluar: [Tesis, Artículo Candidato]
 pares_evaluacion = [[thesis_target, doc] for doc in df_pool['corpus_text'].tolist()]
+print(f"   📋 Parejas armadas: {len(pares_evaluacion)} combinaciones [thesis_target × candidato]")
 
-display(HTML(f"<p><b>Evaluando matriz O(N²) para {len(df_pool)} artículos. Calculando Relevancia Verdadera...</b></p>"))
+display(HTML(f"<p><b>⚖️ Evaluando {len(df_pool)} artículos. El Cross-Encoder lee tu tesis + cada abstract JUNTOS, palabra por palabra...</b></p>"))
 # El CrossEncoder dispara puntajes "Logits" (-10 a +10 usualmente) y muestra barra de progreso nativa
+t_ce_inf = time.time()
 df_pool['Score_Definitivo_CE'] = cross_encoder.predict(pares_evaluacion, show_progress_bar=True)
+t_ce_total = time.time() - t_ce_inf
+print(f"\n   ✅ Cross-Encoder completado en {t_ce_total:.1f}s ({len(pares_evaluacion)/t_ce_total:.0f} pares/seg)")
+print(f"   📊 Logit máximo: {df_pool['Score_Definitivo_CE'].max():.2f} | Mínimo: {df_pool['Score_Definitivo_CE'].min():.2f}")
 
 # ==============================================================================
 # BLOQUE 6: ORDENAMIENTO FINAL Y VISUALIZACIÓN (MÁXIMA UI/UX)
