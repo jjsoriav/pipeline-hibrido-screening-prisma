@@ -100,7 +100,10 @@ Cost-benefit analysis, overstock, stockouts, supply chain optimization.
 # ==============================================================================
 # BLOQUE 2.5: SELECTOR CENTRAL DE INTELIGENCIA DE RANKING (Antes de arrancar)
 # ==============================================================================
-# @markdown ### 🤖 Arquitectura Neuronal (Cross-Encoder)
+# @markdown ### 🧠 Motor Semántico (Bi-Encoder / Fase 2)
+modelo_biencoder = "all-mpnet-base-v2 (EST\u00c1NDAR | 384 tokens | M\u00e1xima Estabilidad)" # @param ["all-mpnet-base-v2 (EST\u00c1NDAR | 384 tokens | M\u00e1xima Estabilidad)", "nomic-ai/nomic-embed-text-v1.5 (CONTEXTO EXTENDIDO | 8192 tokens | Abstracts Largos)"]
+
+# @markdown ### 🤖 Arquitectura Neuronal (Cross-Encoder / Fase 3)
 modelo_ranking = "cross-encoder/ms-marco-MiniLM-L-6-v2 (~2s | INGENIER\u00cdA | Algoritmos y Operaciones Exactas)" # @param ["cross-encoder/ms-marco-MiniLM-L-6-v2 (~2s | INGENIER\u00cdA | Algoritmos y Operaciones Exactas)", "mixedbread-ai/mxbai-rerank-large-v1 (~20s | NEGOCIOS | Administraci\u00f3n y Mercado)", "BAAI/bge-reranker-base (~15s | CIENCIAS SOCIALES | Letras y Conceptos)", "BAAI/bge-reranker-v2-m3 (~30s | MEDICINA | Abstracci\u00f3n Cl\u00ednica)"]
 
 # @markdown ---
@@ -114,7 +117,11 @@ modelo_ranking = "cross-encoder/ms-marco-MiniLM-L-6-v2 (~2s | INGENIER\u00cdA | 
 # @markdown <br>
 # @markdown <b>💡 CONCEPTOS CRÍTICOS (¡Leer para evitar destruir tus resultados!)</b><br>
 # @markdown <b>1. La Paradoja de la IA (Analogía de la Ferretería):</b> Existe el falso mito de que el modelo "más avanzado o complejo" siempre es mejor. Si le pides a Ingeniería un "Tornillo de 5mm", te traerá exactamente un clavo de esa medida (Rígido). Si se lo pides al modelo más Abstracto, la IA interpretará tu necesidad de "unir bloques" y podría traerte "Pegamento Termoplástico". Por tanto, en tesis de Ingeniería, usar el modelo más complejo destruye el resultado matemático al inundarlo de filosofías (ej. Lean, JIT), perdiendo la ecuación literal.<br>
-# @markdown <b>2. Polinización Cruzada:</b> Elija la red según el comportamiento que desee en su embudo, no estrictamente por su carrera. Un Administrador buscando metodologías matemáticas estrictas usará Ingeniería. Un Ingeniero investigando el estrés psicológico de sus obreros usará Ciencias Sociales.
+# @markdown <b>2. Polinización Cruzada:</b> Elija la red según el comportamiento que desee en su embudo, no estrictamente por su carrera. Un Administrador buscando metodologías matemáticas estrictas usará Ingeniería. Un Ingeniero investigando el estrés psicológico de sus obreros usará Ciencias Sociales.<br>
+# @markdown <br>
+# @markdown <b>🔬 MOTOR SEMÁNTICO (Bi-Encoder)</b><br>
+# @markdown <b>[A] 📐 ESTÁNDAR (MPNet)</b> &bull; <i>Contexto:</i> 384 tokens (~250 palabras). El modelo de embeddings más descargado del mundo (~29M/mes). Máxima estabilidad y velocidad. Ideal para la mayoría de búsquedas en campos con terminología estandarizada.<br>
+# @markdown <b>[B] 📏 CONTEXTO EXTENDIDO (Nomic v1.5)</b> &bull; <i>Contexto:</i> 8,192 tokens (21x más). Mismo tamaño de modelo (137M vs 110M), mismas dimensiones (768). Útil si los abstracts de tu campo son muy largos o usan terminología difusa. Los prefijos de tarea se agregan automáticamente.
 # @markdown </div>
 
 # ==============================================================================
@@ -203,10 +210,24 @@ bm25 = BM25Okapi(tokenized_corpus)
 df_master['Score_BM25'] = bm25.get_scores(tokenized_query)
 
 # Calculamos Score SBERT en todo el Pool al mismo tiempo
-print("Activando red SBERT (110M parámetros, 768 dimensiones). Entendiendo contextos...")
-sbert_model = SentenceTransformer('all-mpnet-base-v2') 
-target_emb = sbert_model.encode(thesis_target, convert_to_tensor=True)
-corpus_embs = sbert_model.encode(df_master['corpus_text'].tolist(), convert_to_tensor=True, batch_size=64)
+# Selección dinámica del Bi-Encoder según el selector del BLOQUE 2.5
+biencoder_id = modelo_biencoder.split(" ")[0]
+es_nomic = 'nomic' in biencoder_id.lower()
+
+if es_nomic:
+    print(f"Activando red Nomic v1.5 (137M parámetros, 768 dims, 8192 tokens). Contexto extendido...")
+    sbert_model = SentenceTransformer(biencoder_id, trust_remote_code=True)
+    # Nomic requiere prefijos de tarea para embeddings de calidad
+    target_text_sbert = f"search_query: {thesis_target}"
+    corpus_texts_sbert = [f"search_document: {doc}" for doc in df_master['corpus_text'].tolist()]
+else:
+    print("Activando red SBERT (110M parámetros, 768 dimensiones). Entendiendo contextos...")
+    sbert_model = SentenceTransformer(biencoder_id)
+    target_text_sbert = thesis_target
+    corpus_texts_sbert = df_master['corpus_text'].tolist()
+
+target_emb = sbert_model.encode(target_text_sbert, convert_to_tensor=True)
+corpus_embs = sbert_model.encode(corpus_texts_sbert, convert_to_tensor=True, batch_size=64)
 df_master['Score_SBERT'] = util.cos_sim(target_emb, corpus_embs)[0].cpu().numpy()
 
 # Liberación de memoria: SBERT ya cumplió su función, liberar ~570MB antes de cargar el Cross-Encoder

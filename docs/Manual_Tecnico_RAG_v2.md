@@ -239,6 +239,29 @@ flowchart LR
 
 **Conclusión:** SPECTER2 exhibe superioridad teórica en contextos con acceso al grafo de citación vivo de Semantic Scholar. Sin embargo, dado que este pipeline ingiere documentos CSV descargados offline (sin metadatos de citación), `all-mpnet-base-v2` constituye la elección óptima de ingeniería: máximo rendimiento semántico sobre texto aislado con garantía de mantenibilidad a largo plazo.
 
+### 3.2.1 Selector de Bi-Encoder: MPNet vs. Nomic Embed v1.5
+
+El pipeline incluye un selector que permite al usuario elegir entre dos motores semánticos según las características de su campo de investigación:
+
+| Característica | `all-mpnet-base-v2` (**ESTÁNDAR**) | `nomic-embed-text-v1.5` (**CONTEXTO EXTENDIDO**) |
+|:---|:---|:---|
+| **Desarrollador** | Microsoft (base) → Nils Reimers (fine-tune) → Hugging Face (mantenimiento actual) | Nomic AI (startup, $17M Serie A) |
+| **Parámetros** | 110M | 137M |
+| **Dimensiones del embedding** | 768 (fijas) | 768 (Matryoshka: recortable a 512, 256, 128) |
+| **Ventana de contexto** | 384 tokens (~250 palabras) | 8,192 tokens (~6,000 palabras) |
+| **Prefijos de tarea** | No requiere — texto directo | **Obligatorios:** `search_query:` para la consulta, `search_document:` para cada abstract. El código los inyecta automáticamente |
+| **Descargas mensuales (2026)** | 29,382,494 (el más descargado del mundo) | 10,750,304 |
+| **Licencia** | Apache 2.0 | Apache 2.0 |
+| **Compatibilidad** | Nativa en `sentence-transformers` | Compatible via `trust_remote_code=True` |
+| **Latencia** | ~2 seg / 5,000 abstracts | ~3 seg / 5,000 abstracts (diferencia mínima) |
+| **Recomendación** | Campos con terminología estandarizada (Ingeniería, Matemáticas, Física) | Campos con abstracts extensos o terminología difusa (Medicina, Derecho, Ciencias Sociales) |
+
+> [!NOTE]
+> **Diseño de compatibilidad:** Ambos modelos producen vectores de exactamente 768 dimensiones. Esto garantiza que la fusión A ∪ B, el cálculo de similitud coseno y toda la lógica downstream (Cross-Encoder, Sigmoid, Min-Max) funcionen idénticamente sin modificaciones, independientemente del Bi-Encoder seleccionado.
+
+> [!TIP]
+> **Para la documentación completa** de todos los Bi-Encoders evaluados y descartados (BGE-M3, Jina, GTE, Qwen, etc.), incluyendo análisis de mantenibilidad empresarial, véase `docs/Catalogo_Modelos_y_Blindaje.md`, §3.
+
 ### 3.3 Similitud Coseno: El Cálculo Vectorial
 
 Ambos textos — el objetivo investigativo y el abstract del artículo candidato — se proyectan en un hipervector de 768 coordenadas espaciales. Si ambos tratan la misma temática con vocabularios distintos, sus vectores convergen angularmente en el hiperespacio.
