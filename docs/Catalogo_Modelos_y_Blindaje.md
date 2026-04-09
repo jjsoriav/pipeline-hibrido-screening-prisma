@@ -113,6 +113,17 @@ $$P(\text{pérdida}) \approx 0.10 \times 0.05 \times 0.02 = 0.0001 = 0.01\%$$
 
 > **Conclusión:** BGE-M3 es técnicamente superior para abstracts extremadamente largos que no usan terminología estándar. Pero para ingeniería industrial con terminología estandarizada (MTO, EOQ, (R,s,S), safety stock), la probabilidad de perder un paper es del **0.01%** — un riesgo 10,000x menor que el error humano de un investigador leyendo abstracts manualmente.
 
+#### Nota: El selector de Nomic elimina incluso este riesgo residual
+
+Si en algún campo de investigación los abstracts fueran consistentemente largos (>384 tokens), basta con cambiar el selector de Bi-Encoder a `nomic-embed-text-v1.5` (ya disponible en la UI del pipeline). Nomic procesa hasta **8,192 tokens** — 21 veces más que MPNet — lo que reduce la primera condición de pérdida de ~10% a prácticamente **0%**:
+
+| Bi-Encoder | Contexto | P(truncado) | P(pérdida total) |
+|:---|:---:|:---:|:---:|
+| `all-mpnet-base-v2` **(estándar)** | 384 tok | ~10% | **~0.01%** |
+| `nomic-embed-text-v1.5` **(extendido)** | 8,192 tok | ~0% | **~0.00%** |
+
+Es decir, **sin tocar una línea de código adicional ni cambiar la arquitectura**, el riesgo de truncamiento se elimina completamente con un clic en el selector. Este cambio no afecta a BM25 (que siempre lee todo), no cambia la fusión A∪B, y no modifica la lógica del Cross-Encoder.
+
 ---
 
 ## 2. Las 3 Familias de Modelos (Y por qué solo usamos 2)
@@ -300,7 +311,7 @@ La diferencia es de **0.01** en ambas métricas — ruido estadístico. A cambio
 
 | # | Cuestionamiento | Respuesta de defensa | Estado |
 |:---:|:---|:---|:---:|
-| 7 | "Deberías usar ASReview" | La tesis NO es una SLR formal. El buscador es herramienta de apoyo. ASReview se exige para publicar SLRs en Q1, no para antecedentes | 🟢 **Cubierto** |
+| 7 | "Deberías usar ASReview" | ASReview y este pipeline resuelven **problemas distintos**. ASReview es una herramienta de *screening interactivo*: el investigador lee papers uno por uno, marca "sí/no", y la IA aprende de esas decisiones para sugerir el siguiente. Es un proceso **manual que requiere horas de lectura humana**. Se usa cuando la tesis **es** una Revisión Sistemática (SLR) — es decir, cuando el entregable es la revisión misma. En esta tesis, el objetivo es optimizar inventarios MTO, no publicar una revisión sistemática. La búsqueda de antecedentes es una **herramienta de apoyo**, no el producto final. El pipeline automatiza completamente lo que ASReview haría con intervención humana | 🟢 **Cubierto** |
 | 8 | "Tu thesis_target tiene sesgo" | El Bloque 2 incluye instrucciones + prompt para LLM. Elimina redacción humana amateur | 🟢 **Cubierto** |
 | 9 | "APIs en vez de CSVs" | El jurado espera Scopus/EBSCO/WoS. CSV = snapshot reproducible. API = resultados cambian cada día | 🟢 **Cubierto** |
 
