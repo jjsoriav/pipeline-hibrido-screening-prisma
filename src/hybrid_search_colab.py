@@ -23,9 +23,10 @@
 #    tal como se indica abajo.
 #
 # 3. CAPACIDAD DE CSVs: Puedes subir tantos archivos CSV como quieras sin miedo.
-#    El sistema soporta hasta ~50,000 artículos combinados en una T4 gratuita
-#    de Colab sin problemas de memoria. Si la GPU se queda sin memoria (OOM),
-#    el sistema reduce automáticamente el tamaño de procesamiento y reintenta.
+#    La VRAM de la T4 NO es el cuello de botella (el pipeline usa <8% de los 14.6GB).
+#    El límite real es el tiempo de sesión de Colab (~90 min de inactividad).
+#    Recomendación: hasta ~50,000 artículos con MPNet (~19 min) o ~20,000 con Nomic (~31 min).
+#    Si la GPU se queda sin memoria (OOM), el sistema reduce el batch automáticamente.
 #    Para CSVs grandes (>30MB), arrastra el archivo al panel lateral de Colab
 #    en vez de usar el botón de subida (es más rápido y estable).
 #

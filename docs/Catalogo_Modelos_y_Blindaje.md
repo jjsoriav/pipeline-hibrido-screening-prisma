@@ -534,17 +534,48 @@ $$\text{Margen libre: } 14.6 - 0.9 = 13.7\text{GB} \quad ✅ \text{ Cabe}$$
 
 $$\text{Tiempo estimado: } \frac{30{,}000}{11 \text{ docs/seg}} = 2{,}727\text{s} \approx 45 \text{ minutos}$$
 
-> **¿Por qué el límite de Nomic es 30K y no 50K si la VRAM cabe?** El cuello de botella de Nomic es el **tiempo**, no la VRAM. Con 50K artículos a 11 docs/seg, el encoding tardaría ~76 minutos. Mantener una sesión de Colab gratis activa 76+ minutos es inestable (Colab puede desconectar por inactividad prolongada). 30K (~45 min) es un techo práctico más seguro.
+> **Conclusión clave: La VRAM NO es el cuello de botella.** Ambos modelos usan menos del 8% de la T4. El pipeline puede procesar **cualquier volumen** mientras la sesión de Colab permanezca activa. El límite real es externo.
 
-#### Resumen de capacidad
+#### Los límites reales: exportación de bases de datos + tiempo de sesión Colab
 
-| Modelo | $VRAM_{total}$ (calculada) | % de T4 utilizado | Límite práctico | Limitado por |
-|:---|:---:|:---:|:---:|:---|
-| **MPNet** | ~1.1 GB | 7.5% | **~50,000 arts** (~19 min) | Tiempo |
-| **Nomic** | ~0.9 GB | 6.2% | **~30,000 arts** (~45 min) | Tiempo + estabilidad sesión |
-| **Cross-Encoder** | ~91 MB | 0.6% | **Sin límite práctico** | N/A (solo ~200 pares) |
+El volumen máximo que un usuario puede procesar no depende del pipeline, sino de **cuántos artículos puede exportar** de cada base de datos y **cuánto tiempo puede mantener una sesión de Colab activa**.
 
-> **Nota sobre los 50,000:** Esta estimación de capacidad máxima se basa en los requisitos de VRAM calculados teóricamente (fórmulas arriba) y los tiempos de throughput verificados empíricamente (§8.2). Para volúmenes mayores a 30,000 con Nomic, el sistema de recuperación automática ante OOM (§8.6) reduce el batch_size progresivamente y, como último recurso, migra la inferencia a CPU.
+**Límites de exportación verificados por base de datos (2026):**
+
+| Base de datos | Máximo por exportación | Formato | Fuente |
+|:---|:---:|:---|:---|
+| **Scopus** | 2,000 registros (bibliográfico) / **20,000** ("Citations Only") | CSV | Documentación oficial Elsevier |
+| **EBSCO** | **25,000** registros (requiere MyEBSCO) | CSV vía email | Documentación oficial EBSCO |
+| **Web of Science** | **1,000** por descarga / 5,000 en "Fast 5000" (campos reducidos) | Tab-delimited | Documentación oficial Clarivate |
+| **ScienceDirect** | ~100 por página (sin export CSV nativo) | BibTeX/RIS | Documentación Elsevier |
+
+**Límites de sesión de Google Colab (tier gratuito):**
+
+| Parámetro | Límite | Fuente |
+|:---|:---:|:---|
+| Duración máxima de sesión | **12 horas** | Documentación oficial Google Colab |
+| Timeout por inactividad | **~90 minutos** | Documentación oficial Google Colab |
+
+**Escenario "peor caso realista":** Un investigador exporta el máximo de Scopus (20K) + el máximo de EBSCO (25K) + 5 tandas de WoS (5×1000) = **~50,000 artículos combinados**. Este es el techo humano realista de datos que alguien podría alimentar al pipeline.
+
+#### Tiempo de procesamiento por volumen y modelo
+
+| Volumen | MPNet ($\frac{N}{43}$ seg) | Nomic ($\frac{N}{11}$ seg) | ¿Cabe en sesión Colab? |
+|:---:|:---:|:---:|:---:|
+| 5,000 | **~2 min** | **~8 min** | ✅ Sí |
+| 20,000 | **~8 min** | **~31 min** | ✅ Sí |
+| 50,000 | **~19 min** | **~76 min** | ✅ MPNet sí / ⚠️ Nomic al límite del idle timeout (90 min) |
+| 100,000 | **~39 min** | **~152 min** (~2.5 horas) | ✅ MPNet sí / ⚠️ Nomic requiere interacción para evitar desconexión |
+
+#### Recomendación operativa
+
+| Modelo | Recomendación | Justificación |
+|:---|:---:|:---|
+| **MPNet** | **Hasta 50,000 artículos** | 19 min de encoding. Muy por debajo del timeout de 90 min. VRAM: 1.1GB de 14.6GB (7.5%) |
+| **Nomic** | **Hasta 20,000 artículos** (recomendado) / 30,000 (máximo seguro) | 31-45 min. Margen cómodo antes del idle timeout de 90 min. VRAM: 0.9GB de 14.6GB (6.2%) |
+| **Cross-Encoder** | **Sin límite** | Solo procesa ~100-200 candidatos de la piscina final (~1.3 segundos) |
+
+> **Nota:** El pipeline puede procesar volúmenes superiores a estos sin error. El sistema de recuperación ante OOM (§8.6) garantiza que nunca crashee. Las recomendaciones son para **terminar el procesamiento sin que Colab desconecte la sesión por inactividad**. Si el usuario interactúa con el notebook ocasionalmente (scrollear, clicar), la sesión puede extenderse hasta 12 horas.
 
 ### 8.6 Sistema de tolerancia a fallos (OOM Recovery)
 
