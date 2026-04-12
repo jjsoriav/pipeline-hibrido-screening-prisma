@@ -545,7 +545,7 @@ El volumen máximo que un usuario puede procesar no depende del pipeline, sino d
 | Base de datos | Máximo por exportación | Formato | Fuente |
 |:---|:---:|:---|:---|
 | **Scopus** | 2,000 registros (bibliográfico) / **20,000** ("Citations Only") | CSV | Documentación oficial Elsevier |
-| **EBSCO** | **50-100** por página (Exportación Directa) / **25,000** (Bulk Export) | CSV | **Nota importante:** El límite de 25k requiere cuenta MyEBSCO y manda el archivo por correo. La exportación directa (botón "Export" en resultados) está limitada a los ítems por página (típicamente 50), y muchas universidades bloquean el Bulk Export en sus proxies, forzando al usuario a descargar de 50 en 50. |
+| **EBSCO** | **50** por página (Exportación Directa) / **25,000** (Bulk Export) | CSV | **Nota importante:** El límite de 25k requiere cuenta MyEBSCO y manda el archivo por correo. La exportación directa (botón "Export" en resultados) está limitada a los ítems por página (típicamente 50), y muchas universidades bloquean el Bulk Export en sus proxies, forzando al usuario a descargar de 50 en 50. |
 | **Web of Science** | **1,000** por descarga / 5,000 en "Fast 5000" (campos reducidos) | Tab-delimited | Documentación oficial Clarivate |
 | **ScienceDirect** | ~100 por página (sin export CSV nativo) | BibTeX/RIS | Documentación Elsevier |
 
