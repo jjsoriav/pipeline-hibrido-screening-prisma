@@ -24,9 +24,10 @@
 #
 # 3. CAPACIDAD DE CSVs: Puedes subir tantos archivos CSV como quieras sin miedo.
 #    El sistema soporta hasta ~50,000 artículos combinados en una T4 gratuita
-#    de Colab sin problemas de memoria. Para una tesis típica (500-5,000 papers),
-#    el procesamiento tomará solo segundos. Con volúmenes extremos (50,000+),
-#    la fase SBERT puede escalar a ~5-10 minutos (las demás fases no se afectan).
+#    de Colab sin problemas de memoria. Si la GPU se queda sin memoria (OOM),
+#    el sistema reduce automáticamente el tamaño de procesamiento y reintenta.
+#    Para CSVs grandes (>30MB), arrastra el archivo al panel lateral de Colab
+#    en vez de usar el botón de subida (es más rápido y estable).
 #
 # 4. FORMATO: Exporta tus resultados de Scopus, EBSCO, Web of Science, etc.
 #    en formato CSV. Es el único formato compatible con este sistema.
@@ -44,6 +45,8 @@ import pandas as pd
 import numpy as np
 import io
 import re
+import os
+import glob
 import time
 import torch
 from google.colab import files
@@ -140,11 +143,34 @@ modelo_ranking = "cross-encoder/ms-marco-MiniLM-L-6-v2 (~2s | INGENIER\u00cdA | 
 # BLOQUE 3: ETL UNIVERSAL Y RESILIENTE (Limpieza de CSVs)
 # ==============================================================================
 display(HTML("<hr>"))
-print_banner("Paso 1: Sube tus bases de datos (Scopus, EBSCO, etc.)", color="#EA4335", icon="📤")
-uploaded = files.upload()
+print_banner("Paso 1: Carga de bases de datos (Scopus, EBSCO, etc.)", color="#EA4335", icon="📤")
+display(HTML("""
+<div style="background:#FFF3E0; border-left:4px solid #FF6F00; padding:12px 16px; border-radius:6px; margin:8px 0; font-size:13px;">
+  <b>💡 Dos formas de cargar tus CSVs:</b><br>
+  <b>Método 1 (CSVs < 30MB):</b> Usa el botón de subida que aparece abajo ↓<br>
+  <b>Método 2 (CSVs grandes ≥ 30MB):</b> Arrastra tus archivos al <b>panel lateral 📁</b> de Colab (ícono de carpeta a la izquierda). Es 10x más rápido y estable.<br>
+  <i>El sistema detecta automáticamente archivos de AMBOS métodos.</i>
+</div>
+"""))
+
+# --- DETECCIÓN HÍBRIDA: upload + panel lateral ---
+try:
+    uploaded = files.upload()
+except Exception:
+    uploaded = {}
+    print("   ℹ️ No se usó el botón de subida. Buscando CSVs en el panel lateral...")
+
+# Buscar CSVs arrastrados al panel lateral (/content/)
+csv_sidebar = glob.glob('/content/*.csv')
+for csv_path in csv_sidebar:
+    fname = os.path.basename(csv_path)
+    if fname not in uploaded:
+        with open(csv_path, 'rb') as f:
+            uploaded[fname] = f.read()
+        print(f"   📁 Detectado via panel lateral: {fname} ({os.path.getsize(csv_path)/1024/1024:.1f} MB)")
 
 if not uploaded:
-    raise ValueError("❌ No subiste ningún archivo. Vuelve a ejecutar la celda.")
+    raise ValueError("❌ No se encontró ningún CSV. Sube archivos con el botón O arrástralos al panel lateral 📁 de Colab.")
 
 dfs = []
 t_etl_start = time.time()
@@ -260,6 +286,9 @@ print(f"   📊 Score BM25 máximo: {df_master['Score_BM25'].max():.2f} | Promed
 biencoder_id = modelo_biencoder.split(" ")[0]
 es_nomic = 'nomic' in biencoder_id.lower()
 
+# --- LIMPIEZA PREVENTIVA DE VRAM (evita fragmentación de sesiones anteriores) ---
+torch.cuda.empty_cache()
+
 display(HTML("<hr>"))
 print_banner("Paso 2b: Motor Semántico Bi-Encoder (Entiende sinónimos y contexto)", color="#1565C0", icon="🔵")
 
@@ -273,6 +302,8 @@ if es_nomic:
     target_text_sbert = f"search_query: {thesis_target}"
     corpus_texts_sbert = [f"search_document: {doc}" for doc in df_master['corpus_text'].tolist()]
     print(f"   🏷️ Prefijos 'search_query:' y 'search_document:' inyectados automáticamente a {len(corpus_texts_sbert)} textos")
+    encode_batch_size = 16  # Nomic usa contexto 8192 tok → batches pequeños para no desbordar VRAM
+    print(f"   ⚙️ batch_size ajustado a {encode_batch_size} (Nomic necesita más VRAM por su contexto extendido)")
 else:
     display(HTML("<p><i>Inicializando MPNet (110M parámetros, 768 dimensiones). Descargando pesos si es la primera vez...</i></p>"))
     t1 = time.time()
@@ -281,6 +312,7 @@ else:
     print(f"   ⏱️ Modelo MPNet cargado en GPU en {t_load:.1f}s")
     target_text_sbert = thesis_target
     corpus_texts_sbert = df_master['corpus_text'].tolist()
+    encode_batch_size = 64  # MPNet usa contexto 384 tok → batches grandes, cabe de sobra
 
 # Paso 1: Codificar el thesis_target (instantáneo)
 print(f"\n   🧠 Codificando tu thesis_target en un vector de 768 dimensiones...")
@@ -288,23 +320,44 @@ t2 = time.time()
 target_emb = sbert_model.encode(target_text_sbert, convert_to_tensor=True)
 print(f"   ✅ thesis_target codificado en {time.time()-t2:.2f}s → 1 vector de 768 coordenadas en el hiperespacio")
 
-# Paso 2: Codificar TODOS los abstracts (esta es la operación que tarda)
-print(f"\n   🔄 Codificando {len(corpus_texts_sbert)} abstracts en vectores de 768 dimensiones (batch_size=64)...")
-print(f"   ⏳ Esto puede tardar ~5-30 segundos dependiendo del volumen. Barra de progreso abajo:")
+# Paso 2: Codificar TODOS los abstracts (con estimación dinámica y recuperación ante OOM)
+n_docs = len(corpus_texts_sbert)
+if n_docs < 1000:
+    est = "~5-10 segundos"
+elif n_docs < 5000:
+    est = "~10-30 segundos"
+elif n_docs < 15000:
+    est = "~30-90 segundos"
+else:
+    est = f"~2-5 minutos para {n_docs:,} artículos"
+
+print(f"\n   🔄 Codificando {n_docs:,} abstracts en vectores de 768 dimensiones (batch_size={encode_batch_size})...")
+print(f"   ⏳ Tiempo estimado: {est}. Barra de progreso abajo:")
 t3 = time.time()
-corpus_embs = sbert_model.encode(corpus_texts_sbert, convert_to_tensor=True, batch_size=64, show_progress_bar=True)
+
+# --- ENCODING CON RECUPERACIÓN AUTOMÁTICA ANTE OOM ---
+try:
+    corpus_embs = sbert_model.encode(corpus_texts_sbert, convert_to_tensor=True, batch_size=encode_batch_size, show_progress_bar=True)
+except torch.cuda.OutOfMemoryError:
+    # Si la GPU se queda sin memoria, limpiar e intentar con batch más pequeño
+    torch.cuda.empty_cache()
+    encode_batch_size_retry = max(encode_batch_size // 4, 4)  # Reducir a 1/4, mínimo 4
+    print(f"\n   ⚠️ VRAM insuficiente con batch_size={encode_batch_size}. Limpiando GPU...")
+    print(f"   🔄 Reintentando automáticamente con batch_size={encode_batch_size_retry} (más lento pero seguro)...")
+    corpus_embs = sbert_model.encode(corpus_texts_sbert, convert_to_tensor=True, batch_size=encode_batch_size_retry, show_progress_bar=True)
+
 t_encode = time.time() - t3
-print(f"   ✅ {len(corpus_texts_sbert)} abstracts codificados en {t_encode:.1f}s ({len(corpus_texts_sbert)/t_encode:.0f} docs/seg)")
+print(f"   ✅ {n_docs:,} abstracts codificados en {t_encode:.1f}s ({n_docs/t_encode:.0f} docs/seg)")
 
 # Paso 3: Calcular similitud coseno (instantáneo)
-print(f"\n   📐 Calculando Similitud Coseno entre tu tesis y los {len(corpus_texts_sbert)} vectores...")
+print(f"\n   📐 Calculando Similitud Coseno entre tu tesis y los {n_docs:,} vectores...")
 df_master['Score_SBERT'] = util.cos_sim(target_emb, corpus_embs)[0].cpu().numpy()
 print(f"   ✅ Similitud coseno calculada — Score máximo: {df_master['Score_SBERT'].max():.4f} | Promedio: {df_master['Score_SBERT'].mean():.4f}")
 
-# Liberación de memoria: SBERT ya cumplió su función, liberar ~570MB antes de cargar el Cross-Encoder
+# Liberación de memoria: SBERT ya cumplió su función, liberar VRAM antes de cargar el Cross-Encoder
 del sbert_model, target_emb, corpus_embs
 torch.cuda.empty_cache()
-print(f"   🗑️ Memoria SBERT liberada (~570MB devueltos a la GPU)")
+print(f"   🗑️ Memoria SBERT liberada (VRAM devuelta a la GPU para el Cross-Encoder)")
 
 # ---> FUSIÓN A ∪ B: Creación de la piscina cruzada
 display(HTML("<hr>"))

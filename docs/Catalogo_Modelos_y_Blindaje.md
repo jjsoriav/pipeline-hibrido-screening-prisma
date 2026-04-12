@@ -311,7 +311,7 @@ La diferencia es de **0.01** en ambas métricas — ruido estadístico. A cambio
 
 | # | Cuestionamiento | Respuesta de defensa | Estado |
 |:---:|:---|:---|:---:|
-| 7 | "Deberías usar ASReview" | Esta crítica (originada por Gemini) **asume erróneamente** que el pipeline se usa para publicar una Revisión Sistemática (SLR). No es el caso — ver detalle abajo | 🟢 **Cubierto** |
+| 7 | "Deberías usar ASReview" | Esta crítica  **asume erróneamente** que el pipeline se usa para publicar una Revisión Sistemática (SLR). No es el caso — ver detalle abajo | 🟢 **Cubierto** |
 | 8 | "Tu thesis_target tiene sesgo" | El Bloque 2 incluye instrucciones + prompt para LLM. Elimina redacción humana amateur | 🟢 **Cubierto** |
 | 9 | "APIs en vez de CSVs" | El jurado espera Scopus/EBSCO/WoS. CSV = snapshot reproducible. API = resultados cambian cada día | 🟢 **Cubierto** |
 
@@ -327,7 +327,7 @@ ASReview se necesita **únicamente** cuando el producto final del trabajo acadé
 | **Publicar el Colab como artículo** (ej: "Herramienta RAG para búsqueda académica") | ❌ **No** | El artículo sería sobre la herramienta construida (el código), no sobre una revisión de literatura |
 | **Publicar un artículo tipo SLR** (ej: "Revisión Sistemática sobre MTO en PyMEs 2015-2025") | ✅ **Sí** | Aquí el producto final ES la revisión. Los revisores del journal exigirían documentar cómo se decidió incluir/excluir CADA paper, con inter-rater reliability y diagrama PRISMA completo |
 
-> **La crítica de Gemini no aplica a ninguno de los dos primeros casos.** Gemini asumió que el pipeline se usa para producir una SLR formal publicable en una revista indexada (Q1). En realidad, se usa para encontrar antecedentes de forma eficiente — un propósito diferente.
+
 
 ### 6.3 Frentes de Mantenibilidad
 
