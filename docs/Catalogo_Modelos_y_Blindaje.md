@@ -458,13 +458,93 @@ Un abstract académico es ~7x más largo que una frase de benchmark → la atenc
 
 ### 8.5 Capacidad máxima estimada en T4 gratuita
 
-| Modelo | Límite práctico en T4 (15GB VRAM) | Justificación |
-|:---|:---:|:---|
-| **MPNet** | ~50,000 artículos | Modelo (500MB) + embeddings 50K×768×4B (150MB) + batches (~1.5GB) = ~2.2GB. Cabe de sobra. Tiempo: ~19 min |
-| **Nomic** | ~30,000 artículos | Modelo (547MB) + embeddings 30K×768×4B (90MB) + batches con contexto extendido (~4GB) = ~4.6GB. Margen justo. Tiempo: ~45 min |
-| **Cross-Encoder** | Sin límite práctico | Solo evalúa los ~100-200 candidatos de la piscina final. Incluso con 200 pares: ~1.5 segundos |
+La VRAM total consumida durante el encoding tiene **3 componentes** que coexisten simultáneamente en la GPU:
 
-> **Nota sobre los 50,000:** Esta estimación de capacidad máxima se basa en los requisitos de VRAM calculados teóricamente (tamaño del modelo + tamaño de los embeddings + batches) y los tiempos de throughput verificados empíricamente. Para volúmenes mayores a 30,000 con Nomic, el sistema de recuperación automática ante OOM reduce el batch_size progresivamente y, como último recurso, migra la inferencia a CPU.
+$$VRAM_{total} = VRAM_{modelo} + VRAM_{embeddings} + VRAM_{batch}$$
+
+#### Componente 1: Pesos del modelo (constante, se carga una vez)
+
+Los pesos se obtienen del archivo `model.safetensors` descargado de HuggingFace:
+
+| Modelo | Archivo descargado | $VRAM_{modelo}$ |
+|:---|:---|:---:|
+| MPNet | `model.safetensors: 438M` | **438 MB** |
+| Nomic | `model.safetensors: 547M` | **547 MB** |
+
+#### Componente 2: Embeddings acumulados (crece linealmente con N)
+
+El parámetro `convert_to_tensor=True` hace que **todos** los embeddings se acumulen en GPU. Cada embedding es un vector de 768 floats (float32 = 4 bytes):
+
+$$VRAM_{embeddings} = N \times 768 \times 4 \text{ bytes}$$
+
+| N (artículos) | Cálculo | $VRAM_{embeddings}$ |
+|:---:|:---|:---:|
+| 5,000 | 5,000 × 768 × 4 = 15,360,000 B | **15 MB** |
+| 20,000 | 20,000 × 768 × 4 = 61,440,000 B | **59 MB** |
+| 50,000 | 50,000 × 768 × 4 = 153,600,000 B | **147 MB** |
+| 100,000 | 100,000 × 768 × 4 = 307,200,000 B | **293 MB** |
+
+> Los embeddings acumulados son **insignificantes** — incluso 100K artículos ocupan menos de 300MB.
+
+#### Componente 3: VRAM de procesamiento por batch (el cuello de botella real)
+
+Esta es la memoria que consume **un solo batch** durante la inferencia. Incluye las matrices de atención del Transformer, que tienen complejidad cuadrática con la longitud de la secuencia:
+
+$$VRAM_{batch} \approx B \times H \times L^2 \times 4 \text{ bytes} + B \times L \times d \times 4 \times 3$$
+
+Donde:
+- $B$ = batch_size
+- $H$ = número de cabezas de atención (12 para ambos modelos)
+- $L$ = longitud de secuencia (tokens reales + padding del batch)
+- $d$ = dimensiones del modelo (768)
+- El primer término son las **matrices de atención** ($Q \times K^T$)
+- El segundo término son los **vectores Q, K, V**
+
+**Para MPNet** (batch=64, $L$ ≈ 256 tokens promedio en abstracts académicos):
+
+$$VRAM_{atención} = 64 \times 12 \times 256^2 \times 4 = 201\text{MB}$$
+$$VRAM_{QKV} = 64 \times 256 \times 768 \times 4 \times 3 = 151\text{MB}$$
+$$VRAM_{batch} \approx 201 + 151 + \text{intermedios} \approx 500\text{MB}$$
+
+**Para Nomic** (batch=8, $L$ depende del padding dinámico):
+
+| $L$ (padding del batch) | $VRAM_{atención}$ | $VRAM_{QKV}$ | $VRAM_{batch}$ total |
+|:---:|:---:|:---:|:---:|
+| 512 (abstracts normales) | 8 × 12 × 512² × 4 = **100 MB** | 8 × 512 × 768 × 4 × 3 = **38 MB** | **~250 MB** |
+| 2,048 (abstracts largos) | 8 × 12 × 2048² × 4 = **1.6 GB** | 8 × 2048 × 768 × 4 × 3 = **151 MB** | **~2.5 GB** |
+| 8,192 (máximo teórico) | 8 × 12 × 8192² × 4 = **24.6 GB** | 8 × 8192 × 768 × 4 × 3 = **603 MB** | **~26 GB ❌ OOM** |
+
+> **Nota:** El padding dinámico de `sentence-transformers` ajusta $L$ al texto más largo del batch, no al máximo del modelo. Con abstracts académicos (~200-300 tokens), $L$ típicamente no supera 512.
+
+#### Cálculo final: VRAM total por modelo con 50K y 30K artículos
+
+**MPNet con 50,000 artículos:**
+
+$$VRAM_{total} = \underbrace{438}_{modelo} + \underbrace{147}_{embeddings} + \underbrace{500}_{batch} = 1{,}085\text{MB} \approx 1.1\text{GB de 14.6 GB}$$
+
+$$\text{Margen libre: } 14.6 - 1.1 = 13.5\text{GB} \quad ✅ \text{ Cabe de sobra}$$
+
+$$\text{Tiempo estimado: } \frac{50{,}000}{43 \text{ docs/seg}} = 1{,}163\text{s} \approx 19 \text{ minutos}$$
+
+**Nomic con 30,000 artículos** (asumiendo $L$ ≈ 512 promedio):
+
+$$VRAM_{total} = \underbrace{547}_{modelo} + \underbrace{88}_{embeddings} + \underbrace{250}_{batch (L=512)} = 885\text{MB} \approx 0.9\text{GB de 14.6 GB}$$
+
+$$\text{Margen libre: } 14.6 - 0.9 = 13.7\text{GB} \quad ✅ \text{ Cabe}$$
+
+$$\text{Tiempo estimado: } \frac{30{,}000}{11 \text{ docs/seg}} = 2{,}727\text{s} \approx 45 \text{ minutos}$$
+
+> **¿Por qué el límite de Nomic es 30K y no 50K si la VRAM cabe?** El cuello de botella de Nomic es el **tiempo**, no la VRAM. Con 50K artículos a 11 docs/seg, el encoding tardaría ~76 minutos. Mantener una sesión de Colab gratis activa 76+ minutos es inestable (Colab puede desconectar por inactividad prolongada). 30K (~45 min) es un techo práctico más seguro.
+
+#### Resumen de capacidad
+
+| Modelo | $VRAM_{total}$ (calculada) | % de T4 utilizado | Límite práctico | Limitado por |
+|:---|:---:|:---:|:---:|:---|
+| **MPNet** | ~1.1 GB | 7.5% | **~50,000 arts** (~19 min) | Tiempo |
+| **Nomic** | ~0.9 GB | 6.2% | **~30,000 arts** (~45 min) | Tiempo + estabilidad sesión |
+| **Cross-Encoder** | ~91 MB | 0.6% | **Sin límite práctico** | N/A (solo ~200 pares) |
+
+> **Nota sobre los 50,000:** Esta estimación de capacidad máxima se basa en los requisitos de VRAM calculados teóricamente (fórmulas arriba) y los tiempos de throughput verificados empíricamente (§8.2). Para volúmenes mayores a 30,000 con Nomic, el sistema de recuperación automática ante OOM (§8.6) reduce el batch_size progresivamente y, como último recurso, migra la inferencia a CPU.
 
 ### 8.6 Sistema de tolerancia a fallos (OOM Recovery)
 
