@@ -64,7 +64,7 @@ if torch.cuda.is_available():
     gpu_name = torch.cuda.get_device_name(0)
     gpu_mem = torch.cuda.get_device_properties(0).total_memory / 1024**3
     print(f"✅ GPU DETECTADA: {gpu_name} ({gpu_mem:.1f} GB VRAM)")
-    print(f"   El procesamiento será rápido (~1-3 minutos para 5,000+ artículos).")
+    print(f"   Tiempos verificados en T4: MPNet ~8 min / Nomic ~31 min para 20,000 artículos.")
 else:
     print("⚠️⚠️⚠️ NO SE DETECTÓ GPU ⚠️⚠️⚠️")
     print("Estás ejecutando en CPU. El Paso 2 (SBERT) será ~50x más lento.")
@@ -322,17 +322,28 @@ print(f"   ✅ thesis_target codificado en {time.time()-t2:.2f}s → 1 vector de
 
 # Paso 2: Codificar TODOS los abstracts (con estimación dinámica y recuperación ante OOM)
 n_docs = len(corpus_texts_sbert)
-if n_docs < 1000:
-    est = "~5-10 segundos"
-elif n_docs < 5000:
-    est = "~10-30 segundos"
-elif n_docs < 15000:
-    est = "~30-90 segundos"
+
+# Estimaciones basadas en benchmarks empíricos reales en T4 Colab (sesión limpia, 20,231 abstracts académicos):
+# - MPNet (batch=64): ~43 docs/seg → 20K arts en ~8 min
+# - Nomic  (batch=8):  ~11 docs/seg → 20K arts en ~31 min
+# La velocidad depende de la longitud de los abstracts (O(L²) por atención), NO de bugs de GPU.
+if es_nomic:
+    # Nomic: ~11 docs/seg verificado empíricamente
+    docs_per_sec_est = 11
 else:
-    est = f"~2-5 minutos para {n_docs:,} artículos"
+    # MPNet: ~43 docs/seg verificado empíricamente
+    docs_per_sec_est = 43
+
+est_seconds = n_docs / docs_per_sec_est
+if est_seconds < 30:
+    est = f"~{int(est_seconds)+5} segundos"
+elif est_seconds < 120:
+    est = f"~{est_seconds/60:.1f} minutos"
+else:
+    est = f"~{int(est_seconds//60)}-{int(est_seconds//60)+2} minutos para {n_docs:,} artículos"
 
 print(f"\n   🔄 Codificando {n_docs:,} abstracts en vectores de 768 dimensiones (batch_size={encode_batch_size})...")
-print(f"   ⏳ Tiempo estimado: {est}. Barra de progreso abajo:")
+print(f"   ⏳ Tiempo estimado: {est} (basado en ~{docs_per_sec_est} docs/seg verificados en T4). Barra de progreso abajo:")
 t3 = time.time()
 
 # --- ENCODING CON DOBLE RECUPERACIÓN AUTOMÁTICA ANTE OOM ---
