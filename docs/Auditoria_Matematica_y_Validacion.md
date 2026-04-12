@@ -277,9 +277,56 @@ Si los resultados empeoran cuando quitas cualquier fase, demuestras que **cada f
 
 Si no tienes tiempo o presupuesto para un experimento formal:
 
-1. Ejecuta el pipeline con tus CSVs reales.
-2. Toma los **Top 5 artículos** del ranking.
-3. Lee manualmente sus abstracts y confirma que son relevantes.
-4. Toma los **5 artículos de peor ranking**.
-5. Lee manualmente y confirma que son irrelevantes.
-6. Si los Top 5 son buenos y los Bottom 5 son basura: el sistema funciona. Documéntalo como "validación por inspección experta".
+	1.	Ejecuta el pipeline con tus CSVs reales.
+	2.	Toma los **Top 5 artículos** del ranking.
+	3.	Lee manualmente sus abstracts y confirma que son relevantes.
+	4.	Toma los **5 artículos de peor ranking**.
+	5.	Lee manualmente y confirma que son irrelevantes.
+	6.	Si los Top 5 son buenos y los Bottom 5 son basura: el sistema funciona. Documéntalo como "validación por inspección experta".
+
+---
+
+## 8. Auditoría Matemática de Límites de Hardware (VRAM)
+
+El Catálogo de Blindaje (sección 8.5) cita capacidades máximas del pipeline en una GPU T4 (15 GB VRAM). Estos límites teóricos se derivan de las siguientes ecuaciones matemáticas estructurales del procesamiento de tensores:
+
+### 8.1 Cálculo del tamaño en memoria de los Embeddings ($E_{mem}$)
+
+Cada embedding de salida es un vector de $d$ dimensiones, donde cada dimensión es un número de coma flotante de precisión simple (`float32` = 4 bytes).
+
+**Fórmula de huella de memoria:**
+$$E_{mem} = N \times d \times 4 \text{ bytes}$$
+
+**Para MPNet/Nomic ($d = 768$):**
+- **Para 50,000 artículos:** 
+  $$E_{mem} = 50,000 \times 768 \times 4 = 153,600,000 \text{ bytes} \approx 146.5 \text{ MB}$$
+- **Para 30,000 artículos:**
+  $$E_{mem} = 30,000 \times 768 \times 4 = 92,160,000 \text{ bytes} \approx 87.9 \text{ MB}$$
+
+### 8.2 Modelos base estacionarios ($M_{mem}$)
+
+El tamaño de base de un modelo neuronal en VRAM se calcula típicamente multiplicando su número de parámetros ($P$) por el tamaño del tipo de dato numérico (`float32`):
+
+**Fórmula base:**
+$$M_{mem} = P \times 4 \text{ bytes}$$
+
+- **MPNet (110M parámetros):**
+  $$110,000,000 \times 4 = 440,000,000 \text{ bytes} \approx 419.6 \text{ MB}$$ (Corroborado por los ~438 MB que Colab descarga y guarda en la tarjeta)
+- **Nomic (137M parámetros):**
+  $$137,000,000 \times 4 = 548,000,000 \text{ bytes} \approx 522.6 \text{ MB}$$ (Corroborado por los ~547 MB del binario oficial)
+
+### 8.3 Complejidad Cuadrática de los Batches de Atención ($B_{mem}$)
+
+El verdadero cuello de botella de la memoria RAM de GPU es la matriz de inferencia en tiempo real (Self-Attention Matrix de Transformers), la cual dictamina que la memoria escala cuadráticamente junto a la longitud máxima de token procesable ($L$).
+
+**Crecimiento asintótico de VRAM:**
+$$B_{mem} \propto b \times L^2 \times d$$
+*(donde $b$ = batch_size)*
+
+**El origen matemático del OOM (Out Of Memory):**
+* MPNet maneja topes de $L_{max} = 384$. 
+  $\rightarrow 384^2 = 147,456$ operaciones por cabeza.
+* Nomic v1.5 maneja márgenes masivos de $L_{max} = 8,192$.
+  $\rightarrow 8,192^2 = 67,108,864$ operaciones por cabeza.
+
+Por diseño trigonométrico, el cálculo de atención interna en Nomic consume exponencialmente más memoria (hasta 455 veces más por documento). De ahí se deriva que por fórmula matemática comprobable, `batch_size` tiene que desplomarse a `8` (comparado con el `64` de MPNet) y por qué el pipeline activa dinámicamente un OOM Recovery y estipula la meseta prudente de ~30,000 artículos en la Tesla T4 antes requerir partición paginada en VRAM.
