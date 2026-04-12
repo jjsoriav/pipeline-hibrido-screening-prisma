@@ -302,8 +302,8 @@ if es_nomic:
     target_text_sbert = f"search_query: {thesis_target}"
     corpus_texts_sbert = [f"search_document: {doc}" for doc in df_master['corpus_text'].tolist()]
     print(f"   🏷️ Prefijos 'search_query:' y 'search_document:' inyectados automáticamente a {len(corpus_texts_sbert)} textos")
-    encode_batch_size = 16  # Nomic usa contexto 8192 tok → batches pequeños para no desbordar VRAM
-    print(f"   ⚙️ batch_size ajustado a {encode_batch_size} (Nomic necesita más VRAM por su contexto extendido)")
+    encode_batch_size = 8  # Nomic usa contexto 8192 tok → batches pequeños para no desbordar VRAM T4
+    print(f"   ⚙️ batch_size ajustado a {encode_batch_size} (Nomic necesita más VRAM por su contexto extendido de 8,192 tokens)")
 else:
     display(HTML("<p><i>Inicializando MPNet (110M parámetros, 768 dimensiones). Descargando pesos si es la primera vez...</i></p>"))
     t1 = time.time()
@@ -335,16 +335,24 @@ print(f"\n   🔄 Codificando {n_docs:,} abstracts en vectores de 768 dimensione
 print(f"   ⏳ Tiempo estimado: {est}. Barra de progreso abajo:")
 t3 = time.time()
 
-# --- ENCODING CON RECUPERACIÓN AUTOMÁTICA ANTE OOM ---
+# --- ENCODING CON DOBLE RECUPERACIÓN AUTOMÁTICA ANTE OOM ---
 try:
     corpus_embs = sbert_model.encode(corpus_texts_sbert, convert_to_tensor=True, batch_size=encode_batch_size, show_progress_bar=True)
 except torch.cuda.OutOfMemoryError:
-    # Si la GPU se queda sin memoria, limpiar e intentar con batch más pequeño
+    # NIVEL 1: Reducir batch_size a 1/4 y reintentar en GPU
     torch.cuda.empty_cache()
-    encode_batch_size_retry = max(encode_batch_size // 4, 4)  # Reducir a 1/4, mínimo 4
+    encode_batch_size_retry = max(encode_batch_size // 4, 4)
     print(f"\n   ⚠️ VRAM insuficiente con batch_size={encode_batch_size}. Limpiando GPU...")
-    print(f"   🔄 Reintentando automáticamente con batch_size={encode_batch_size_retry} (más lento pero seguro)...")
-    corpus_embs = sbert_model.encode(corpus_texts_sbert, convert_to_tensor=True, batch_size=encode_batch_size_retry, show_progress_bar=True)
+    print(f"   🔄 Reintentando en GPU con batch_size={encode_batch_size_retry} (más lento pero seguro)...")
+    try:
+        corpus_embs = sbert_model.encode(corpus_texts_sbert, convert_to_tensor=True, batch_size=encode_batch_size_retry, show_progress_bar=True)
+    except torch.cuda.OutOfMemoryError:
+        # NIVEL 2: Si la GPU colapsa incluso con batch mínimo, usar CPU como último recurso
+        torch.cuda.empty_cache()
+        print(f"\n   🚨 GPU agotada incluso con batch_size={encode_batch_size_retry}. Activando CPU como último recurso...")
+        print(f"   🐢 CPU es ~50x más lenta que GPU, pero funciona siempre. Esto puede tardar varios minutos...")
+        sbert_model = sbert_model.cpu()
+        corpus_embs = sbert_model.encode(corpus_texts_sbert, convert_to_tensor=True, batch_size=32, show_progress_bar=True)
 
 t_encode = time.time() - t3
 print(f"   ✅ {n_docs:,} abstracts codificados en {t_encode:.1f}s ({n_docs/t_encode:.0f} docs/seg)")
