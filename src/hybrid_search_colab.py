@@ -1,7 +1,7 @@
 # ==============================================================================
 # 🚀 MINI-README: ¿QUÉ HACE EXACTAMENTE ESTE SCRIPT?
 # Este es un Motor de Búsqueda Académica Híbrida (Retrieve & Re-Rank). Su misión es
-# ingerir miles de exportaciones masivas sucias (CSVs de Scopus, EBSCO, WoS), limpiarlas,
+# ingerir miles de exportaciones masivas sucias (CSVs de Scopus/EBSCO, TXTs y XLS de WoS), limpiarlas,
 # y usar Inteligencia Artificial (BM25 + SBERT + Cross-Encoders) para leer los
 # resúmenes (abstracts) y rankear exclusivamente los papers más útiles para tu tesis,
 # ahorrándote muchísimas horas de lectura humana e identificando la literatura exacta que buscas.
@@ -22,7 +22,7 @@
 #    Utiliza a ChatGPT o Claude para obtener el mejor 'thesis_target' posible
 #    tal como se indica abajo.
 #
-# 3. CAPACIDAD DE CSVs: Puedes subir tantos archivos CSV como quieras sin miedo.
+# 3. CAPACIDAD: Puedes subir tantos archivos (CSV, TXT, XLS) como quieras sin miedo.
 #    La VRAM de la T4 NO es el cuello de botella (el pipeline usa <8% de los 14.6GB).
 #    El límite real es el tiempo de sesión de Colab (~90 min de inactividad).
 #    Recomendación: hasta ~50,000 artículos con MPNet (~19 min) o ~20,000 con Nomic (~31 min).
@@ -31,8 +31,8 @@
 #    en vez de usar el botón de subida (es más rápido y estable).
 #
 # 4. FORMATO: Exporta tus resultados de Scopus, EBSCO, Web of Science, etc.
-#    en formato CSV. Es el único formato compatible con este sistema.
-#    Otros formatos (.xlsx, .ris, .bib) NO son compatibles.
+#    en formato CSV, TXT (tab-separated de WOS) o XLS (Excel clásico de WOS).
+#    Otros formatos (.ris, .bib) NO son compatibles.
 # ==============================================================================
 
 # ==============================================================================
@@ -40,7 +40,7 @@
 # ==============================================================================
 # BLOQUE 1: INSTALACIÓN DE DEPENDENCIAS E IMPORTACIONES
 # ==============================================================================
-!pip install -q sentence-transformers pandas numpy rank_bm25 itables plotly tqdm openpyxl
+!pip install -q sentence-transformers pandas numpy rank_bm25 itables plotly tqdm openpyxl xlrd
 
 import pandas as pd
 import numpy as np
@@ -114,8 +114,13 @@ Cost-benefit analysis, overstock, stockouts, supply chain optimization.
 """
 
 # ==============================================================================
-# BLOQUE 2.5: SELECTOR CENTRAL DE INTELIGENCIA DE RANKING (Antes de arrancar)
+# BLOQUE 2.5: SELECTOR CENTRAL DE INTELIGENCIA Y PARÁMETROS (Antes de arrancar)
 # ==============================================================================
+# @markdown ### ⚙️ Parámetro de Extracción (Top-K por Fase)
+# @markdown **ADVERTENCIA:** Alterar esto afecta el Recall vs Precision. "100" es estadísticamente riguroso para corpus <1500. Subir a "300" o "500" aumentará los encontrados, pero si tu corpus es pequeño (~800) anulará matemáticamente el filtro de las fases 1 y 2, enviando TODO al Cross-Encoder (Trampa Estadística).
+top_k_retrieval = 100 # @param [100, 300, 500] {type:"raw"}
+
+# @markdown ---
 # @markdown ### 🧠 Motor Semántico (Bi-Encoder / Fase 2)
 modelo_biencoder = "all-mpnet-base-v2 (EST\u00c1NDAR | 384 tokens | M\u00e1xima Estabilidad)" # @param ["all-mpnet-base-v2 (EST\u00c1NDAR | 384 tokens | M\u00e1xima Estabilidad)", "nomic-ai/nomic-embed-text-v1.5 (CONTEXTO EXTENDIDO | 8192 tokens | Abstracts Largos)"]
 
@@ -141,67 +146,111 @@ modelo_ranking = "cross-encoder/ms-marco-MiniLM-L-6-v2 (~2s | INGENIER\u00cdA | 
 # @markdown </div>
 
 # ==============================================================================
-# BLOQUE 3: ETL UNIVERSAL Y RESILIENTE (Limpieza de CSVs)
+# BLOQUE 3: ETL UNIVERSAL Y RESILIENTE (Limpieza de archivos académicos)
 # ==============================================================================
+# @markdown ### 📤 Método de Carga de Archivos
+# @markdown Marca la casilla si tus archivos **ya están** en el panel lateral 📁 de Colab y no necesitas subir nada nuevo.
+archivos_ya_en_panel = False # @param {type:"boolean"}
+
 display(HTML("<hr>"))
-print_banner("Paso 1: Carga de bases de datos (Scopus, EBSCO, etc.)", color="#EA4335", icon="📤")
+print_banner("Paso 1: Carga de bases de datos (Scopus, EBSCO, WOS, etc.)", color="#EA4335", icon="📤")
 display(HTML("""
 <div style="background:#FFF3E0; border-left:4px solid #FF6F00; padding:12px 16px; border-radius:6px; margin:8px 0; font-size:13px;">
-  <b>💡 Dos formas de cargar tus CSVs:</b><br>
-  <b>Método 1 (CSVs < 30MB):</b> Usa el botón de subida que aparece abajo ↓<br>
-  <b>Método 2 (CSVs grandes ≥ 30MB):</b> Arrastra tus archivos al <b>panel lateral 📁</b> de Colab (ícono de carpeta a la izquierda). Es 10x más rápido y estable.<br>
-  <i>El sistema detecta automáticamente archivos de AMBOS métodos.</i>
+  <b>💡 Dos formas de cargar tus archivos:</b><br>
+  <b>Formatos soportados:</b> CSV (Scopus/EBSCO), TXT tab-separated (WOS), XLS (WOS Excel clásico)<br>
+  <b>Método 1 (Archivos < 30MB):</b> Usa el botón de subida que aparece abajo ↓<br>
+  <b>Método 2 (Archivos grandes ≥ 30MB):</b> Arrastra tus archivos al <b>panel lateral 📁</b> de Colab y marca la casilla <b>"archivos_ya_en_panel"</b> arriba ↑<br>
+  <i>Si marcaste la casilla, el botón de subida NO aparecerá y el sistema buscará directamente en /content/.</i>
 </div>
 """))
 
 # --- DETECCIÓN HÍBRIDA: upload + panel lateral ---
-try:
-    uploaded = files.upload()
-except Exception:
-    uploaded = {}
-    print("   ℹ️ No se usó el botón de subida. Buscando CSVs en el panel lateral...")
+# Extensiones soportadas: .csv (Scopus/EBSCO), .txt (WOS tab-separated), .xls (WOS Excel clásico)
+SUPPORTED_EXTENSIONS = ('.csv', '.txt', '.xls')
 
-# Buscar CSVs arrastrados al panel lateral (/content/)
-csv_sidebar = glob.glob('/content/*.csv')
-for csv_path in csv_sidebar:
-    fname = os.path.basename(csv_path)
-    if fname not in uploaded:
-        with open(csv_path, 'rb') as f:
-            uploaded[fname] = f.read()
-        print(f"   📁 Detectado via panel lateral: {fname} ({os.path.getsize(csv_path)/1024/1024:.1f} MB)")
+if archivos_ya_en_panel:
+    uploaded = {}
+    print("   📁 Modo 'panel lateral' activado — saltando botón de subida, buscando archivos en /content/...")
+else:
+    try:
+        uploaded = files.upload()
+    except Exception:
+        uploaded = {}
+        print("   ℹ️ No se usó el botón de subida. Buscando archivos en el panel lateral...")
+
+# Buscar archivos soportados arrastrados al panel lateral (/content/)
+for ext in SUPPORTED_EXTENSIONS:
+    sidebar_files = glob.glob(f'/content/*{ext}')
+    for fpath in sidebar_files:
+        fname = os.path.basename(fpath)
+        if fname not in uploaded:
+            with open(fpath, 'rb') as f:
+                uploaded[fname] = f.read()
+            print(f"   📁 Detectado via panel lateral: {fname} ({os.path.getsize(fpath)/1024/1024:.1f} MB)")
 
 if not uploaded:
-    raise ValueError("❌ No se encontró ningún CSV. Sube archivos con el botón O arrástralos al panel lateral 📁 de Colab.")
+    raise ValueError("❌ No se encontró ningún archivo soportado (.csv, .txt, .xls). Sube archivos con el botón O arrástralos al panel lateral 📁 de Colab.")
 
 dfs = []
 t_etl_start = time.time()
 total_raw_rows = 0
 for filename, content in uploaded.items():
-    if not filename.endswith('.csv'): continue
+    # Filtrar solo archivos soportados
+    if not filename.lower().endswith(SUPPORTED_EXTENSIONS): continue
     file_size_mb = len(content) / (1024 * 1024)
-    print(f"\n   📂 Procesando: {filename} ({file_size_mb:.1f} MB)")
+    file_ext = os.path.splitext(filename)[1].lower()
+    print(f"\n   📂 Procesando: {filename} ({file_size_mb:.1f} MB) [Formato: {file_ext}]")
     try:
-        # Cascada de encodings: intenta UTF-8 primero, luego fallbacks para EBSCO/WoS latinos
         df_temp = None
-        for enc in ['utf-8', 'utf-8-sig', 'latin-1', 'cp1252']:
+        detected_enc = 'N/A'
+
+        # --- PARSER POR TIPO DE ARCHIVO ---
+        if file_ext == '.xls':
+            # Excel binario clásico (WOS export) → requiere xlrd
             try:
-                df_temp = pd.read_csv(io.BytesIO(content), encoding=enc, on_bad_lines='skip', low_memory=False)
-                break
-            except UnicodeDecodeError:
+                df_temp = pd.read_excel(io.BytesIO(content), engine='xlrd')
+                detected_enc = 'xlrd-binary'
+            except Exception as e_xls:
+                print(f"   ⚠️ Error leyendo XLS {filename}: {e_xls}. Saltando...")
                 continue
-        if df_temp is None:
-            print(f"   ⚠️ No se pudo decodificar {filename}. Saltando...")
-            continue
+
+        elif file_ext == '.txt':
+            # WOS exporta como tab-separated (\t) con encoding UTF-8 o UTF-8-BOM
+            for enc in ['utf-8', 'utf-8-sig', 'latin-1', 'cp1252']:
+                try:
+                    df_temp = pd.read_csv(io.BytesIO(content), sep='\t', encoding=enc, on_bad_lines='skip', low_memory=False)
+                    detected_enc = enc
+                    break
+                except UnicodeDecodeError:
+                    continue
+            if df_temp is None:
+                print(f"   ⚠️ No se pudo decodificar {filename}. Saltando...")
+                continue
+
+        else:  # .csv
+            # Cascada de encodings: intenta UTF-8 primero, luego fallbacks para EBSCO/WoS latinos
+            for enc in ['utf-8', 'utf-8-sig', 'latin-1', 'cp1252']:
+                try:
+                    df_temp = pd.read_csv(io.BytesIO(content), encoding=enc, on_bad_lines='skip', low_memory=False)
+                    detected_enc = enc
+                    break
+                except UnicodeDecodeError:
+                    continue
+            if df_temp is None:
+                print(f"   ⚠️ No se pudo decodificar {filename}. Saltando...")
+                continue
+
         df_temp.columns = df_temp.columns.str.lower().str.strip()
         total_raw_rows += len(df_temp)
-        print(f"   📊 {len(df_temp)} filas leídas | {len(df_temp.columns)} columnas detectadas | Encoding: {enc}")
+        print(f"   📊 {len(df_temp)} filas leídas | {len(df_temp.columns)} columnas detectadas | Formato: {file_ext} | Encoding: {detected_enc}")
         
         df_std = pd.DataFrame()
-        col_title = next((c for c in ['title', 'article title', 'document title'] if c in df_temp.columns), None)
-        col_abs = next((c for c in ['abstract', 'summary'] if c in df_temp.columns), None)
-        col_doi = next((c for c in ['doi', 'eid'] if c in df_temp.columns), None)
-        col_authors = next((c for c in ['authors', 'author', 'creators', 'contributors', 'author full names', 'document author', 'author(s)', 'writer'] if c in df_temp.columns), None)
-        col_year = next((c for c in ['year', 'publicationdate', 'coverdate', 'publication year', 'date', 'published', 'pub year', 'fecha'] if c in df_temp.columns), None)
+        # Mapeo de columnas: incluye nombres estándar (Scopus/EBSCO) + abreviaturas WOS (ti, ab, di, au, py)
+        col_title = next((c for c in ['title', 'article title', 'document title', 'ti'] if c in df_temp.columns), None)
+        col_abs = next((c for c in ['abstract', 'summary', 'ab'] if c in df_temp.columns), None)
+        col_doi = next((c for c in ['doi', 'eid', 'di'] if c in df_temp.columns), None)
+        col_authors = next((c for c in ['authors', 'author', 'creators', 'contributors', 'author full names', 'document author', 'author(s)', 'writer', 'au', 'af'] if c in df_temp.columns), None)
+        col_year = next((c for c in ['year', 'publicationdate', 'coverdate', 'publication year', 'date', 'published', 'pub year', 'fecha', 'py'] if c in df_temp.columns), None)
         
         # Reportar columnas encontradas
         found = [c for c in [col_title, col_abs, col_doi, col_authors, col_year] if c]
@@ -228,7 +277,8 @@ for filename, content in uploaded.items():
                 return matches[-1] if matches else 'N/A'
             df_std.loc[mask_na, 'year'] = df_std.loc[mask_na, 'abstract'].apply(force_extract_year)
         
-        kw_cols = [c for c in ['author keywords', 'index keywords', 'keywords'] if c in df_temp.columns]
+        # Keywords: incluye WOS short names (de = Author Keywords, id = Keywords Plus)
+        kw_cols = [c for c in ['author keywords', 'index keywords', 'keywords', 'de', 'id'] if c in df_temp.columns]
         df_std['all_keywords'] = df_temp[kw_cols].fillna('').astype(str).agg(' '.join, axis=1) if kw_cols else ''
             
         df_std['source_file'] = filename
@@ -257,8 +307,8 @@ print(f"{'='*60}")
 
 # ==============================================================================
 # BLOQUE 4: FASE 1 - RECUPERACIÓN MÁSIVA ("LA RED DE ARRASTRE")
-# Motivo: El Cross-Encoder explotaría si procesa mil artículos. Necesitamos
-# reducir el grupo de candidatos a los 200 mejores primero.
+# Motivo: El Cross-Encoder necesita un pool acotado. Con K configurado por fase,
+# el pool cruzado A∪B tendrá hasta K*2 candidatos.
 # ==============================================================================
 display(HTML("<hr>"))
 print_banner("Paso 2: Ejecutando Red de Arrastre (BM25 + SBERT)", color="#FBBC05", icon="🕸️")
@@ -383,11 +433,12 @@ print(f"   🗑️ Memoria SBERT liberada (VRAM devuelta a la GPU para el Cross-
 display(HTML("<hr>"))
 print_banner("Paso 2c: Fusión A∪B (Unión de los mejores de BM25 + SBERT)", color="#2E7D32", icon="🟢")
 
-# AHORA rescatamos los TOP 100 con ambos puntajes ya calculados
-top_bm25 = df_master.nlargest(100, 'Score_BM25').copy()
+# AHORA rescatamos los TOP K con ambos puntajes ya calculados
+# El K configurado por el usuario garantiza control metodológico
+top_bm25 = df_master.nlargest(top_k_retrieval, 'Score_BM25').copy()
 top_bm25['Atrapado_Por'] = '🟠 BM25 (Léxico)'
 
-top_sbert = df_master.nlargest(100, 'Score_SBERT').copy()
+top_sbert = df_master.nlargest(top_k_retrieval, 'Score_SBERT').copy()
 top_sbert['Atrapado_Por'] = '🔵 SBERT (Semántico)'
 
 # --> CREAMOS LA "PISCINA" FINAL CRUZADA (Unión de conjuntos, borrando duplicados)
@@ -595,17 +646,41 @@ display(HTML("<h4>📚 Tabla de Literatura Filtrada (Navegable y Exportable)</h4
 show(styled_df, classes="display compact cell-border", paging=True, lengthMenu=[15, 25, 50, 100], allow_html=True)
 
 
-output_file = "Tesis_Resultados_RAG_GodMode.xlsx"
+# --- GENERACIÓN DE NOMBRE INTELIGENTE (Tema + Fecha/Hora Perú UTC-5) ---
+from datetime import datetime, timezone, timedelta
+
+# Zona horaria de Perú (UTC-5, sin horario de verano)
+PERU_TZ = timezone(timedelta(hours=-5))
+now_peru = datetime.now(PERU_TZ)
+timestamp_peru = now_peru.strftime('%Y-%m-%d_%H%M')  # Ej: 2026-04-12_2037
+
+# Extraer palabras clave del thesis_target para el nombre del archivo
+# Toma las primeras 4-5 palabras significativas (>3 letras) del target
+_stopwords = {'this', 'that', 'with', 'from', 'into', 'also', 'each', 'both', 'such', 'more', 'than', 'very', 'have', 'been', 'will', 'your', 'their'}
+_target_words = [w for w in re.findall(r'[a-zA-Z]{4,}', thesis_target.lower()) if w not in _stopwords]
+_topic_slug = '_'.join(dict.fromkeys(_target_words[:5]))  # Primeras 5 palabras únicas
+if not _topic_slug:
+    _topic_slug = 'tesis'
+
+base_filename = f"RAG_{_topic_slug}_{timestamp_peru}"  # Ej: RAG_inventory_management_metalworking_reduce_urgent_2026-04-12_2037
+# Sanitizar: eliminar caracteres no válidos para nombre de archivo
+base_filename = re.sub(r'[^\w\-]', '_', base_filename)
+
+output_xlsx = f"{base_filename}.xlsx"
+output_csv = f"{base_filename}.csv"
+
+print(f"   📝 Nombre base: {base_filename}")
+print(f"   🕐 Timestamp Perú (UTC-5): {now_peru.strftime('%Y-%m-%d %H:%M:%S')}")
 
 # --- EXCEL PROFESIONAL (B2B Premium) con openpyxl ---
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.formatting.rule import ColorScaleRule
 from openpyxl.utils import get_column_letter
 
-df_final.to_excel(output_file, index=False, engine='openpyxl', sheet_name='Resultados RAG')
+df_final.to_excel(output_xlsx, index=False, engine='openpyxl', sheet_name='Resultados RAG')
 
 import openpyxl
-wb = openpyxl.load_workbook(output_file)
+wb = openpyxl.load_workbook(output_xlsx)
 ws = wb['Resultados RAG']
 
 # 1. Freeze top row + Auto-filters
@@ -674,22 +749,36 @@ header_border = Border(
 for cell in ws[1]:
     cell.border = header_border
 
-wb.save(output_file)
+wb.save(output_xlsx)
 
-# Reemplazamos los "print" por display HTML corporativo B2B
-try:
-    files.download(output_file)
+# --- EXPORTAR TAMBIÉN CSV (mismo nombre, extensión .csv) ---
+df_final.to_csv(output_csv, index=False, encoding='utf-8-sig')  # utf-8-sig para compatibilidad con Excel al abrir CSV
+
+# --- DESCARGA AUTOMÁTICA: Excel + CSV ---
+downloaded_files = []
+for fpath in [output_xlsx, output_csv]:
+    try:
+        files.download(fpath)
+        downloaded_files.append(fpath)
+    except:
+        pass  # Se maneja abajo
+
+if downloaded_files:
+    files_list_html = ''.join([f'<li style="font-family: monospace; margin: 2px 0;">{f}</li>' for f in downloaded_files])
     display(HTML(f"""
     <div style="background-color: #ecfdf5; border: 1px solid rgba(5, 150, 105, 0.2); padding: 16px; border-radius: 8px; font-family: 'Fira Sans', sans-serif; margin-top: 16px;">
-        <div style="color: #047857; font-weight: 600; font-size: 14px; margin-bottom: 4px;">✅ Excel Generado Exitosamente</div>
-        <div style="color: #065f46; font-size: 13px;">El archivo <b style="font-family: 'Fira Code', monospace;">{output_file}</b> se ha descargado de forma automática.</div>
+        <div style="color: #047857; font-weight: 600; font-size: 14px; margin-bottom: 4px;">✅ Archivos Generados Exitosamente</div>
+        <div style="color: #065f46; font-size: 13px;">Se descargaron automáticamente:</div>
+        <ul style="color: #065f46; font-size: 12px; margin: 6px 0 0 0; padding-left: 20px;">{files_list_html}</ul>
+        <div style="color: #6b7280; font-size: 11px; margin-top: 8px;">🕐 Generado: {now_peru.strftime('%d/%m/%Y %H:%M:%S')} (Hora Perú UTC-5)</div>
     </div>
     """))
-except:
+else:
     display(HTML(f"""
     <div style="background-color: #fffbeb; border: 1px solid rgba(217, 119, 6, 0.2); padding: 16px; border-radius: 8px; font-family: 'Fira Sans', sans-serif; margin-top: 16px;">
-        <div style="color: #b45309; font-weight: 600; font-size: 14px; margin-bottom: 4px;">⚠️ Excel Generado (Atención Requerida)</div>
-        <div style="color: #92400e; font-size: 13px;">El archivo <b style="font-family: 'Fira Code', monospace;">{output_file}</b> fue creado, pero debes descargarlo manualmente desde la carpeta de Colab.</div>
+        <div style="color: #b45309; font-weight: 600; font-size: 14px; margin-bottom: 4px;">⚠️ Archivos Generados (Descarga Manual)</div>
+        <div style="color: #92400e; font-size: 13px;">Los archivos <b>{output_xlsx}</b> y <b>{output_csv}</b> fueron creados en Colab pero debes descargarlos manualmente desde el panel lateral 📁.</div>
+        <div style="color: #6b7280; font-size: 11px; margin-top: 8px;">🕐 Generado: {now_peru.strftime('%d/%m/%Y %H:%M:%S')} (Hora Perú UTC-5)</div>
     </div>
     """))
 

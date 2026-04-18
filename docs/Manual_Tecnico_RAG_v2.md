@@ -607,4 +607,49 @@ El entrenamiento de los Cross-Encoders sobre el dataset MS-MARCO (respuestas cor
 
 ---
 
+## 8. Marco de Transparencia: Cumplimiento PRISMA-trAIce
+
+### 8.1 Contexto
+
+El uso de inteligencia artificial como herramienta metodológica en revisiones sistemáticas introduce requisitos de transparencia que PRISMA 2020 no aborda con especificidad. Para cubrir este vacío, este pipeline adopta las recomendaciones de la extensión **PRISMA-trAIce** (Transparent Reporting of Artificial Intelligence in Comprehensive Evidence Synthesis), propuesta por Holst et al. (2025) como la primera guía de reporte disciplina-agnóstica diseñada específicamente para documentar el uso de IA como herramienta metodológica en SLRs.
+
+> [!IMPORTANT]
+> **PRISMA-trAIce es un checklist de 14 ítems** publicado en *JMIR AI* (DOI: 10.2196/80247) que complementa — no reemplaza — la guía PRISMA 2020. Su función es estandarizar la documentación de: (1) qué herramientas de IA se utilizaron, (2) cómo interactuaron con el investigador humano, (3) cómo se evaluó su rendimiento, y (4) qué limitaciones introduce su uso.
+
+### 8.2 Identificación de Herramientas de IA del Pipeline
+
+| Componente | Herramienta de IA | Versión / Identificador | Tarea en la SLR | Tipo de Decisión |
+|:---|:---|:---|:---|:---|
+| Fase 1 (Léxica) | `rank_bm25.BM25Okapi` | PyPI: `rank-bm25` | Recuperación léxica | Evaluativa |
+| Fase 2 (Semántica) | `sentence-transformers/all-mpnet-base-v2` | HuggingFace (110M parámetros, 768 dims) | Recuperación semántica por similitud coseno | Evaluativa |
+| Fase 3 (Re-Ranking) | `cross-encoder/ms-marco-MiniLM-L-6-v2` | HuggingFace (22M parámetros) | Arbitraje de relevancia pairwise | Evaluativa |
+| ETL / Deduplicación | `pandas.DataFrame.drop_duplicates()` | Python standard | Limpieza de corpus | Administrativa (basada en reglas) |
+
+### 8.3 Interacción Humano-IA
+
+| Fase de la SLR | Responsable | Naturaleza de la Decisión |
+|:---|:---|:---|
+| Definición de ecuación booleana | **Humano** | El investigador diseña la estrategia de búsqueda |
+| Descarga de CSVs desde bases de datos | **Humano** | El investigador selecciona Scopus, EBSCO, WoS, ScienceDirect |
+| Redacción del `thesis_target` | **Humano** | El investigador define la semántica de búsqueda |
+| Selección del modelo Cross-Encoder | **Humano** | El investigador elige según la taxonomía disciplinaria (§5.1) |
+| Tokenización, embedding, scoring | **IA (Pipeline)** | Ejecución automática sin intervención humana |
+| Exclusión de candidatos (Top 100 BM25 ∪ Top 100 SBERT) | **IA (Pipeline)** | Decisión evaluativa: los registros fuera de los Top 100 son excluidos automáticamente |
+| Re-ranking neuronal | **IA (Pipeline)** | Decisión evaluativa: el Cross-Encoder asigna logits de relevancia |
+| Revisión del ranking final (Top 20) | **Humano** | El investigador descarga PDFs y realiza lectura a texto completo |
+| Inclusión/exclusión final en la SLR | **Humano** | Decisión final del investigador con criterios de inclusión documentados |
+
+### 8.4 Referencia Bibliográfica
+
+```
+Holst, D., Moenck, K., Koch, J., Schmedemann, O., & Schüppstuhl, T. (2025). 
+Transparent Reporting of AI in Systematic Literature Reviews: Development of 
+the PRISMA-trAIce Checklist. JMIR AI, 4, e80247. 
+https://doi.org/10.2196/80247
+```
+
+> **Documento de mapeo completo:** Para la explicación detallada de cada ítem y su correspondencia con este pipeline, consultar el documento especializado: `docs/PRISMA_trAIce_Explicacion_y_Mapeo.md`
+
+---
+
 *> Fin de la documentación técnica del Pipeline Híbrido de Recuperación de Información Académica.*
