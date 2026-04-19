@@ -60,12 +60,12 @@ La bibliografía original del artículo de Liu et al. enlista 77 referencias. Si
 
 | Métrica | Valor | Interpretación |
 |:---|:---:|:---|
-| **Artículos Gold Standard recuperados (Top 807)** | **34** | El pipeline capturó 34 títulos de la muestra humana. |
-| **Artículos Gold Standard NO recuperados** | **30** | 30 de los artículos existentes (64) no fueron seleccionados en el Top 17%. |
-| **Recall bruto (sobre 65 totales SLR)** | **52.3%** | Fracción de la lista teórica GS original capturada (34 de 65). |
-| **Recall ajustado (sobre 64 recuperables)** | **53.1%** | Fracción empírica sobre artículos que realmente existen en nuestra data (34 de 64). |
+| **Artículos Gold Standard recuperados (Top 807)** | **35** | El pipeline capturó 35 títulos de la muestra humana. |
+| **Artículos Gold Standard NO recuperados** | **29** | 29 de los artículos existentes (64) no fueron seleccionados en el Top 17%. |
+| **Recall bruto (sobre 65 totales SLR)** | **53.8%** | Fracción de la lista teórica GS original capturada (35 de 65). |
+| **Recall ajustado (sobre 64 recuperables)** | **54.7%** | Fracción empírica sobre artículos que realmente existen en nuestra data (35 de 64). |
 
-### 3.1.1 Inventario Matemático de Posiciones (Los 34 Encontrados)
+### 3.1.1 Inventario Matemático de Posiciones (Los 35 Encontrados)
 
 Para someter el sistema al máximo escrutinio, a continuación se proporciona el cruce extractivo exacto de los 34 artículos atrapados por el RAG. Cada fila indica la fila real (Rank) del archivo `.xlsx` de salida, emparejada contra el número oficial referencial `[X]` de la bibliografía explícita del Gold Standard (Liu et al., 2023).
 
@@ -96,6 +96,7 @@ Para someter el sistema al máximo escrutinio, a continuación se proporciona el
 | 309 | **[13]** | 68.0% | Goel R.; Maini R.; Bansal S. | Vehicle routing problem with time windows having stochastic customers demands and stochastic service times: Modelling and solution |
 | 348 | **[63]** | 64.4% | Duan J.; He Z.; Yen G.G. | Robust Multiobjective Optimization for Vehicle Routing Problem With Time Windows |
 | 356 | **[39]** | 63.9% | Wang J.; Weng T.; Zhang Q. | A Two-Stage Multiobjective Evolutionary Algorithm for Multiobjective Multidepot Vehicle Routing Problem with Time Windows |
+| 397 | **[66]** | 59.2% | Shen Y.; Yu L.; Li J. | Robust Electric Vehicle Routing Problem with Time Windows under Demand Uncertainty and Weight-Related Energy Consumption |
 | 429 | **[3]** | 57.0% | Jiang P.; Men J.; Xu H.; Zheng S.; Kong Y.; Zhang L. et al. | A Variable Neighborhood Search-Based Hybrid Multiobjective Evolutionary Algorithm for HazMat Heterogeneous Vehicle Routing Problem with Time Windows |
 | 451 | **[65]** | 54.9% | Reil S.; Bortfeldt A.; Mönch L. et al. | Heuristics for vehicle routing problems with backhauls, time windows, and 3D loading constraints |
 | 562 | **[5]** | 44.5% | Riazi S.; Wigstrom O.; Bengtsson K.; Lennartson B. et al. | A Column Generation-Based Gossip Algorithm for Home Healthcare Routing and Scheduling Problems |
@@ -106,7 +107,7 @@ Para someter el sistema al máximo escrutinio, a continuación se proporciona el
 | 732 | **[51]** | 25.5% | Tilk C.; Drexl M.; Irnich S. | Nested branch-and-price-and-cut for vehicle routing problems with multiple resource interdependencies |
 | 784 | **[69]** | 15.2% | Yan X.; Xiao B.; Xiao Y.; Zhao Z.; Ma L.; Wang N. et al. | Skill Vehicle Routing Problem with Time Windows Considering Dynamic Service Times and Time-Skill-Dependent Costs |
 
-> **Nota Técnica**: El total de documentos originales únicos recuperados de la tabla central de la metodología PRISMA es exactamente **34**. Todos, sin excepción, han sido referenciados con el sub-índice oficial `[X]` del manuscrito histórico. (Nota: El RAG es tan potente heurísticamente que también recuperó y rankeó alto dos documentos de la sección de *Trabajos Futuros* de los autores originales `[71, 72]`, pero han sido extraídos de esta métrica por no considerarse parte formal de la SLR, los cuales se detallan a continuación).
+> **Nota Técnica**: El total de documentos originales únicos recuperados de la tabla central de la metodología PRISMA es exactamente **35**. Todos, sin excepción, han sido referenciados con el sub-índice oficial `[X]` del manuscrito histórico. (Nota: El RAG es tan potente heurísticamente que también recuperó y rankeó alto dos documentos de la sección de *Trabajos Futuros* de los autores originales `[71, 72]`, pero han sido extraídos de esta métrica por no considerarse parte formal de la SLR, los cuales se detallan a continuación).
 
 | Rank RAG | N° Ref Liu | Relevancia Abs. | Autores | Título |
 |:---:|:---:|:---:|:---|:---|
@@ -180,7 +181,6 @@ A continuación, se detalla la lista de los artículos del Gold Standard que no 
 | 56 | Ciancio, C.; Lagana, D.; Vocaturo, F. | Branch-price-and-cut for the Mixed Capacitated General Routing Problem with Time Windows | Eur. J. Oper. Res. | 2018 |
 | 58 | Lagos, C.; Guerrero, G.; Cabrera, E. et al. | An improved Particle Swarm Optimization Algorithm for the VRP with Simultaneous Pickup and Delivery and Time Windows | IEEE Lat. Am. Trans. | 2018 |
 | 64 | Raeesi, R.; Zografos, K.G. | Coordinated routing of electric commercial vehicles with intra-route recharging and en-route battery swapping | Eur. J. Oper. Res. | 2022 |
-| 66 | Shen, Y.; Yu, L.; Li, J. | Robust Electric Vehicle Routing Problem with Time Windows under Demand Uncertainty and Weight-Related Energy Consumption | Complex Syst. Model. Simul. | 2022 |
 | 68 | Shen, Y.D.; Peng, L.W.; Li, J. | An improved estimation of distribution algorithm for multi-compartment electric vehicle routing problem | J. Syst. Eng. Electron. | 2021 |
 
 
@@ -227,7 +227,7 @@ Para la sustentación académica y el artículo, las métricas utilizan variable
 | **50** | **12.0%** | 9.4% | 6 / 64 |
 | **100** | **12.0%** | 18.8% | 12 / 64 |
 | **200** | **9.5%** | 29.7% | 19 / 64 |
-| **Filtro Final (807)** | **4.2%** | 53.1% | 34 / 64 |
+| **Filtro Final (807)** | **4.3%** | 54.7% | 35 / 64 |
 
 ---
 
