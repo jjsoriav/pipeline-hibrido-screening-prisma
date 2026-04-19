@@ -43,6 +43,8 @@
 !pip install -q sentence-transformers pandas numpy rank_bm25 itables plotly tqdm openpyxl xlrd
 
 import pandas as pd
+import time
+start_time_global = time.time()
 import numpy as np
 import io
 import re
@@ -834,3 +836,12 @@ Ahora necesitas **datos crudos desde adentro de los PDFs**. Descarga los 20 mejo
 """
 from IPython.display import Markdown
 display(Markdown(next_steps_md))
+
+end_time_global = time.time()
+total_time_seconds = end_time_global - start_time_global
+display(HTML(f"""
+<div style="background-color: #f8fafc; border-left: 4px solid #3b82f6; padding: 12px; margin-top: 20px; font-family: 'Fira Sans', sans-serif;">
+    <h4 style="margin: 0 0 8px 0; color: #1e40af;">⏱️ Tiempo Total de Ejecución del Pipeline</h4>
+    <p style="margin: 0; font-size: 14px; color: #334155;">El procesamiento completo (desde la ingesta hasta el Reranking neuronal) tomó <b>{total_time_seconds:.2f} segundos</b> (<i>{total_time_seconds/60:.2f} minutos</i>).</p>
+</div>
+"""))
