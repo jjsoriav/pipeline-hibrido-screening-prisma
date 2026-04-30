@@ -44,7 +44,7 @@ Ante esta problemática, la pregunta de investigación que guía el presente est
 
 Las contribuciones del presente artículo son cuatro. Primero, se propone una arquitectura Sparse-Dense-Rerank que fusiona recuperación léxica y semántica con arbitraje neuronal, validada empíricamente contra un Gold Standard de 64 artículos. Segundo, se ejecuta un estudio de ablación sobre cuatro configuraciones que demuestra la irreductibilidad de cada componente del pipeline. Tercero, se documenta el cumplimiento de la guía de transparencia PRISMA-trAIce [15], un estándar publicado en 2025 específicamente diseñado para reportar el uso de inteligencia artificial en revisiones sistemáticas. Cuarto, se demuestra la viabilidad de una herramienta de costo cero y código abierto que democratiza el acceso a tecnología de screening automatizado para investigadores con restricciones presupuestarias.
 
-El artículo se organiza de la siguiente manera: la Sección II revisa los trabajos relacionados y establece la taxonomía de herramientas de screening; la Sección III describe la arquitectura del pipeline propuesto con sus fundamentos matemáticos; la Sección IV detalla el diseño experimental; la Sección V presenta los resultados cuantitativos; la Sección VI discute las implicaciones, comparativas y limitaciones; y la Sección VII formula las conclusiones y líneas de trabajo futuro.
+El artículo se organiza de la siguiente manera: la Sección II revisa los trabajos relacionados y establece la taxonomía de herramientas de screening; la Sección III describe los materiales, métodos, la arquitectura del pipeline propuesto y el diseño experimental; la Sección IV presenta los resultados cuantitativos; la Sección V discute las implicaciones, comparativas y limitaciones; y la Sección VI formula las conclusiones y líneas de trabajo futuro.
 
 ## II. REVISIÓN DE LITERATURA
 
@@ -67,7 +67,7 @@ El **paradigma híbrido Sparse-Dense-Rerank**, al que pertenece el pipeline prop
 
 A pesar de estos avances, ninguno de los trabajos citados implementa un pipeline que combine simultáneamente: (a) recuperación léxica exacta (BM25), (b) recuperación semántica densa (SBERT), y (c) re-ranking neuronal token-a-token (Cross-Encoder), en una arquitectura unificada que opere en modo *zero-shot* sin datos de entrenamiento, sobre infraestructura de costo cero y con documentación de transparencia bajo PRISMA-trAIce. Ofori-Boateng et al. [25] presentaron en 2024 un sistema monolingüe dual-stage para SLR biomédicas en español que se aproxima a esta arquitectura, pero se limita a dos etapas y opera sobre un dominio restringido. Matysik et al. [26] publicaron EmbedSLR en 2025, un framework Python para screening basado en embeddings, aunque sin la capa de re-ranking neuronal que el presente estudio demuestra como indispensable mediante ablación.
 
-## III. ARQUITECTURA DEL PIPELINE PROPUESTO
+## III. MATERIALES Y MÉTODOS
 
 ### A. Visión general
 
@@ -171,9 +171,7 @@ La fórmula RRF asigna: $Score_{RRF} = \frac{1}{k + Rank_1} + \frac{1}{k + Rank_
 
 RRF penaliza matemáticamente las "joyas asimétricas" (artículos que solo un canal detecta) porque la penalización por ausencia en el segundo ranking domina el score final. En una arquitectura con Cross-Encoder al final, RRF resulta contraproducente: el Cross-Encoder es el juez supremo de relevancia y no requiere que una fórmula de consenso filtre candidatos antes de su evaluación. La unión simple garantiza que el Top-K completo de ambos motores pase intacto al re-ranking neuronal.
 
-## IV. DISEÑO EXPERIMENTAL
-
-### A. Estrategia de búsqueda y recolección del corpus
+### G. Estrategia de búsqueda y recolección del corpus
 
 La recolección primaria del corpus replicó fielmente la cadena booleana oficial de Liu et al. [14]. La ecuación exacta introducida en Scopus y Web of Science fue:
 
@@ -199,7 +197,7 @@ Los filtros de refinamiento se configuraron como sigue:
 
 La aplicación de esta matriz sobre ambas bases de datos produjo 6,861 registros brutos antes de deduplicación.
 
-### B. Gold Standard: La SLR de Liu et al. (2023)
+### H. Gold Standard: La SLR de Liu et al. (2023)
 
 Para validar el pipeline se adoptó una estrategia de validación retrospectiva contra un Gold Standard publicado. Se seleccionó la SLR de Liu et al. [14], publicada en IEEE Access en 2023, que revisa la literatura sobre Vehicle Routing Problem with Time Windows (VRPTW) utilizando metodología PRISMA convencional (búsqueda booleana + screening manual). La bibliografía original enlista 77 referencias. Una auditoría rigurosa determinó la población real analizada:
 
@@ -217,7 +215,7 @@ Para validar el pipeline se adoptó una estrategia de validación retrospectiva 
 
 Las exclusiones se justifican por razones metodológicas formales: las referencias [59] y [60] del artículo original son manuales metodológicos (guía PRISMA y protocolo Kitchenham), no literatura primaria sobre VRPTW; las referencias [70]–[77] corresponden a citas de tendencias futuras fuera de la muestra de revisión; y las referencias [1] y [11] se mencionan exclusivamente en la contextualización introductoria, sin participar en el análisis sistemático.
 
-### B. Corpus experimental
+### I. Corpus experimental
 
 El corpus se construyó a partir de cinco fuentes bibliográficas:
 
@@ -236,7 +234,7 @@ El corpus se construyó a partir de cinco fuentes bibliográficas:
 
 El rango temporal de los artículos abarca de 2018 a 2024, y la cadena de búsqueda booleana utilizada en las bases de datos fue: `("vehicle routing" OR "VRP" OR "VRPTW") AND ("time window*") AND ("algorithm*" OR "metaheuristic*" OR "optimization")`.
 
-### C. Configuraciones del estudio de ablación
+### J. Configuraciones del estudio de ablación
 
 Para demostrar que cada componente del pipeline es necesario y no redundante, se ejecutaron cuatro configuraciones experimentales:
 
@@ -251,7 +249,7 @@ Para demostrar que cada componente del pipeline es necesario y no redundante, se
 
 En C1, la unión de los Top-500 de BM25 y SBERT generó 807 documentos únicos. En C2, solo se evaluaron los 500 documentos recuperados por SBERT. En C3, solo los 500 de BM25. En C4, se conservó el pool de 807 pero sin aplicar el Cross-Encoder, utilizando en su lugar un promedio ponderado de los scores normalizados de BM25 y SBERT como criterio de ranking.
 
-### D. Métricas de evaluación
+### K. Métricas de evaluación
 
 Se emplearon cuatro métricas estándar de Information Retrieval:
 
@@ -260,11 +258,11 @@ Se emplearon cuatro métricas estándar de Information Retrieval:
 - **MRR (Mean Reciprocal Rank)**: inverso de la posición del primer documento del Gold Standard en el ranking. $MRR = \frac{1}{rank_{primer\_GS}}$
 - **NDCG@K (Normalized Discounted Cumulative Gain)**: mide la calidad del ranking ponderando la posición de los documentos relevantes con un factor de descuento logarítmico.
 
-### E. Validación por juicio de experto
+### L. Validación por juicio de experto
 
-Complementariamente a la validación algorítmica, se diseñó un instrumento de validación ciega mediante juicio de experto. Se seleccionaron 10 artículos del ranking del pipeline: los 5 artículos del Gold Standard mejor posicionados y 5 artículos descubiertos exclusivamente por SBERT (no presentes en la SLR original de Liu et al.). Cada artículo fue evaluado en una escala de relevancia de 1 a 5 respecto al dominio VRPTW, donde 1 indica irrelevancia total y 5 indica pertinencia directa al problema. Los artículos se presentaron de forma anonimizada (sin indicar si pertenecen al Gold Standard o al descubrimiento del pipeline) para evitar sesgo de confirmación. Los resultados de esta evaluación se reportan en la Sección V.F.
+Complementariamente a la validación algorítmica, se diseñó un instrumento de validación ciega mediante juicio de experto. Se seleccionaron 10 artículos del ranking del pipeline: los 5 artículos del Gold Standard mejor posicionados y 5 artículos descubiertos exclusivamente por SBERT (no presentes en la SLR original de Liu et al.). Cada artículo fue evaluado en una escala de relevancia de 1 a 5 respecto al dominio VRPTW, donde 1 indica irrelevancia total y 5 indica pertinencia directa al problema. Los artículos se presentaron de forma anonimizada (sin indicar si pertenecen al Gold Standard o al descubrimiento del pipeline) para evitar sesgo de confirmación. Los resultados de esta evaluación se reportan en la Sección IV.F.
 
-### F. Diagrama de flujo PRISMA adaptado (PRISMA-trAIce)
+### M. Diagrama de flujo PRISMA adaptado (PRISMA-trAIce)
 
 El siguiente diagrama de flujo documenta la arquitectura de recuperación y las decisiones exclusorias del pipeline IR:
 
@@ -321,7 +319,7 @@ graph TD
     style UNION fill:#c8e6c9,stroke:#2e7d32
 ```
 
-## V. RESULTADOS
+## IV. RESULTADOS
 
 ### A. Rendimiento global del pipeline (Configuración C1)
 
@@ -495,7 +493,7 @@ El valor K=500 representa un punto de operación empírico donde la cobertura de
 
 *Nota: Las Figuras 2–4 se representan como datos tabulares en esta versión del manuscrito. Para la versión final en formato IEEE (.docx), se generarán como gráficos de barras, circular y de línea respectivamente.*
 
-## VI. DISCUSIÓN
+## V. DISCUSIONES
 
 ### A. Comparativa con herramientas existentes
 
@@ -605,7 +603,7 @@ Se identifican cinco limitaciones que delimitan la generalización de los result
 
 5. **Validación cruzada pendiente.** Para fortalecer la generalización, se requiere replicar el experimento sobre datasets de benchmarking multi-dominio como SYNERGY o los conjuntos estándar de ASReview. Esta replicación constituye el paso siguiente en la hoja de ruta de investigación, no una debilidad del presente estudio, que se posiciona como prueba de concepto validada en un dominio específico.
 
-## VII. CONCLUSIONES
+## VI. CONCLUSIONES
 
 La presente investigación diseñó, implementó y validó un pipeline híbrido Retrieve-and-Rerank de tres etapas (BM25 + SBERT + Cross-Encoder) para automatizar la fase de screening PRISMA en revisiones sistemáticas de literatura. A partir de los resultados obtenidos, se formulan las siguientes conclusiones:
 
