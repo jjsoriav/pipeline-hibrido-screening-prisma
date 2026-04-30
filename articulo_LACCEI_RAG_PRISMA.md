@@ -71,7 +71,7 @@ A pesar de estos avances, ninguno de los trabajos citados implementa un pipeline
 
 ### A. Visión general
 
-El pipeline opera bajo el patrón arquitectónico Sparse-Dense-Rerank, una configuración híbrida que combina las tres capas fundamentales de los sistemas modernos de Information Retrieval [27]. El flujo de procesamiento se ejecuta en tres fases secuenciales sobre un corpus previamente sometido a un proceso ETL (Extract-Transform-Load) de deduplicación y normalización. La entrada del sistema consiste en: (a) un corpus de metadatos bibliográficos exportados de bases de datos académicas (Scopus, Web of Science, EBSCO), donde cada registro contiene título, abstract, autores, año, DOI y palabras clave; y (b) un *thesis target*, que es un párrafo extenso de ingeniería de prompts que codifica la pregunta de investigación, las variables de interés, los criterios de inclusión y las cláusulas de exclusión explícitas.
+Para dar cumplimiento al segundo objetivo específico referente a la implementación de la arquitectura híbrida, el pipeline opera bajo el patrón arquitectónico Sparse-Dense-Rerank, una configuración híbrida que combina las tres capas fundamentales de los sistemas modernos de Information Retrieval [27]. El flujo de procesamiento se ejecuta en tres fases secuenciales sobre un corpus previamente sometido a un proceso ETL (Extract-Transform-Load) de deduplicación y normalización. La entrada del sistema consiste en: (a) un corpus de metadatos bibliográficos exportados de bases de datos académicas (Scopus, Web of Science, EBSCO), donde cada registro contiene título, abstract, autores, año, DOI y palabras clave; y (b) un *thesis target*, que es un párrafo extenso de ingeniería de prompts que codifica la pregunta de investigación, las variables de interés, los criterios de inclusión y las cláusulas de exclusión explícitas.
 
 El *thesis target* funciona como el ancla semántica del sistema. A diferencia de una simple cadena de búsqueda booleana, este párrafo contiene entre 200 y 400 palabras que describen con precisión técnica el alcance exacto de la revisión, incluyendo instrucciones negativas (*negative prompting*). El thesis target fue diseñado para emular los parámetros de búsqueda de un investigador especializado. En lugar de extraer palabras al azar, su estructura traduce directamente los objetivos y los criterios de exclusión del Gold Standard (Liu et al. [14]) a un formato de prompt técnico. Al inyectar la taxonomía estándar del estado del arte en ruteo de vehículos (ej. algoritmos exactos, metaheurísticas y variantes logísticas), el sistema establece anclas semánticas precisas para evaluar su capacidad de recuperación algorítmica de forma autónoma (zero-shot). El texto literal utilizado como input del pipeline es el siguiente:
 
@@ -173,7 +173,7 @@ RRF penaliza matemáticamente las "joyas asimétricas" (artículos que solo un c
 
 ### G. Estrategia de búsqueda y recolección del corpus
 
-La recolección primaria del corpus replicó fielmente la cadena booleana oficial de Liu et al. [14]. La ecuación exacta introducida en Scopus y Web of Science fue:
+Para abordar el primer objetivo específico, centrado en diagnosticar las limitaciones cuantitativas del screening manual, la recolección primaria del corpus replicó fielmente la cadena booleana oficial de Liu et al. [14]. La ecuación exacta introducida en Scopus y Web of Science fue:
 
 ```
 ("vehicle routing problems" OR "VRP" OR "vehicle routing problems
@@ -236,7 +236,7 @@ El rango temporal de los artículos abarca de 2018 a 2024, y la cadena de búsqu
 
 ### J. Configuraciones del estudio de ablación
 
-Para demostrar que cada componente del pipeline es necesario y no redundante, se ejecutaron cuatro configuraciones experimentales:
+En alineación con el tercer objetivo específico, orientado a evaluar el rendimiento del sistema mediante métricas de Information Retrieval, se ejecutaron cuatro configuraciones experimentales para demostrar que cada componente del pipeline es necesario y no redundante:
 
 **TABLA III: CONFIGURACIONES DE ABLACIÓN**
 
@@ -323,7 +323,7 @@ graph TD
 
 ### A. Rendimiento global del pipeline (Configuración C1)
 
-La ejecución del pipeline completo (BM25 + SBERT + Cross-Encoder) sobre el corpus de 4,712 artículos con $K = 500$ por fase produjo un pool candidato de 807 documentos únicos. La distribución por canal de captura fue la siguiente: 307 artículos recuperados exclusivamente por BM25 (38.0%), 307 exclusivamente por SBERT (38.0%), y 193 capturados por ambos filtros simultáneamente (23.9%). Esta distribución simétrica confirma la complementariedad de ambos mecanismos de recuperación: cada uno aporta un volumen equivalente de candidatos que el otro no habría detectado.
+En respuesta al tercer objetivo específico, la ejecución del pipeline completo (BM25 + SBERT + Cross-Encoder) sobre el corpus de 4,712 artículos con $K = 500$ por fase produjo un pool candidato de 807 documentos únicos. La distribución por canal de captura fue la siguiente: 307 artículos recuperados exclusivamente por BM25 (38.0%), 307 exclusivamente por SBERT (38.0%), y 193 capturados por ambos filtros simultáneamente (23.9%). Esta distribución simétrica confirma la complementariedad de ambos mecanismos de recuperación: cada uno aporta un volumen equivalente de candidatos que el otro no habría detectado.
 
 El Cross-Encoder evaluó los 807 candidatos y generó logits en el rango $[-3.87, +3.76]$, que tras la transformación Sigmoid produjeron Relevancias Absolutas entre 2.1% y 97.7%. El tiempo total de procesamiento fue de aproximadamente 2.4 minutos sobre GPU T4, incluyendo las tres fases y la generación de la matriz Excel de salida.
 
