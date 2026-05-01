@@ -643,13 +643,15 @@ La presente investigación logró automatizar la fase de screening PRISMA en rev
 
 ### Trabajo futuro
 
-Se plantean tres líneas de investigación para fortalecer la generalización del pipeline:
+Se plantean cuatro líneas de investigación para fortalecer y expandir la herramienta:
 
-- **Validación multi-dominio mediante la Taxonomía de 4 Motores.** Replicar el experimento sobre los datasets de benchmarking SYNERGY y los conjuntos estándar de ASReview, sustituyendo el motor de Ingeniería (`ms-marco-MiniLM`) por modelos especializados en Medicina (`BGE-M3`), Ciencias Sociales (modelos multilingües) y Negocios (modelos fine-tuned en terminología financiera). Esta validación demostraría la hipótesis de que la arquitectura del pipeline es agnóstica al dominio, pero los modelos de embedding requieren selección disciplinar.
+- **Validación multi-dominio mediante la Taxonomía de 4 Motores.** Replicar el experimento sobre los datasets de benchmarking SYNERGY y los conjuntos estándar de ASReview, sustituyendo los motores de Ingeniería por modelos especializados en Medicina (`BGE-M3`), Ciencias Sociales y Negocios. Esta validación demostraría que la arquitectura es agnóstica al dominio.
+
+- **Procesamiento de texto completo (Long-Context).** Integrar modelos de nueva generación orientados a contextos extendidos (como `nomic-embed-text-v1.5`, que soporta hasta 8,192 tokens) para evolucionar el pipeline desde el screening de abstracts hacia la evaluación directa de *papers* en texto completo, superando el límite técnico de truncamiento de 512 tokens.
 
 - **Integración de *active learning* complementario.** Incorporar un ciclo opcional de retroalimentación donde las decisiones de inclusión/exclusión del investigador refinen el ranking en tiempo real, combinando la ventaja del zero-shot inicial con la adaptación iterativa.
 
-- **Migración a entorno interactivo Jupyter Notebook (.ipynb).** Convertir el actual script de Python (`.py`) en un *notebook* interactivo de Google Colab estructurado por celdas modulares. Esta migración permitirá incorporar formularios visuales donde investigadores sin conocimientos de programación puedan pegar su *thesis target* y cargar sus archivos CSV de manera intuitiva. Al empaquetar la complejidad algorítmica detrás de una interfaz por bloques, se democratizará el acceso a la herramienta manteniendo el costo cero de infraestructura.
+- **Perfeccionamiento de la interfaz de usuario (No-Code).** Evolucionar el script actual hacia un entorno *Jupyter Notebook* (.ipynb) 100% gráfico. Si bien el sistema ya posee interacciones UI básicas, el objetivo es encapsular la configuración del *thesis target* y los hiperparámetros matemáticos en formularios visuales de Colab, permitiendo que cualquier investigador opere la herramienta sin interactuar con sintaxis Python.
 
 ## AGRADECIMIENTO
 
