@@ -659,7 +659,7 @@ Se agradece a la Universidad Católica Santo Toribio de Mogrovejo (USAT) por el 
 
 ## DECLARACIÓN DE USO DE HERRAMIENTAS DE IA
 
-En cumplimiento de las políticas editoriales de transparencia sobre el uso de Inteligencia Artificial, se declara que el código fuente del pipeline fue desarrollado con asistencia de herramientas de inteligencia artificial generativa (GitHub Copilot, modelos de lenguaje). Dichas herramientas se utilizaron exclusivamente como asistentes de desarrollo de software para la generación, depuración y optimización de código Python. La conceptualización de la arquitectura, el diseño del *thesis target*, la formulación del protocolo experimental, el análisis de los resultados y la redacción académica del presente artículo fueron realizados íntegramente por los autores humanos sin delegación a sistemas de IA.
+En estricto cumplimiento de las políticas editoriales de transparencia, se declara el uso de herramientas de Inteligencia Artificial generativa (GitHub Copilot, Gemini 3.1 Pro y Claude Opus 4.6) durante el desarrollo de esta investigación. Dichos modelos se emplearon exclusivamente como asistentes técnicos para la generación, depuración y optimización del código fuente en Python, así como para la revisión de estilo, corrección gramatical y refinamiento estructural de la redacción académica. La conceptualización de la arquitectura, la formulación del *thesis target*, el diseño del protocolo experimental, el análisis crítico de los resultados y las conclusiones finales son obra original e íntegra de los autores humanos, quienes asumen la total responsabilidad intelectual sobre el contenido publicado.
 
 ## REFERENCIAS
 
