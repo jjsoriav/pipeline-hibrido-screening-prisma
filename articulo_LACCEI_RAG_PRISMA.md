@@ -217,17 +217,17 @@ Las exclusiones se justifican por razones metodológicas formales: las referenci
 
 ### I. Corpus experimental
 
-El corpus se construyó a partir de cinco fuentes bibliográficas:
+El corpus se construyó a partir de cinco archivos de exportación bibliográfica, divididos en lotes debido a las restricciones de límite de descarga de las bases de datos:
 
 **TABLA II: COMPOSICIÓN DEL CORPUS**
 
-| Fuente | Formato | Registros crudos |
+| Fuente de Exportación | Formato | Registros crudos |
 |:---|:---:|:---:|
-| Scopus (exportación principal) | .csv | 2,847 |
-| Scopus (exportación complementaria) | .csv | 1,203 |
-| Web of Science (Core Collection) | .xls | 1,456 |
-| Web of Science (exportación adicional) | .txt | 892 |
-| EBSCO (Academic Search Ultimate) | .csv | 463 |
+| Scopus | .csv | 4,229 |
+| Web of Science - Core Collection (Parte 1) | .xls | 1,000 |
+| Web of Science - Core Collection (Parte 2) | .xls | 204 |
+| Web of Science - All Databases (Parte 1) | .xls | 998 |
+| Web of Science - All Databases (Parte 2) | .xls | 430 |
 | **Total crudo** | | **6,861** |
 | Duplicados eliminados (ETL) | | −2,149 |
 | **Corpus limpio (N)** | | **4,712** |
