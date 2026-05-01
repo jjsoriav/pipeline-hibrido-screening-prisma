@@ -232,7 +232,7 @@ El corpus se construyó a partir de cinco archivos de exportación bibliográfic
 | Duplicados eliminados (ETL) | | −2,149 |
 | **Corpus limpio (N)** | | **4,712** |
 
-El rango temporal de los artículos abarca de 2018 a 2024, y la cadena de búsqueda booleana utilizada en las bases de datos fue: `("vehicle routing" OR "VRP" OR "VRPTW") AND ("time window*") AND ("algorithm*" OR "metaheuristic*" OR "optimization")`.
+
 
 ### J. Configuraciones del estudio de ablación
 
