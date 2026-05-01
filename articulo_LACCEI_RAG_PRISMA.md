@@ -546,18 +546,21 @@ La penalización logarítmica castiga duramente al pipeline completo por empujar
 
 ### D. Cumplimiento de PRISMA-trAIce
 
-PRISMA-trAIce [15] es una guía de transparencia publicada en 2025 específicamente diseñada para documentar el uso de inteligencia artificial como herramienta dentro de revisiones sistemáticas. A diferencia de PRISMA-AI (enfocada en estudios *sobre* intervenciones de IA en salud), PRISMA-trAIce se aplica al uso de IA *como método* de síntesis de evidencia. La guía establece 14 ítems de reporte. La Tabla X documenta el cumplimiento del pipeline propuesto:
+PRISMA-trAIce [15] es una guía de transparencia publicada en 2025 específicamente diseñada para documentar el uso de inteligencia artificial como herramienta dentro de revisiones sistemáticas. A diferencia de PRISMA-AI (enfocada en estudios *sobre* intervenciones de IA en salud), PRISMA-trAIce se aplica al uso de IA *como método* de síntesis de evidencia. La guía establece 14 ítems de reporte. La Tabla X documenta el cumplimiento integral del pipeline propuesto:
 
 **TABLA X: MAPEO A PRISMA-trAIce (SELECCIÓN DE ÍTEMS CLAVE)**
 
 | Ítem | Dimensión PRISMA-trAIce | Cumplimiento en el Estudio |
 |:---:|:---|:---|
-| **P-trAIce M2** | Identificación y acceso a herramientas de IA | BM25 (rank_bm25), SBERT (all-mpnet-base-v2), CE (ms-marco-MiniLM-L-6-v2). Accedidos desde HuggingFace y licenciados vía MIT en GitHub. |
-| **P-trAIce M6/M7** | Ingeniería de prompts y detalles operativos | Documentación exhaustiva en repositorio: hiperparámetros $k_1=1.5, b=0.75, K=500, batch\_size=64$ y texto íntegro del *thesis_target*. |
-| **P-trAIce M8** | Interacción Humano-IA y supervisión | Pipeline zero-shot completamente autónomo; sin intervención humana durante el cribado (Screening). Depuración humana posterior al ranking final. |
-| **P-trAIce M9/R2** | Métricas de rendimiento y resultados | Reporte explícito de Recall@K, Precision@K, MRR y NDCG@10, sustentado empíricamente por un estudio de ablación. |
-| **P-trAIce R1** | Diagrama de flujo adaptado | Diagrama oficial PRISMA-trAIce renderizado en la Figura 5, distinguiendo explícitamente exclusiones por IA frente a exclusiones por reglas o humanos. |
-| **P-trAIce D1** | Limitaciones en el uso de IA | Sesgo de dominio identificado (SBERT optimizado para ciencias puras), dependencia estricta del *thesis_target* y sensibilidad al umbral empírico $K$. |
+| **P-trAIce M2** | Identificación y acceso a herramientas de IA | BM25 (rank_bm25), SBERT (all-mpnet-base-v2), CE (ms-marco-MiniLM-L-6-v2). Modelos open-source accedidos vía HuggingFace. |
+| **P-trAIce M3** | Propósito y etapa de aplicación | Herramientas aplicadas exclusivamente en la fase de *Screening* primario (título y abstract) para priorización y exclusión masiva. |
+| **P-trAIce M4/M5**| Datos de entrada y salida | Input: campo concatenado `título + abstract`. Output: Matriz estructurada con logits transformados a porcentajes de Relevancia Absoluta. |
+| **P-trAIce M6/M7**| Parámetros operativos y prompts | Documentación exhaustiva: hiperparámetros $k_1=1.5, b=0.75, K=500$ y texto íntegro del *thesis_target* (en reemplazo de prompts LLM). |
+| **P-trAIce M8** | Interacción Humano-IA | Pipeline *zero-shot* autónomo; sin intervención humana durante el cribado computacional. Auditoría humana posterior sobre el ranking. |
+| **P-trAIce M9/R2**| Evaluación de rendimiento | Reporte explícito de Recall@K, Precision@K, MRR y NDCG@K, sustentado empíricamente por el Gold Standard en un estudio de ablación. |
+| **P-trAIce M10** | Gobernanza de datos | Ejecución local en Google Colab (GPU T4) sin envíos a APIs de terceros (ej. OpenAI), garantizando privacidad y reproducibilidad total. |
+| **P-trAIce R1** | Diagrama de flujo adaptado | Diagrama oficial PRISMA-trAIce renderizado (Figura 5), separando exclusiones por reglas ETL frente a exclusiones algorítmicas por IA. |
+| **P-trAIce D1** | Limitaciones en el uso de IA | Sesgo de dominio identificado (SBERT optimizado empíricamente), dependencia estricta del vector *thesis_target* y sensibilidad al umbral empírico $K$. |
 
 Para dar cumplimiento formal al ítem **P-trAIce R1**, el siguiente gráfico (Figura 5) mapea el flujo de filtrado sobre el layout visual estandarizado exigido por la extensión, distinguiendo explícitamente las exclusiones por reglas administrativas (fase ETL previa al screening) de las decisiones neuronales (IA):
 
