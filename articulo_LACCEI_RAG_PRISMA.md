@@ -647,7 +647,9 @@ Se plantean tres líneas de investigación para fortalecer la generalización de
 
 - **Validación multi-dominio mediante la Taxonomía de 4 Motores.** Replicar el experimento sobre los datasets de benchmarking SYNERGY y los conjuntos estándar de ASReview, sustituyendo el motor de Ingeniería (`ms-marco-MiniLM`) por modelos especializados en Medicina (`BGE-M3`), Ciencias Sociales (modelos multilingües) y Negocios (modelos fine-tuned en terminología financiera). Esta validación demostraría la hipótesis de que la arquitectura del pipeline es agnóstica al dominio, pero los modelos de embedding requieren selección disciplinar.
 
-- **Integración de *active learning* complementario.** Incorporar un ciclo opcional de retroalimentación donde las decisiones de inclusión/exclusión del investigador refinen el ranking en tiempo real, combinando la ventaja del *zero-shot* inicial con la adaptación iterativa.
+- **Integración de *active learning* complementario.** Incorporar un ciclo opcional de retroalimentación donde las decisiones de inclusión/exclusión del investigador refinen el ranking en tiempo real, combinando la ventaja del zero-shot inicial con la adaptación iterativa.
+
+- **Migración a entorno interactivo Jupyter Notebook (.ipynb).** Convertir el actual script de Python (`.py`) en un *notebook* interactivo de Google Colab estructurado por celdas modulares. Esta migración permitirá incorporar formularios visuales donde investigadores sin conocimientos de programación puedan pegar su *thesis target* y cargar sus archivos CSV de manera intuitiva. Al empaquetar la complejidad algorítmica detrás de una interfaz por bloques, se democratizará el acceso a la herramienta manteniendo el costo cero de infraestructura.
 
 ## AGRADECIMIENTO
 
