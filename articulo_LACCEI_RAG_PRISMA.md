@@ -256,7 +256,7 @@ Se emplearon cuatro métricas estándar de Information Retrieval:
 - **Precision@K**: fracción de documentos del Gold Standard entre los primeros K del ranking. $P@K = \frac{|GS \cap Top_K|}{K}$
 - **Recall@K**: fracción del Gold Standard recuperada en los primeros K posiciones. $R@K = \frac{|GS \cap Top_K|}{|GS|}$, donde $|GS| = 64$.
 - **MRR (Mean Reciprocal Rank)**: inverso de la posición del primer documento del Gold Standard en el ranking. $MRR = \frac{1}{rank_{primer\_GS}}$
-- **NDCG@K (Normalized Discounted Cumulative Gain)**: mide la calidad del ranking ponderando la posición de los documentos relevantes con un factor de descuento logarítmico.
+- **NDCG@K (Normalized Discounted Cumulative Gain)**: mide la calidad del ranking ponderando la posición de los documentos relevantes con un factor de descuento logarítmico. Se define como $NDCG@K = \frac{DCG@K}{IDCG@K}$, donde $DCG@K = \sum_{i=1}^{K} \frac{rel_i}{\log_2(i+1)}$, siendo $rel_i$ la relevancia binaria del documento en la posición $i$ (1 si pertenece al Gold Standard, 0 en caso contrario) e $IDCG@K$ es el valor ideal máximo posible de DCG.
 
 ### L. Validación por juicio de experto
 
