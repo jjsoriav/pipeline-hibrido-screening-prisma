@@ -659,7 +659,7 @@ Se agradece a la Universidad Católica Santo Toribio de Mogrovejo (USAT) por el 
 
 ## DECLARACIÓN DE USO DE HERRAMIENTAS DE IA
 
-En estricto cumplimiento de las políticas editoriales de transparencia, se declara el uso de herramientas de Inteligencia Artificial generativa (GitHub Copilot, Gemini 3.1 Pro y Claude Opus 4.6) durante el desarrollo de esta investigación. Dichos modelos se emplearon exclusivamente como asistentes técnicos para la generación, depuración y optimización del código fuente en Python, así como para la revisión de estilo, corrección gramatical y refinamiento estructural de la redacción académica. La conceptualización de la arquitectura, la formulación del *thesis target*, el diseño del protocolo experimental, el análisis crítico de los resultados y las conclusiones finales son obra original e íntegra de los autores humanos, quienes asumen la total responsabilidad intelectual sobre el contenido publicado.
+En estricto cumplimiento de las políticas editoriales de transparencia, se declara el uso de herramientas de Inteligencia Artificial generativa (IDE Google Antigravity, Gemini 3.1 Pro y Claude Opus 4.6) durante el desarrollo de esta investigación. Dichos modelos se emplearon exclusivamente como asistentes técnicos para la generación, depuración y optimización del código fuente en Python. La conceptualización de la arquitectura, la formulación del *thesis target*, el diseño del protocolo experimental, el análisis crítico de los resultados y la redacción académica íntegra del presente manuscrito son obra original de los autores humanos, sin delegación ni asistencia de sistemas de IA generativa de texto para su escritura.
 
 ## REFERENCIAS
 
