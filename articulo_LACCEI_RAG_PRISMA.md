@@ -272,12 +272,10 @@ El siguiente diagrama de flujo documenta la arquitectura de recuperación y las 
 graph TD
     subgraph IDENTIFICACION["FASE 1: IDENTIFICACIÓN"]
         direction TB
-        S1["Scopus<br/>(n = 4,050)"]
-        S2["Web of Science<br/>(n = 2,348)"]
-        S3["EBSCO<br/>(n = 463)"]
+        S1["Scopus<br/>(n = 4,229)"]
+        S2["Web of Science<br/>(n = 2,632)"]
         S1 --> TOTAL["Total bruto identificado<br/><b>n = 6,861</b>"]
         S2 --> TOTAL
-        S3 --> TOTAL
     end
 
     subgraph DEDUP["FASE 2: DEDUPLICACIÓN (Regla Administrativa)"]
