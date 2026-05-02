@@ -107,6 +107,8 @@ scores = bm25.get_scores(thesis_target.lower().split())
 top_k_indices = np.argsort(scores)[-K:][::-1]
 ```
 
+Se aplicó BM25 Okapi sobre un texto plano unificado (título concatenado al resumen). Se descartó el uso de variantes de recuperación estructurada (como BM25F [28]) por optimización arquitectónica: la ponderación diferencial de campos resulta redundante en esta fase inicial de alto volumen, delegando el análisis fino de jerarquía posicional exclusivamente a la atención cruzada del Cross-Encoder (Fase 3).
+
 ### C. Fase 2: Recuperación Semántica Densa (SBERT)
 
 La segunda fase utiliza el modelo Sentence-BERT all-mpnet-base-v2 [29], un Transformer pre-entrenado de 110 millones de parámetros que proyecta textos a un espacio vectorial de 768 dimensiones. Cada documento del corpus y el *thesis target* se codifican como vectores densos, y la relevancia se cuantifica mediante similitud coseno:
