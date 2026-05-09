@@ -37,24 +37,26 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 
 ## 📊 Arquitectura del Pipeline
 
-```
- ┌────────────────────────────────────────────────────────────────┐
- │  CORPUS (N artículos desde Scopus, WoS, EBSCO)                │
- │                                                                │
- │  ┌──────────────────┐       ┌──────────────────┐              │
- │  │  Fase 1: BM25    │       │  Fase 2: SBERT   │              │
- │  │  Top-K léxico    │       │  Top-K semántico  │              │
- │  └────────┬─────────┘       └────────┬─────────┘              │
- │           │          A ∪ B           │                         │
- │           └───────────┬──────────────┘                         │
- │                       ▼                                        │
- │            ┌──────────────────┐                                │
- │            │  Fase 3: Cross-  │                                │
- │            │  Encoder (Juez)  │                                │
- │            └────────┬─────────┘                                │
- │                     ▼                                          │
- │            Ranking Final → Excel                               │
- └────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    CORPUS["🗂️ CORPUS\n(Scopus · WoS · EBSCO)"]
+
+    CORPUS --> BM25["⚙️ Fase 1: BM25 Okapi\nRecuperación Léxica\n(Top-K)"]
+    CORPUS --> SBERT["🔵 Fase 2: SBERT\nRecuperación Semántica\n(Top-K)"]
+
+    BM25 --> UNION["🔗 Unión A ∪ B\nPool de candidatos"]
+    SBERT --> UNION
+
+    UNION --> CE["🧠 Fase 3: Cross-Encoder\nRe-ranking Neuronal\n(ms-marco-MiniLM-L-6-v2)"]
+
+    CE --> OUT["📊 Ranking Final\n→ Matriz Excel"]
+
+    style CORPUS fill:#e8f4fd,stroke:#1565C0,stroke-width:2px
+    style BM25 fill:#fff3e0,stroke:#E65100,stroke-width:1px
+    style SBERT fill:#e3f2fd,stroke:#1565C0,stroke-width:1px
+    style UNION fill:#f3e5f5,stroke:#6A1B9A,stroke-width:2px
+    style CE fill:#e8f5e9,stroke:#2E7D32,stroke-width:2px
+    style OUT fill:#fce4ec,stroke:#880E4F,stroke-width:2px
 ```
 
 | Fase | Componente | Función | Fortaleza |
@@ -78,7 +80,7 @@ El sistema incluye 4 arquitecturas de re-ranking optimizadas por dominio académ
 
 ---
 
-## 🔄 Flujo PRISMA del Experimento de Validación
+## 🔄 Diagrama De Flujo Arquitectónico Del Pipeline IR
 
 ```mermaid
 ---
