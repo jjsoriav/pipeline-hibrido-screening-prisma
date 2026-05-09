@@ -64,6 +64,7 @@ fix_emdash.py
 get_authors.py
 get_cols.py
 output.json
+src/generar_muestra_validacion.py
 
 # Documentos internos
 docs/Checklist_Publicacion_LACCEI.md

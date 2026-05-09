@@ -104,11 +104,12 @@ Un estudio de ablación sobre 4 configuraciones confirmó la irreductibilidad de
 pipeline-hibrido-screening-prisma/
 │
 ├── src/
-│   ├── hybrid_search_colab.py              # Código fuente principal del pipeline (848 líneas)
-│   ├── ablation_study_colab.py             # Script del estudio de ablación (4 configuraciones)
-│   └── generar_muestra_validacion.py       # Generador de muestras para validación por expertos
+│   ├── hybrid_search_colab.py              # Motor principal del pipeline (848 líneas)
+│   ├── ablation_study_colab.py             # Estudio de ablación (4 configuraciones)
+│   └── verificar_gold_standard.py          # Verificador de población Gold Standard en datasets
 │
 ├── docs/
+│   ├── Manual_Tecnico_Pipeline_v2.md       # Manual técnico principal (glosario, matemática, PRISMA)
 │   ├── 0_Parametrizacion_Busqueda_y_Target.md
 │   ├── 1_Metodologia_Verificacion_Gold_Standard.md
 │   ├── 2_Validacion_Paso3_Prueba_de_Fuego_K500.md
@@ -116,11 +117,17 @@ pipeline-hibrido-screening-prisma/
 │   ├── Auditoria_Matematica_y_Validacion.md
 │   ├── Catalogo_Modelos_y_Blindaje.md
 │   ├── PRISMA_trAIce_Explicacion_y_Mapeo.md
-│   ├── Hoja_de_Ruta_Q1.md
-│   └── ...
+│   ├── Analisis_Articulo_Scopus.md
+│   ├── Opciones_Gold_Standard.md
+│   ├── Research_Analisis_Pipeline.md
+│   └── Hoja_de_Ruta_Q1.md
 │
 ├── data/
-│   └── *.xlsx, *.csv                       # Datasets de validación y resultados de ablación
+│   ├── GOLD SCOPUS.csv                     # Exportación Scopus del Gold Standard (Liu et al. 2023)
+│   ├── GOLD WOS *.xls / *.txt             # Exportaciones Web of Science del Gold Standard
+│   ├── ABLACION_VRPTW_GoldStandard_*.xlsx  # Resultados del estudio de ablación
+│   ├── mto inventario*.csv                 # Datasets de ejemplo (caso MTO)
+│   └── scopus*.csv, normal.csv             # Datasets complementarios
 │
 ├── .gitignore
 └── README.md
