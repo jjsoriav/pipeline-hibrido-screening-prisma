@@ -39,24 +39,36 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 
 ```mermaid
 flowchart TD
-    CORPUS["🗂️ CORPUS\n(Scopus · WoS · EBSCO)"]
+    CORPUS["CORPUS DE ENTRADA\n─────────────────────\nScopus · Web of Science · EBSCO\nFormatos: CSV · XLS · TXT\nN registros bibliográficos"]
 
-    CORPUS --> BM25["⚙️ Fase 1: BM25 Okapi\nRecuperación Léxica\n(Top-K)"]
-    CORPUS --> SBERT["🔵 Fase 2: SBERT\nRecuperación Semántica\n(Top-K)"]
+    subgraph RETRIEVE["  ETAPA I — RECUPERACIÓN  "]
+        direction LR
+        BM25["BM25 Okapi\n─────────────────────\nk₁ = 1.5  ·  b = 0.75\nRecuperación Léxica\nTop-K candidatos"]
+        SBERT["SBERT  ·  all-mpnet-base-v2\n─────────────────────\n768 dimensiones  ·  384 tokens\nRecuperación Semántica Densa\nSimilitud Coseno  ·  Top-K candidatos"]
+        UNION["FUSIÓN  A ∪ B\n─────────────────────\nPool unificado de candidatos\n(deduplicado por título)"]
+    end
 
-    BM25 --> UNION["🔗 Unión A ∪ B\nPool de candidatos"]
-    SBERT --> UNION
+    subgraph RERANK["  ETAPA II — RE-RANKING  "]
+        CE["Cross-Encoder  ·  ms-marco-MiniLM-L-6-v2\n─────────────────────\nEvaluación bidireccional token-a-token\nLogits → Relevancia Absoluta (%) vía Sigmoid\nArquitectura: BERT fine-tuned sobre MS-MARCO"]
+    end
 
-    UNION --> CE["🧠 Fase 3: Cross-Encoder\nRe-ranking Neuronal\n(ms-marco-MiniLM-L-6-v2)"]
+    OUTPUT["RANKING FINAL\n─────────────────────\nOrdenado por Relevancia Absoluta (%)\nExportación → Matriz Excel (.xlsx) + CSV"]
 
-    CE --> OUT["📊 Ranking Final\n→ Matriz Excel"]
+    CORPUS --> BM25
+    CORPUS --> SBERT
+    BM25   --> UNION
+    SBERT  --> UNION
+    UNION  --> CE
+    CE     --> OUTPUT
 
-    style CORPUS fill:#e8f4fd,stroke:#1565C0,stroke-width:2px
-    style BM25 fill:#fff3e0,stroke:#E65100,stroke-width:1px
-    style SBERT fill:#e3f2fd,stroke:#1565C0,stroke-width:1px
-    style UNION fill:#f3e5f5,stroke:#6A1B9A,stroke-width:2px
-    style CE fill:#e8f5e9,stroke:#2E7D32,stroke-width:2px
-    style OUT fill:#fce4ec,stroke:#880E4F,stroke-width:2px
+    style CORPUS  fill:#0D1B2A,stroke:#4A90D9,stroke-width:2px,color:#E8F4FD,font-weight:bold
+    style BM25    fill:#112233,stroke:#4A90D9,stroke-width:1px,color:#B8D4F0
+    style SBERT   fill:#112233,stroke:#4A90D9,stroke-width:1px,color:#B8D4F0
+    style UNION   fill:#0D1B2A,stroke:#7BB3D8,stroke-width:2px,color:#E8F4FD,font-weight:bold
+    style CE      fill:#0A1A0A,stroke:#4CAF50,stroke-width:2px,color:#C8E6C9,font-weight:bold
+    style OUTPUT  fill:#1A0D00,stroke:#FFA726,stroke-width:2px,color:#FFE0B2,font-weight:bold
+    style RETRIEVE fill:#080F18,stroke:#2E5F8A,stroke-width:1px,color:#5A8FB5
+    style RERANK   fill:#050D05,stroke:#1B5E20,stroke-width:1px,color:#4CAF50
 ```
 
 | Fase | Componente | Función | Fortaleza |
