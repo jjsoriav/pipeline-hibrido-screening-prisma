@@ -38,37 +38,61 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 ## 📊 Arquitectura del Pipeline
 
 ```mermaid
-flowchart TD
-    CORPUS["CORPUS DE ENTRADA\n─────────────────────\nScopus · Web of Science · EBSCO\nFormatos: CSV · XLS · TXT\nN registros bibliográficos"]
+---
+config:
+  layout: elk
+---
+flowchart LR
+ subgraph INPUT["ENTRADA"]
+    direction TB
+        SCOPUS["Scopus<br>(CSV)"]
+        WOS["Web of Science<br>(XLS · TXT)"]
+        EBSCO["EBSCO<br>(CSV)"]
+        CORPUS["Corpus limpio<br>(N artículos)"]
+  end
 
-    subgraph RETRIEVE["  ETAPA I — RECUPERACIÓN  "]
-        direction LR
-        BM25["BM25 Okapi\n─────────────────────\nk₁ = 1.5  ·  b = 0.75\nRecuperación Léxica\nTop-K candidatos"]
-        SBERT["SBERT  ·  all-mpnet-base-v2\n─────────────────────\n768 dimensiones  ·  384 tokens\nRecuperación Semántica Densa\nSimilitud Coseno  ·  Top-K candidatos"]
-        UNION["FUSIÓN  A ∪ B\n─────────────────────\nPool unificado de candidatos\n(deduplicado por título)"]
-    end
+ subgraph RETRIEVE["ETAPA I — RECUPERACIÓN"]
+    direction TB
+        BM25["BM25 Okapi<br>k₁=1.5 · b=0.75<br>Recuperación Léxica<br>(Top-K)"]
+        SBERT["SBERT · all-mpnet-base-v2<br>768 dims · 384 tokens<br>Recuperación Semántica<br>(Top-K)"]
+        UNION["Fusión A ∪ B<br>Pool unificado<br>(deduplicado)"]
+  end
 
-    subgraph RERANK["  ETAPA II — RE-RANKING  "]
-        CE["Cross-Encoder  ·  ms-marco-MiniLM-L-6-v2\n─────────────────────\nEvaluación bidireccional token-a-token\nLogits → Relevancia Absoluta (%) vía Sigmoid\nArquitectura: BERT fine-tuned sobre MS-MARCO"]
-    end
+ subgraph RERANK["ETAPA II — RE-RANKING"]
+    direction TB
+        CE["Cross-Encoder<br>ms-marco-MiniLM-L-6-v2<br>Evaluación token-a-token<br>Relevancia Absoluta (%) vía Sigmoid"]
+  end
 
-    OUTPUT["RANKING FINAL\n─────────────────────\nOrdenado por Relevancia Absoluta (%)\nExportación → Matriz Excel (.xlsx) + CSV"]
+ subgraph OUTPUT["SALIDA"]
+    direction TB
+        RANK["Ranking Final<br>ordenado por<br>Relevancia Absoluta (%)"]
+        EXPORT["Exportación<br>Excel (.xlsx) + CSV"]
+  end
 
-    CORPUS --> BM25
-    CORPUS --> SBERT
-    BM25   --> UNION
-    SBERT  --> UNION
-    UNION  --> CE
-    CE     --> OUTPUT
+    SCOPUS --> CORPUS
+    WOS    --> CORPUS
+    EBSCO  --> CORPUS
+    CORPUS ==> BM25
+    CORPUS ==> SBERT
+    BM25   ==> UNION
+    SBERT  ==> UNION
+    UNION  ==> CE
+    CE     ==> RANK
+    RANK   --> EXPORT
 
-    style CORPUS  fill:#0D1B2A,stroke:#4A90D9,stroke-width:2px,color:#E8F4FD,font-weight:bold
-    style BM25    fill:#112233,stroke:#4A90D9,stroke-width:1px,color:#B8D4F0
-    style SBERT   fill:#112233,stroke:#4A90D9,stroke-width:1px,color:#B8D4F0
-    style UNION   fill:#0D1B2A,stroke:#7BB3D8,stroke-width:2px,color:#E8F4FD,font-weight:bold
-    style CE      fill:#0A1A0A,stroke:#4CAF50,stroke-width:2px,color:#C8E6C9,font-weight:bold
-    style OUTPUT  fill:#1A0D00,stroke:#FFA726,stroke-width:2px,color:#FFE0B2,font-weight:bold
-    style RETRIEVE fill:#080F18,stroke:#2E5F8A,stroke-width:1px,color:#5A8FB5
-    style RERANK   fill:#050D05,stroke:#1B5E20,stroke-width:1px,color:#4CAF50
+     SCOPUS:::source
+     WOS:::source
+     EBSCO:::source
+     CORPUS:::mainFlow
+     BM25:::process
+     SBERT:::process
+     UNION:::mainFlow
+     CE:::mainFlow
+     RANK:::mainFlow
+     EXPORT:::process
+    classDef mainFlow fill:#ffffff,stroke:#000000,stroke-width:2px,color:#000000,font-family:Arial,font-weight:bold
+    classDef process  fill:#ffffff,stroke:#000000,stroke-width:1px,color:#000000,font-family:Arial
+    classDef source   fill:#f8f9fa,stroke:#444444,stroke-width:1px,color:#444444,font-family:Arial
 ```
 
 | Fase | Componente | Función | Fortaleza |
