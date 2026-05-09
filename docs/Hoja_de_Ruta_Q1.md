@@ -29,18 +29,20 @@ Deberás correr tu código de Colab 4 veces, apagando componentes, para llenar e
 
 ---
 
-## 3. Validación de Generalización con ASReview (Paso 7.2)
+## 3. Estrategia de Publicación Q1: Framework vs. Generalización (El Rol de SYNERGY)
 
-Para destruir el argumento del "Sesgo de Dominio", debes someter tu máquina a bases de datos que nunca ha visto.
+Una revista Q1 exige innovación teórica y demostración empírica. La estrategia para cumplir esto sin tener que correr decenas de bases de datos desde el Día 1 se basa en separar el *Framework* de la *Escalabilidad*:
 
-### ¿Basta con 2 CSVs?
-**Sí.** Validar tu herramienta en 2 dominios diametralmente opuestos a la ingeniería industrial (por ejemplo, Medicina y Ciencias Sociales) es prueba suficiente de que tu pipeline es "Agnóstico al Dominio".
+### 3.1. El Artículo Actual (Prueba de Concepto y Framework)
+*   **La Innovación Teórica:** Propones tu "Taxonomía de 4 Motores Cross-Encoder" (Ingeniería, Negocios, Ciencias Sociales, Medicina) como respuesta a la "Paradoja SOTA" (un modelo excelente en biología fracasa en logística).
+*   **La Validación Empírica:** Para demostrar que el *Framework* funciona, seleccionas un Caso de Estudio aplicado y real: Logística de Rutas (VRPTW). Por ende, aíslas y validas matemáticamente el motor de Ingeniería (`ms-marco-MiniLM`).
+*   **¿Por qué no usar SYNERGY aquí?** Porque si usas SYNERGY desde el inicio, el paper deja de ser de Ingeniería Industrial (donde está tu fortaleza aplicada) y se convierte en un benchmark informático frío. Los revisores Q1 de Ingeniería aman ver IA resolviendo casos logísticos reales. Las otras 3 ramas de tu Framework quedan formalmente planteadas como "Trabajo Futuro".
 
-### ¿Cómo se ejecuta exactamente?
-1.  **Descarga:** Vas al repositorio público **SYNERGY Dataset** (creado por la U. de Utrecht) y descargas 2 CSVs de revisiones sistemáticas publicadas. Estos CSVs tienen miles de filas y una columna clave llamada `included` (1 = Relevante, 0 = Irrelevante).
-2.  **Ingeniería de Prompt Temporal:** Abres el *paper* original dueño de ese CSV, lees su introducción y redactas un `thesis_target` en inglés basado en sus reglas.
-3.  **Ejecución:** Metes el CSV a tu Colab actual, inyectas el nuevo *target* y ejecutas.
-4.  **Verificación:** Revisas si tu Top 50/100 logró capturar a los artículos que en el CSV original tenían `included=1`.
+### 3.2. El Futuro Artículo Q1 (Validación Multi-Disciplinaria SYNERGY)
+Para destruir el argumento del "Sesgo de Dominio" en una futura investigación, someterás tu máquina a bases de datos de SYNERGY (que contienen datasets de múltiples disciplinas).
+*   **El Experimento Definitivo:** Tomarás un Gold Standard Médico de SYNERGY y lo correrás con el motor de Ingeniería (MS MARCO) y luego con el motor Médico (BGE-M3).
+*   **La Demostración:** Comprobarás empíricamente tu teoría de "Polinización Cruzada" y "Paradoja SOTA": El modelo médico destrozará a MS MARCO buscando enfermedades, pero MS MARCO destrozará al modelo médico buscando algoritmos. 
+*   **Conclusión:** Este segundo paper validará los otros 3 motores de tu taxonomía y probará que tu pipeline es verdaderamente Agnóstico al Dominio.
 
 ### El Indicador Rey: WSS (Work Saved over Sampling)
 El indicador universal que te exigirá una revista Q1 no es solo el Recall, es el **WSS@95 o WSS@100** (Trabajo Ahorrado sobre Muestreo).

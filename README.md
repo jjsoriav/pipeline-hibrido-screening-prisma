@@ -1,27 +1,28 @@
-# 🎓 Sistema Híbrido RAG para Revisión Sistemática de Literatura (PRISMA)
+# 🎓 Pipeline Híbrido de Recuperación de Información (Retrieve & Re-Rank) para Screening PRISMA
 
 ![Python](https://img.shields.io/badge/Python-3.10-blue.svg)
 ![Google Colab](https://img.shields.io/badge/Google%20Colab-T4%20GPU-F9AB00.svg)
-![Standard](https://img.shields.io/badge/Methodology-PRISMA-brightgreen)
-![AI](https://img.shields.io/badge/AI_Architecture-Retrieve_&_Re--Rank-purple)
+![Standard](https://img.shields.io/badge/Methodology-PRISMA--trAIce-brightgreen)
+![AI](https://img.shields.io/badge/Architecture-Retrieve_%26_Re--Rank-purple)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
+![Cost](https://img.shields.io/badge/Cost-$0_(Colab)-success)
 
-Motor de búsqueda académica híbrida implementado en Python (Google Colaboratory), diseñado para solucionar el mayor cuello de botella en las revisiones sistemáticas de literatura: el **cribado manual de miles de artículos**.
+Motor de búsqueda académica híbrida implementado en 848 líneas de Python sobre Google Colab (GPU T4, costo monetario cero), diseñado para automatizar la fase de **screening PRISMA** en revisiones sistemáticas de literatura.
 
-Al integrar **BM25 (Recuperación Léxica)**, **SBERT/MPNet (Vectores Semánticos Densos)** y **Cross-Encoders (Re-ordenamiento Neuronal)**, el sistema reduce una base de 5,000+ candidatos a un **Top 20 de alta precisión en menos de 5 minutos**, listo para extracción asistida por LLMs.
+El pipeline encadena tres etapas complementarias de Information Retrieval — **BM25 Okapi** (recuperación léxica), **SBERT all-mpnet-base-v2** (recuperación semántica densa) y **Cross-Encoder ms-marco-MiniLM-L-6-v2** (re-ranking neuronal) — en una arquitectura **Sparse-Dense-Rerank** que opera en modo **zero-shot** sin datos de entrenamiento.
 
 ---
 
 ## 🎯 ¿Qué problema resuelve?
 
-Las bases de datos académicas (Scopus, EBSCO, WoS) operan con lógica booleana, lo que genera dos problemas estructurales para los investigadores:
+Las bases de datos académicas (Scopus, EBSCO, WoS) operan con lógica booleana, lo que genera dos problemas estructurales:
 
 | Tipo de Error | Causa | Consecuencia |
 |---|---|---|
-| **Silencio Documental** | El autor del paper usó un sinónimo no previsto (*Vocabulary Mismatch*) | Artículos clave quedan fuera del corpus |
-| **Fatiga Cognitiva** | Lectura manual de miles de abstracts (*Screening* PRISMA) | Semanas de trabajo humano propenso a error |
+| **Silencio Documental** | El autor usó un sinónimo no previsto (*Vocabulary Mismatch*) | Artículos clave quedan fuera del corpus |
+| **Fatiga Cognitiva** | Lectura manual de miles de abstracts (*Screening* PRISMA) | 163+ horas de trabajo humano propenso a error |
 
-**La Solución:** Un pipeline *Retrieve & Re-Rank* de Generación 5 que funde coincidencia exacta léxica, comprensión semántica de conceptos y arbitraje neuronal token-a-token.
+**La Solución:** Un pipeline *Retrieve & Re-Rank* de tres capas que fusiona coincidencia léxica exacta, comprensión semántica de conceptos y arbitraje neuronal token-a-token — todo en **menos de 3 minutos** y sin costo monetario.
 
 ---
 
@@ -29,12 +30,60 @@ Las bases de datos académicas (Scopus, EBSCO, WoS) operan con lógica booleana,
 
 El sistema funciona en 3 fases encadenadas (patrón *Sparse → Dense → Rerank*):
 
-1. **Fase 1 — Recuperación Léxica:** `BM25 Okapi` — Búsqueda literal exacta, garantiza recuperar siglas y variables técnicas duras (`EOQ`, `MTO`, `(R,s,S)`).
-2. **Fase 2 — Recuperación Semántica:** `SBERT (all-mpnet-base-v2)` — Comprensión de lenguaje natural; entiende que *"Stockout"* y *"Shortage"* son el mismo concepto.
-3. **Fase 3 — Juez Neuronal:** `Cross-Encoder (ms-marco-MiniLM / mxbai / BGE)` — Evalúa la interdependencia profunda entre tu pregunta de tesis y cada abstract candidato, generando un ranking decisivo.
+```
+┌──────────────────────────────────────────────────────────────────┐
+│  CORPUS (N artículos)                                            │
+│                                                                  │
+│  ┌─────────────────┐    ┌─────────────────┐                     │
+│  │ Fase 1: BM25    │    │ Fase 2: SBERT   │                     │
+│  │ Top-K léxico    │    │ Top-K semántico  │                     │
+│  └────────┬────────┘    └────────┬────────┘                     │
+│           │         A ∪ B        │                               │
+│           └──────────┬───────────┘                               │
+│                      ▼                                           │
+│           ┌─────────────────┐                                    │
+│           │ Fase 3: Cross-  │                                    │
+│           │ Encoder (Rerank)│                                    │
+│           └────────┬────────┘                                    │
+│                    ▼                                             │
+│           Ranking Final Ordenado                                 │
+└──────────────────────────────────────────────────────────────────┘
+```
 
-> 📚 **Fundamentación matemática y metodológica completa:**
-> Consulta el **[Manual Técnico v2](./docs/Manual_Tecnico_RAG_v2.md)** — incluye glosario, formulaciones matemáticas, diagramas Mermaid, benchmarking contra Elicit/Covidence y protocolos de extracción PRISMA.
+1. **Fase 1 — Recuperación Léxica:** `BM25 Okapi` (k₁=1.5, b=0.75) — Captura siglas y terminología exacta (`VRPTW`, `EOQ`, `MTO`, `(R,s,S)`).
+2. **Fase 2 — Recuperación Semántica:** `SBERT (all-mpnet-base-v2)` — Resuelve *vocabulary mismatch*; entiende que *"fleet scheduling"* y *"vehicle routing"* son el mismo concepto.
+3. **Fase 3 — Juez Neuronal:** `Cross-Encoder (ms-marco-MiniLM-L-6-v2)` — Evaluación bidireccional token-a-token entre la consulta y cada abstract. Produce logits transformados a Relevancia Absoluta (%) via Sigmoid.
+
+### Taxonomía Multi-Disciplinar de Cross-Encoders
+
+El sistema incluye un selector de 4 arquitecturas de re-ranking optimizadas por dominio:
+
+| Motor | Dominio | Comportamiento |
+|---|---|---|
+| `ms-marco-MiniLM` | ⚙️ Ingeniería | Coincidencia operativa exacta (ecuaciones, algoritmos) |
+| `mxbai-rerank-large` | 💼 Negocios | Adaptabilidad semántica general |
+| `bge-reranker-base` | 🧠 Ciencias Sociales | Densidad cualitativa media |
+| `bge-reranker-v2-m3` | ⚕️ Medicina | Máxima asociación semántica |
+
+---
+
+## 📈 Resultados Empíricos
+
+Validado contra el Gold Standard de Liu et al. (2023), una SLR publicada sobre VRPTW con 64 artículos recuperables de un corpus de 4,712 registros:
+
+| Métrica | Valor |
+|---|---|
+| Recall ajustado | 54.7% (35/64) |
+| MRR | 1.0000 |
+| Precision@10 | 40.0% |
+| NDCG@10 | 0.4479 |
+| Corpus descartado autónomamente | 82.9% |
+| Tiempo total de procesamiento | ~2.4 min (GPU T4) |
+
+Un estudio de ablación sobre 4 configuraciones confirmó la irreductibilidad de cada componente:
+- Sin BM25: Recall −37.9%
+- Sin SBERT: Recall −13.5%
+- Sin Cross-Encoder: NDCG@10 colapsó un 59.8%
 
 ---
 
@@ -42,28 +91,36 @@ El sistema funciona en 3 fases encadenadas (patrón *Sparse → Dense → Rerank
 
 1. **Abre el Notebook en Google Colab:**  
    [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1HtOkZc1HA6B6NM8WnpwahqkBsPXKivIv?usp=sharing)
-2. Activa la aceleración **GPU T4** en Colab: `Entorno de ejecución → Cambiar tipo → GPU T4`.
-3. Sube tus archivos `.csv` exportados de Scopus, EBSCO, IEEE Xplore o Web of Science.
-4. Define tu `thesis_target` (objetivos de investigación y variables clave de tu tesis).
-5. Ejecuta las celdas secuencialmente y exporta la **Matriz Excel con el Top rankeado**.
+2. Activa la aceleración **GPU T4**: `Entorno de ejecución → Cambiar tipo → GPU T4`.
+3. Sube tus archivos exportados de Scopus (`.csv`), Web of Science (`.xls`, `.txt`) o EBSCO (`.csv`).
+4. Define tu `thesis_target` — un párrafo denso de 50-250 palabras que codifica tu pregunta de investigación.
+5. Ejecuta las celdas secuencialmente y exporta la **Matriz Excel con el ranking final**.
 
 ---
 
 ## 📁 Estructura del Proyecto
 
 ```text
-buscador-sistematico-antecedentes-rag/
-│
-├── docs/
-│   ├── Manual_Tecnico_RAG_v2.md       # Manual técnico principal (glosario, matemática, PRISMA)
-│   ├── Manual_Tecnico_RAG.md          # Versión anterior del manual
-│   └── Research_Analisis_Pipeline.md  # Análisis comparativo del pipeline
+pipeline-hibrido-screening-prisma/
 │
 ├── src/
-│   └── hybrid_search_colab.py         # Código fuente del motor de búsqueda híbrida
+│   ├── hybrid_search_colab.py              # Código fuente principal del pipeline (848 líneas)
+│   ├── ablation_study_colab.py             # Script del estudio de ablación (4 configuraciones)
+│   └── generar_muestra_validacion.py       # Generador de muestras para validación por expertos
+│
+├── docs/
+│   ├── 0_Parametrizacion_Busqueda_y_Target.md
+│   ├── 1_Metodologia_Verificacion_Gold_Standard.md
+│   ├── 2_Validacion_Paso3_Prueba_de_Fuego_K500.md
+│   ├── 3_Estudio_Ablacion_Arquitectura.md
+│   ├── Auditoria_Matematica_y_Validacion.md
+│   ├── Catalogo_Modelos_y_Blindaje.md
+│   ├── PRISMA_trAIce_Explicacion_y_Mapeo.md
+│   ├── Hoja_de_Ruta_Q1.md
+│   └── ...
 │
 ├── data/
-│   └── *.csv                          # Exportaciones de ejemplo de bases de datos académicas
+│   └── *.xlsx, *.csv                       # Datasets de validación y resultados de ablación
 │
 ├── .gitignore
 └── README.md
@@ -73,11 +130,11 @@ buscador-sistematico-antecedentes-rag/
 
 ## 🤝 Casos de Uso
 
-- ✅ Revisiones Sistemáticas de Literatura (SLR) bajo metodología PRISMA.
+- ✅ Revisiones Sistemáticas de Literatura (SLR) bajo metodología PRISMA / PRISMA-trAIce.
 - ✅ Mapeos Sistemáticos y Bibliometrías.
 - ✅ Construcción del *Estado del Arte* para Tesis de Pregrado, Maestría y Doctorado.
-- ✅ *Screening* masivo de metadatos bibliométricos offline.
-- ✅ Investigaciones en Ingeniería Industrial, Logística, Ciencias Exactas y Administración.
+- ✅ *Screening* masivo de metadatos bibliométricos offline (sin APIs externas).
+- ✅ Cualquier dominio: Ingeniería, Logística, Ciencias Sociales, Administración, Medicina.
 
 ---
 
@@ -86,14 +143,16 @@ buscador-sistematico-antecedentes-rag/
 **José Jesús Alejandro Soria Vásquez**  
 Estudiante de Ingeniería Industrial — Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.
 
-Este sistema fue desarrollado como herramienta de apoyo para la búsqueda y selección de **antecedentes** de la siguiente investigación de tesis **[en curso]**:
+**Asesor:** Ing. Maximiliano Rodolfo Arroyo Ulloa
 
-> **"Propuesta de Mejora en Gestión de Inventarios para Reducir Compras Urgentes en una MYPE Metalmecánica Make To Order en Chiclayo"**
->
-> *Pregunta de investigación:* ¿De qué manera una propuesta de mejora en la gestión de inventarios reducirá los costos por compras urgentes en la empresa?
+> **Artículo asociado:** *"Pipeline Híbrido de Recuperación de Información (Retrieve-and-Rerank) para la Automatización del Screening PRISMA en Revisiones Sistemáticas de Literatura: Arquitectura, Estudio de Ablación y Validación Empírica"* — Presentado a LACCEI 2025.
 
-El pipeline fue concebido inicialmente para buscar literatura especializada en variables como *Rush Deliveries*, políticas de inventario MTO, modelos `(R,s,S)` y simulación en PyMEs metalmecánicas — y luego generalizado para cualquier investigador que necesite automatizar su revisión de antecedentes bajo PRISMA.
-
-**Repositorio:** [github.com/redentor159/buscador-sistematico-antecedentes-rag](https://github.com/redentor159/buscador-sistematico-antecedentes-rag)
+**Repositorio:** [github.com/redentor159/pipeline-hibrido-screening-prisma](https://github.com/redentor159/pipeline-hibrido-screening-prisma)
 
 > Se aceptan *Pull Requests*, *Issues* y sugerencias de mejora para el pipeline.
+
+---
+
+## 📄 Licencia
+
+Este proyecto está licenciado bajo la [Licencia MIT](LICENSE).

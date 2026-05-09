@@ -46,3 +46,10 @@ venv.bak/
 .idea/
 *.swp
 *.swo
+
+# Artículo del manuscrito (privado hasta publicación)
+articulo_LACCEI_RAG_PRISMA.md
+
+# Documentos de referencia (no parte del código)
+data/Template2025-LACCEI - LEIRD.doc
+data/Articulo_Uchofen_Ayala_Estrella.docx
