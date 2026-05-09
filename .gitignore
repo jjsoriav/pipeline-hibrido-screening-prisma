@@ -53,3 +53,17 @@ articulo_LACCEI_RAG_PRISMA.md
 # Documentos de referencia (no parte del código)
 data/Template2025-LACCEI - LEIRD.doc
 data/Articulo_Uchofen_Ayala_Estrella.docx
+
+# Datos con nombre legacy (contienen "RAG" en el nombre)
+data/COLAB Tesis_Resultados_RAG_GodMode (1).xlsx
+data/RAG_primary_objective_research_identify_evaluate_2026-04-16_1601.xlsx
+
+# Scripts utilitarios locales (contienen rutas absolutas personales)
+extract.py
+fix_emdash.py
+get_authors.py
+get_cols.py
+output.json
+
+# Documentos internos
+docs/Checklist_Publicacion_LACCEI.md
