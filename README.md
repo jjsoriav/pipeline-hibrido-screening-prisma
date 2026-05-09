@@ -11,8 +11,6 @@ Motor de búsqueda académica híbrida implementado en Python sobre Google Colab
 
 El pipeline encadena tres etapas complementarias de *Information Retrieval* — **BM25 Okapi** (recuperación léxica), **SBERT all-mpnet-base-v2** (recuperación semántica densa) y **Cross-Encoder ms-marco-MiniLM-L-6-v2** (re-ranking neuronal) — en una arquitectura **Sparse → Dense → Rerank** que opera en modo **zero-shot**: no requiere datos de entrenamiento ni etiquetado humano.
 
-> 📄 **Artículo asociado:** *"Pipeline Híbrido de Recuperación de Información (Retrieve-and-Rerank) para la Automatización del Screening PRISMA en Revisiones Sistemáticas de Literatura: Arquitectura, Estudio de Ablación y Validación Empírica"* — Presentado a **LACCEI 2025**.
-
 ---
 
 ## 🎯 ¿Qué problema resuelve?
