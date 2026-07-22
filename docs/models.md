@@ -1,7 +1,7 @@
 # Catálogo de Modelos
 
 > **Documento**: `docs/models.md`
-> **Propósito**: Catálogo detallado de los 6 modelos del pipeline, con verificación técnica, justificación de elecciones, comparación con SOTA 2026, y marco conceptual "Paradoja de la Ferretería"
+> **Propósito**: Catálogo detallado de los 6 modelos del pipeline, con verificación técnica, justificación de elecciones, comparación con SOTA 2026, y mitigación de Deriva Semántica
 > **Audiencia**: Usuarios avanzados, investigadores, reviewers Q1
 
 ---
@@ -11,7 +11,7 @@
 1. [Visión general](#1-visión-general)
 2. [Bi-Encoders (Fase 2)](#2-bi-encoders-fase-2)
 3. [Cross-Encoders (Fase 3)](#3-cross-encoders-fase-3)
-4. [Paradoja de la Ferretería](#4-paradoja-de-la-ferretería)
+4. [Mitigación de Deriva Semántica](#4-mitigación-de-deriva-semántica)
 5. [Verificación técnica](#5-verificación-técnica)
 6. [Advertencias técnicas](#6-advertencias-técnicas)
 7. [Justificación de NO migración a BGE-M3](#7-justificación-de-no-migración-a-bge-m3)
@@ -211,13 +211,13 @@ Es el único cross-encoder del selector que soporta 8,192 tokens de contexto, pe
 
 ---
 
-## 4. Paradoja de la Ferretería
+## 4. Mitigación de Deriva Semántica
 
 ### Marco conceptual
 
-> *"Existe el falso mito de que el modelo 'más avanzado o complejo' siempre es mejor. Si le pides a Ingeniería un 'Tornillo de 5mm', te traerá exactamente un clavo de esa medida (Rígido). Si se lo pides al modelo más Abstracto, la IA interpretará tu necesidad de 'unir bloques' y podría traerte 'Pegamento Termoplástico'. Por tanto, en tesis de Ingeniería, usar el modelo más complejo destruye el resultado matemático al inundarlo de filosofías (ej. Lean, JIT), perdiendo la ecuación literal."*
->
-> — Catálogo de Modelos y Blindaje, Abril 2026
+> **1. El riesgo de "pensar de más" (Deriva Semántica):** Es un error creer que el modelo de IA más grande y complejo siempre es el mejor. Si buscas variables técnicas muy exactas (como las fórmulas "EOQ" o "MTO"), un modelo demasiado avanzado tiende a divagar: buscará conceptos generales y pasará por alto la matemática exacta que necesitas. Para temas técnicos, es mejor usar un modelo más directo y literal que te asegure encontrar las palabras clave sin desviarse.
+> 
+> **2. Elegir la IA según tu objetivo, no tu carrera:** Debes configurar el modelo pensando en el tipo de texto que buscas encontrar. Por ejemplo, si un administrador busca fórmulas estrictas, debe usar la configuración de "Ingeniería". Por el contrario, si un ingeniero investiga el estrés laboral de sus obreros, debe usar "Ciencias Sociales" para que la IA logre entender mejor las ideas abstractas y cualitativas.
 
 ### Aplicación al selector discipline-aware
 
@@ -366,7 +366,7 @@ Migrar a BGE-M3 **destruiría** la contribución original (taxonomía 4 arquitec
 ### 8.3 Veredicto de comparación
 
 - **Arquitectura (3 stages)**: ✅ SOTA 2026 (industry default, validada por MDPI 2026)
-- **Componentes específicos**: NO son SOTA absoluto, pero son óptimos para el dominio (Paradoja de la Ferretería)
+- **Componentes específicos**: NO son SOTA absoluto, pero son óptimos para evitar la deriva semántica
 - **Ventaja competitiva**: auditabilidad + selector discipline-aware + costo $0
 
 ---

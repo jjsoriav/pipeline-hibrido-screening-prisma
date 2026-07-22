@@ -44,7 +44,7 @@ El pipeline encadena tres etapas complementarias de *Information Retrieval* — 
 
 ### Contribución original
 
-El sistema introduce una **taxonomía de 4 arquitecturas de cross-encoder discipline-aware** (Ingeniería, Negocios, Ciencias Sociales, Medicina) basada en el marco conceptual "Paradoja de la Ferretería": un modelo más nuevo o más abstracto NO es universalmente superior. Para dominios con terminología estandarizada (ingeniería industrial, MTO, EOQ, (R,s,S)), la rigidez transaccional de un reranker léxico supera la abstracción semántica de modelos más grandes.
+El sistema introduce una **taxonomía de 4 arquitecturas de cross-encoder discipline-aware** (Ingeniería, Negocios, Ciencias Sociales, Medicina) orientada a mitigar la **Deriva Semántica**: un modelo más nuevo o más complejo NO es universalmente superior. Para dominios con terminología estandarizada (ingeniería industrial, MTO, EOQ, (R,s,S)), un reranker más directo y literal asegura encontrar las palabras clave sin desviarse.
 
 ### ⚖️ Alineación Normativa (Compliance)
 
@@ -251,11 +251,11 @@ La tabla Pódium Final muestra:
 | 🧠 **CIENCIAS SOCIALES** | `bge-reranker-base` | 278M | 512 tok | Densidad cualitativa media |
 | ⚕️ **MEDICINA** | `bge-reranker-v2-m3` | 568M | 8,192 tok | Máxima abstracción clínica |
 
-### Paradoja de la Ferretería
+### Deriva Semántica y Flexibilidad
 
-> *"Existe el falso mito de que el modelo 'más avanzado o complejo' siempre es mejor. Si le pides a Ingeniería un 'Tornillo de 5mm', te traerá exactamente un clavo de esa medida (Rígido). Si se lo pides al modelo más Abstracto, la IA interpretará tu necesidad de 'unir bloques' y podría traerte 'Pegamento Termoplástico'."*
+> **El riesgo de "pensar de más" (Deriva Semántica):** Es un error creer que el modelo de IA más grande y complejo siempre es el mejor. Si buscas variables técnicas muy exactas (como las fórmulas "EOQ" o "MTO"), un modelo demasiado avanzado tiende a divagar: buscará conceptos generales y pasará por alto la matemática exacta que necesitas. Para temas técnicos, es mejor usar un modelo más directo y literal que te asegure encontrar las palabras clave sin desviarse.
 
-El sistema implementa esta filosofía: el cross-encoder se elige según el **comportamiento deseado**, no según el año de lanzamiento o el número de parámetros.
+El sistema implementa esta filosofía: el cross-encoder se elige según el **comportamiento deseado** para la investigación, no según el nombre de la facultad del usuario.
 
 ### Verificación de modelos
 
@@ -433,7 +433,7 @@ Se evaluaron 4 configuraciones para demostrar que cada componente es necesario:
 | [docs/installation.md](docs/installation.md) | Guía de instalación detallada (Colab, local, Docker) |
 | [docs/usage.md](docs/usage.md) | Tutorial paso a paso con screenshots |
 | [docs/architecture.md](docs/architecture.md) | Arquitectura + auditoría matemática línea por línea |
-| [docs/models.md](docs/models.md) | Catálogo de 6 modelos + Paradoja de la Ferretería |
+| [docs/models.md](docs/models.md) | Catálogo de 6 modelos + Mitigación de Deriva Semántica |
 | [docs/prisma.md](docs/prisma.md) | Compliance PRISMA 2020 + PRISMA-trAIce |
 | [docs/asreview_integration.md](docs/asreview_integration.md) | Integración con ASReview (active learning screening) |
 | [docs/validation.md](docs/validation.md) | Metodología de validación + ablation |

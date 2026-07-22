@@ -392,7 +392,7 @@ Belt-and-suspenders (doble seguridad).
 
 ## 9. Selector de 4 arquitecturas
 
-### Marco conceptual: Paradoja de la Ferretería
+### Marco conceptual: Mitigación de Deriva Semántica
 
 > *"Existe el falso mito de que el modelo 'más avanzado o complejo' siempre es mejor."*
 
