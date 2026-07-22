@@ -1,0 +1,10 @@
+sentence-transformers
+pandas
+numpy
+rank_bm25
+itables
+tqdm
+openpyxl
+xlrd
+wordcloud
+hf_transfer

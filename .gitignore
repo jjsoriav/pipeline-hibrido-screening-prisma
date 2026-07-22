@@ -23,48 +23,30 @@ share/python-wheels/
 *.egg
 MANIFEST
 
-# Archivos de Datos (Solo ignoramos temporales o datos que no deban ir a GitHub por tamaño)
-# Descomenta la siguiente línea si no quieres que suba tus CSV. Por ahora permitimos que suban
-# porque parecen pequeños y pueden servir de ejemplo.
-# data/*.csv
-
-# Notebooks (Google Colab / Jupyter)
-.ipynb_checkpoints
-
 # Entornos virtuales
 venv/
 ENV/
 env.bak/
 venv.bak/
-
-# Variables de entorno
 .env
 .venv
+
+# Archivos pesados / Datos (Omitir todo excepto un posible dataset de ejemplo)
+data/*
+!data/sample_dataset.csv
+!data/README.md
+
+# Investigacion y Archivos Privados
+investigacion_privada/
+
+# Scripts locales 
+utils/
+
+# Notebooks (Google Colab / Jupyter)
+.ipynb_checkpoints
 
 # IDEs y Editores
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# Artículo del manuscrito (privado hasta publicación)
-articulo_LACCEI_RAG_PRISMA.md
-
-# Documentos de referencia (no parte del código)
-data/Template2025-LACCEI - LEIRD.doc
-data/Articulo_Uchofen_Ayala_Estrella.docx
-
-# Datos con nombre legacy (contienen "RAG" en el nombre)
-data/COLAB Tesis_Resultados_RAG_GodMode (1).xlsx
-data/RAG_primary_objective_research_identify_evaluate_2026-04-16_1601.xlsx
-
-# Scripts utilitarios locales (contienen rutas absolutas personales)
-extract.py
-fix_emdash.py
-get_authors.py
-get_cols.py
-output.json
-src/generar_muestra_validacion.py
-
-# Documentos internos
-docs/Checklist_Publicacion_LACCEI.md

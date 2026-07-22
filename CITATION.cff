@@ -1,0 +1,62 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: >-
+  Pipeline Híbrido de Recuperación de Información para Screening PRISMA
+abstract: >-
+  Motor de búsqueda académica híbrida (BM25 + SBERT + Cross-Encoder)
+  para automatizar la fase de screening PRISMA en revisiones sistemáticas
+  de literatura. Ejecutable en Google Colab con GPU T4 gratuita, costo $0,
+  sin APIs comerciales. Incluye taxonomía de 4 arquitecturas discipline-aware
+  (Ingeniería, Negocios, Ciencias Sociales, Medicina) como contribución
+  original. Compliant con PRISMA 2020, PRISMA-S y PRISMA-trAIce.
+authors:
+  - family-names: "Soria Vásquez"
+    given-names: "José Jesús Alejandro"
+    orcid: "https://orcid.org/TU-ORCID-AQUÍ"
+    affiliation: "Universidad Católica Santo Toribio de Mogrovejo (USAT)"
+    email: "jose.soria@usat.edu.pe"
+type: software
+version: "v2.3.1"
+date-released: "2026-07-16"
+url: "https://github.com/TU-USUARIO/hybrid-search-colab"
+repository-code: "https://github.com/TU-USUARIO/hybrid-search-colab"
+keywords:
+  - systematic literature review
+  - hybrid retrieval
+  - cross-encoder
+  - PRISMA-trAIce
+  - information retrieval
+  - PRISMA
+  - systematic review
+  - reranking
+  - BM25
+  - SBERT
+  - discipline-aware
+license: MIT
+preferred-citation:
+  type: article
+  title: >-
+    Discipline-Aware Cross-Encoder Selection for Hybrid Retrieval
+    in Systematic Literature Screening: A Multi-Domain Validation Study
+  authors:
+    - family-names: "Soria Vásquez"
+      given-names: "José Jesús Alejandro"
+  journal: "Scientometrics"
+  year: 2027
+  notes: >-
+    Extended version of arXiv preprint 2611.XXXXX.
+    An earlier abbreviated version was presented at LACCEI 2025
+    (Scopus proceedings).
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.TU-DOI-AQUÍ"
+    description: "Zenodo DOI for this software version (pending December 2026)"
+related-identifiers:
+  - type: arxiv
+    value: "arXiv:2611.XXXXX"
+    description: "Preprint version (pending November 2026)"
+  - type: doi
+    value: "10.3390/app16104813"
+    description: >-
+      MDPI Applied Sciences 2026 reference paper validating
+      BM25 + SBERT + Cross-Encoder architecture
