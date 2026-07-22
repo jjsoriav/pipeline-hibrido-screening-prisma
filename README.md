@@ -484,46 +484,9 @@ Si usas este pipeline en tu investigación, por favor cita:
 
 ## 🗺️ Roadmap
 
-### v1.0.0 — Diciembre 2026
-- ✅ Pipeline v2.3.2 congelado
-- ✅ Documentación profesional completa (este docs/)
-- ✅ README profesional + CHANGELOG + CITATION.cff + templates GitHub
-- ✅ Export ASReview compatible (v2.3.2)
-- ✅ Guard Match_Score división por cero (v2.3.2)
-- [ ] 5 CSVs sintéticos de ejemplo
-- [ ] Notebook demo limpio
-- [ ] Repo GitHub público + DOI Zenodo + preprint arXiv
+El desarrollo de este proyecto se planifica con una visión a largo plazo, enfocada en la validación multi-dominio (Ingeniería, Medicina, Ciencias Sociales y Negocios) y su estabilización post-publicación en revistas Q1.
 
-### v1.1.0 — Enero 2027
-- 🔄 Tests pytest básicos (coverage >70% sobre funciones críticas)
-- 🔄 CI/CD básico con GitHub Actions (smoke test de sintaxis)
-- 🔄 RoPE para Nomic 8192 tokens (solo si se identifica necesidad real)
-
-### v1.2.0 — Marzo 2027
-- 🔄 Validación cross-domain completa (4 dominios × 4 cross-encoders)
-- 🔄 Paper Q1 enviado (Scientometrics/JOI/IPM)
-- 🔄 Anotar gold standard (20-50 queries × 30 candidatos)
-
-### v2.0.0 — Julio 2027
-- 🔄 Estabilización post peer review del paper Q1
-- 🔄 Aplicar correcciones solicitadas por reviewers (si las hay)
-- 🔄 Migrar cache pickle a `.npy` (solo si hay reportes de seguridad)
-
-### Features descartados explícitamente (NO se implementarán)
-
-Tras evaluación rigurosa contra el caso de uso específico (Colab + T4 + tesis + paper Q1), se descartan 14 features por no aportar valor:
-
-- ❌ Refactor modular (rompe single-click Colab)
-- ❌ PyPI package / Docker image / Plugin system
-- ❌ Multi-GPU / Long-context 32k / ONNX Runtime
-- ❌ Active learning loop integrado (mejor: export a ASReview ya implementado)
-- ❌ Fine-tuning domain-specific (es trabajo de maestría)
-- ❌ ColBERTv2 (redundante con BM25)
-- ❌ FollowIR instruction-tuned (requiere modelo 7B)
-- ❌ 8+ disciplinas (4 es suficiente)
-- ❌ Multilingual / Gradio Web UI / .safetensors cache
-
-> 📖 Para roadmap completo con justificación de descartes, ver [docs/roadmap.md](docs/roadmap.md) §4.
+> 📖 Puedes consultar las versiones futuras, hitos planificados y las características descartadas explícitamente en nuestro [Roadmap Detallado](docs/roadmap.md).
 
 ---
 
