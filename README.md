@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
 ![Google Colab](https://img.shields.io/badge/Google%20Colab-T4%20GPU-F9AB00.svg)
-![PRISMA-trAIce](https://img.shields.io/badge/Methodology-PRISMA--trAIce-brightgreen)
+![Methodology](https://img.shields.io/badge/Methodology-PRISMA_Aligned-blue)
 ![Architecture](https://img.shields.io/badge/Architecture-Retrieve_%26_Re--Rank-purple)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
 ![Cost](https://img.shields.io/badge/Cost-$0_(Colab)-success)
@@ -46,12 +46,14 @@ El pipeline encadena tres etapas complementarias de *Information Retrieval* — 
 
 El sistema introduce una **taxonomía de 4 arquitecturas de cross-encoder discipline-aware** (Ingeniería, Negocios, Ciencias Sociales, Medicina) basada en el marco conceptual "Paradoja de la Ferretería": un modelo más nuevo o más abstracto NO es universalmente superior. Para dominios con terminología estandarizada (ingeniería industrial, MTO, EOQ, (R,s,S)), la rigidez transaccional de un reranker léxico supera la abstracción semántica de modelos más grandes.
 
-### Cumplimiento normativo
+### ⚖️ Alineación Normativa (Compliance)
 
-- ✅ **PRISMA 2020** (Page et al., BMJ 2021)
-- ✅ **PRISMA-S** (Rethlefsen et al., Syst Rev 2021)
-- ✅ **PRISMA-trAIce** (Holst et al., JMIR AI 2025) — primera herramienta en documentar cumplimiento de los 14 ítems de transparencia en uso de IA para revisiones sistemáticas
-- ✅ **RAISE recommendations** (Thomas et al., 2025) — endorsed by Cochrane, Campbell, JBI, CEE
+El pipeline genera automáticamente el diagrama PRISMA 2020 con formato PRISMA-trAIce (diferenciando fases *by Human* / *by AI*), y está diseñado para alinearse estructuralmente con PRISMA-S y las recomendaciones RAISE. 
+
+Sin embargo, **el cumplimiento total requiere trabajo manual ineludible**. Esta herramienta actúa como un facilitador, no como un sustituto del rigor metodológico:
+
+- 📄 **PRISMA 2020 / PRISMA-S:** El investigador debe completar manualmente el registro PROSPERO, documentar las *Boolean queries* por cada base de datos, y justificar los criterios finales.
+- 🤖 **PRISMA-trAIce / RAISE:** El investigador debe aplicar un *human oversight* (supervisión humana) real mediante dual-screening. El pipeline genera el ranking, pero **no toma la decisión final de inclusión**.
 
 ### 🤝 Casos de Uso
 

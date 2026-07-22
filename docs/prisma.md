@@ -25,12 +25,20 @@
 
 El pipeline cumple **4 frameworks** de reporting para revisiones sistemáticas:
 
-| Framework | Año | Cobertura | Estado |
-|-----------|------|-----------|--------|
-| **PRISMA 2020** | 2021 | 27 items core | ✅ Cumple |
-| **PRISMA-S** | 2021 | 16 items búsqueda | ✅ Cumple |
-| **PRISMA-trAIce** | 2025 | 14 items AI-as-tool | ✅ Cumple (primera herramienta en documentarlo) |
-| **RAISE** | 2025 | Recomendaciones AI en síntesis | ✅ Alineado |
+| Framework | Año | Cobertura | Estado Real |
+|-----------|------|-----------|-------------|
+| **PRISMA 2020** | 2021 | 27 items core | ⚠️ **Parcial** (El pipeline grafica el flujo, tú haces PROSPERO y protocolo) |
+| **PRISMA-S** | 2021 | 16 items búsqueda | ⚠️ **Parcial** (El pipeline extrae metadatos, tú documentas Boolean queries) |
+| **PRISMA-trAIce** | 2025 | 14 items AI-as-tool | ✅ **Automatizado** (Genera diagrama by Human / by AI) |
+| **RAISE** | 2025 | Recomendaciones AI | ⚖️ **Alineado** (El diseño respeta el *Human Oversight*, tú debes aplicarlo) |
+
+### Responsabilidad Compartida
+| Framework | Lo que automatiza el pipeline | Lo que TÚ debes hacer manualmente |
+|-----------|-------------------------------|------------------------------------|
+| **PRISMA 2020** | Diagrama de flujo exacto con los conteos de exclusión por IA. | Registrar protocolo en PROSPERO, dual screening humano, redactar razones finales de exclusión. |
+| **PRISMA-S** | Genera hoja Metadata con bases detectadas, fechas y volumen. | Documentar explícitamente tus *Boolean queries* de búsqueda por cada base. |
+| **PRISMA-trAIce**| Dibuja cajas de fases manuales vs algorítmicas con cita oficial. | Documentar thresholds (K=200), estrategia de validación y la versión del modelo. |
+| **RAISE** | Evita la sobre-delegación forzando métricas auditables. | No usar la IA como decisión final de inclusión; calcular validación cruzada. |
 
 ### Jerarquía
 
