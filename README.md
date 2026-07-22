@@ -53,6 +53,14 @@ El sistema introduce una **taxonomía de 4 arquitecturas de cross-encoder discip
 - ✅ **PRISMA-trAIce** (Holst et al., JMIR AI 2025) — primera herramienta en documentar cumplimiento de los 14 ítems de transparencia en uso de IA para revisiones sistemáticas
 - ✅ **RAISE recommendations** (Thomas et al., 2025) — endorsed by Cochrane, Campbell, JBI, CEE
 
+### 🤝 Casos de Uso
+
+- ✅ **Revisiones Sistemáticas de Literatura (SLR)** bajo metodología PRISMA / PRISMA-trAIce
+- ✅ **Mapeos Sistemáticos** y estudios bibliométricos
+- ✅ **Estado del Arte** para tesis de Pregrado, Maestría y Doctorado
+- ✅ **Screening masivo offline** de metadatos bibliométricos (sin dependencias de APIs comerciales)
+- ✅ **Cualquier dominio**: Arquitecturas adaptables para Ingeniería, Negocios, Ciencias Sociales y Medicina
+
 ---
 
 ## ❓ ¿Qué problema resuelve?
