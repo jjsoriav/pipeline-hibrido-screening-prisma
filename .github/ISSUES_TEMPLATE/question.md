@@ -34,4 +34,5 @@ assignees: ''
 
 ---
 
-**Nota**: Para preguntas generales, considera usar [GitHub Discussions](https://github.com/TU-USUARIO/hybrid-search-colab/discussions) en lugar de Issues. Las preguntas en Discussions tienen mayor visibilidad y no saturan el tracker de bugs.
+**Nota**: Para preguntas generales, considera usar [GitHub Discussions](https://github.com/redentor159/pipeline-hibrido-screening-prisma/discussions) en lugar de Issues. Las preguntas en Discussions tienen mayor visibilidad y no saturan el tracker de bugs.
+

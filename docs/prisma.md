@@ -355,3 +355,4 @@ Cochrane **NO endosa** el uso de IA como reemplazo de dual screening humano. El 
 ---
 
 **Fin del documento.**
+

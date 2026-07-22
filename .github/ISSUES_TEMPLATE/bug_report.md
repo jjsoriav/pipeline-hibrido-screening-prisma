@@ -60,3 +60,4 @@ assignees: ''
 - [ ] He buscado issues existentes y este bug no está reportado
 - [ ] He anonimizado datos sensibles en CSVs/logs
 - [ ] He incluido toda la información del entorno
+

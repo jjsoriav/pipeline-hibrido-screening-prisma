@@ -129,7 +129,7 @@ Mientras tanto, puedes probar el pipeline directamente en Google Colab:
 ### Opción 2: Local (Python 3.10+)
 
 ```bash
-git clone https://github.com/TU-USUARIO/hybrid-search-colab.git
+git clone https://github.com/redentor159/pipeline-hibrido-screening-prisma.git
 cd hybrid-search-colab
 pip install -r requirements.txt
 python src/hybrid_search_colab_v2.py --csv data/mis_papers.csv
@@ -455,7 +455,7 @@ Si usas este pipeline en tu investigación, por favor cita:
   publisher    = {Zenodo},
   version      = {v2.3.1},
   doi          = {10.5281/zenodo.TU-DOI-AQUÍ},
-  url          = {https://github.com/TU-USUARIO/hybrid-search-colab},
+  url          = {https://github.com/redentor159/pipeline-hibrido-screening-prisma},
   note         = {Extended version of arXiv preprint 2611.XXXXX}
 }
 ```
@@ -533,7 +533,7 @@ Tras evaluación rigurosa contra el caso de uso específico (Colab + T4 + tesis 
 
 ### Formas de contribuir
 
-- 🐛 Reportar bugs ([GitHub Issues](https://github.com/TU-USUARIO/hybrid-search-colab/issues))
+- 🐛 Reportar bugs ([GitHub Issues](https://github.com/redentor159/pipeline-hibrido-screening-prisma/issues))
 - 💡 Sugerir features (GitHub Issues)
 - 📝 Mejorar documentación (PR)
 - 🧪 Añadir tests (PR)
@@ -586,15 +586,19 @@ Este proyecto está licenciado bajo la [Licencia MIT](LICENSE).
 ## 👨‍🎓 Autor y contacto
 
 **José Jesús Alejandro Soria Vásquez**  
-Ingeniería Industrial — Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.
+Estudiante de noveno ciclo de Ingeniería Industrial (décimo superior de su promoción).  
+Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.
+
+> *Biografía:* Su investigación integra la simulación de eventos discretos para la optimización de inventarios estocásticos con el diseño de arquitecturas de Recuperación de Información asistidas por IA. Actualmente, desarrolla soluciones analíticas para maximizar la eficiencia en entornos de manufactura (MTO) y revisiones sistemáticas.
 
 **Asesor**: Ing. Maximiliano Rodolfo Arroyo Ulloa
 
 ### Contacto
 
-- 📧 Email: jose.soria@usat.edu.pe
-- 🐙 GitHub: [@TU-USUARIO](https://github.com/TU-USUARIO)
-- 🎓 ORCID: [TU-ORCID](https://orcid.org/TU-ORCID-AQUÍ)
+- 📧 Correo: 72624280@usat.pe | josesoria554@gmail.com
+- 📱 Móvil: +51 936 646 755
+- 🐙 GitHub: [@redentor159](https://github.com/redentor159)
+- 🎓 ORCID: [0009-0000-0688-2399](https://orcid.org/0009-0000-0688-2399)
 - 📄 arXiv preprint: arXiv:2611.XXXXX (pendiente noviembre 2026)
 
 ### Citaciones académicas
@@ -608,12 +612,13 @@ Si usas este pipeline en tu tesis o paper, por favor:
 
 ## 📊 Estado del proyecto
 
-![GitHub stars](https://img.shields.io/github/stars/TU-USUARIO/hybrid-search-colab.svg?style=social)
-![GitHub forks](https://img.shields.io/github/forks/TU-USUARIO/hybrid-search-colab.svg?style=social)
-![GitHub issues](https://img.shields.io/github/issues/TU-USUARIO/hybrid-search-colab.svg)
-![GitHub last commit](https://img.shields.io/github/last-commit/TU-USUARIO/hybrid-search-colab.svg)
-![GitHub repo size](https://img.shields.io/github/repo-size/TU-USUARIO/hybrid-search-colab.svg)
+![GitHub stars](https://img.shields.io/github/stars/redentor159/pipeline-hibrido-screening-prisma.svg?style=social)
+![GitHub forks](https://img.shields.io/github/forks/redentor159/pipeline-hibrido-screening-prisma.svg?style=social)
+![GitHub issues](https://img.shields.io/github/issues/redentor159/pipeline-hibrido-screening-prisma.svg)
+![GitHub last commit](https://img.shields.io/github/last-commit/redentor159/pipeline-hibrido-screening-prisma.svg)
+![GitHub repo size](https://img.shields.io/github/repo-size/redentor159/pipeline-hibrido-screening-prisma.svg)
 
 ---
 
 **Si este proyecto te resulta útil, considera darle una ⭐ en GitHub. ¡Gracias!**
+

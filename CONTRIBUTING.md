@@ -27,7 +27,7 @@ Al participar en este proyecto, aceptas cumplir nuestro [Código de Conducta](CO
 Antes de reportar un bug, verifica que:
 
 1. ✅ Estás usando la última versión estable (v2.3.1 o superior)
-2. ✅ El bug no está ya reportado en [Issues](https://github.com/TU-USUARIO/hybrid-search-colab/issues)
+2. ✅ El bug no está ya reportado en [Issues](https://github.com/redentor159/pipeline-hibrido-screening-prisma/issues)
 3. ✅ El bug es reproducible
 
 ### Proceso de reporte
@@ -97,7 +97,7 @@ Las mejoras se aceptan si cumplen al menos uno:
 1. **Fork** el repositorio
 2. **Clona** tu fork localmente:
    ```bash
-   git clone https://github.com/TU-USUARIO/hybrid-search-colab.git
+   git clone https://github.com/redentor159/pipeline-hibrido-screening-prisma.git
    cd hybrid-search-colab
    ```
 3. **Crea una rama** descriptiva:
@@ -245,7 +245,7 @@ print(f"   ❌ Error al procesar {filename}: {e}")
 
 ```bash
 # Clonar tu fork
-git clone https://github.com/TU-USUARIO/hybrid-search-colab.git
+git clone https://github.com/redentor159/pipeline-hibrido-screening-prisma.git
 cd hybrid-search-colab
 
 # Crear entorno virtual
@@ -420,10 +420,11 @@ Las features se discuten en issues antes de implementar. Abre un issue con `feat
 
 ## Contacto
 
-- 📧 Email: jose.soria@usat.edu.pe
-- 🐙 GitHub Issues: [issues del repositorio](https://github.com/TU-USUARIO/hybrid-search-colab/issues)
-- 💬 Discussions: [GitHub Discussions](https://github.com/TU-USUARIO/hybrid-search-colab/discussions) (para preguntas generales)
+- 📧 Email: 72624280@usat.pe
+- 🐙 GitHub Issues: [issues del repositorio](https://github.com/redentor159/pipeline-hibrido-screening-prisma/issues)
+- 💬 Discussions: [GitHub Discussions](https://github.com/redentor159/pipeline-hibrido-screening-prisma/discussions) (para preguntas generales)
 
 ---
 
 ¡Gracias por contribuir al Pipeline IR Híbrido! 🚀
+

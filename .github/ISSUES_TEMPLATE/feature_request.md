@@ -45,3 +45,4 @@ assignees: ''
 - [ ] He verificado que no existe ya en el roadmap (ver docs/roadmap.md)
 - [ ] He describí el problema claramente
 - [ ] He propuesto una solución concreta
+

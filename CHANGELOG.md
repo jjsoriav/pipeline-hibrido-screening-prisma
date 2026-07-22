@@ -301,3 +301,4 @@ Ver `docs/roadmap.md` §4 para detalle completo de razones de descarte.
 - [Semantic Versioning](https://semver.org/lang/es/)
 - [TRAZABILIDAD completa](TRAZABILIDAD_COMPLETA_v1_a_v2.2.md)
 - [Issues abiertos](https://github.com/[usuario]/hybrid-search-colab/issues)
+

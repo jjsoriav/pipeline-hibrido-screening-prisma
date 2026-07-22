@@ -12,14 +12,14 @@ abstract: >-
 authors:
   - family-names: "Soria Vásquez"
     given-names: "José Jesús Alejandro"
-    orcid: "https://orcid.org/TU-ORCID-AQUÍ"
+    orcid: "https://orcid.org/0009-0000-0688-2399"
     affiliation: "Universidad Católica Santo Toribio de Mogrovejo (USAT)"
-    email: "jose.soria@usat.edu.pe"
+    email: "72624280@usat.pe"
 type: software
 version: "v2.3.1"
 date-released: "2026-07-16"
-url: "https://github.com/TU-USUARIO/hybrid-search-colab"
-repository-code: "https://github.com/TU-USUARIO/hybrid-search-colab"
+url: "https://github.com/redentor159/pipeline-hibrido-screening-prisma"
+repository-code: "https://github.com/redentor159/pipeline-hibrido-screening-prisma"
 keywords:
   - systematic literature review
   - hybrid retrieval
@@ -60,3 +60,4 @@ related-identifiers:
     description: >-
       MDPI Applied Sciences 2026 reference paper validating
       BM25 + SBERT + Cross-Encoder architecture
+
