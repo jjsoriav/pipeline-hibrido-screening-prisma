@@ -88,19 +88,24 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 
 ## ✨ Características principales
 
-### Arquitectura de búsqueda
+### Arquitectura de búsqueda e Interfaz
 - 🔄 **ETL universal multi-fuente** (Scopus, WoS, EBSCO, OpenAlex, Lens.org, Europe PMC, +9 fuentes)
 - 🔍 **BM25 Okapi** léxico (k₁=1.5, b=0.75) sin límite de tokens
 - 🧠 **SBERT bi-encoder** (MPNet o Nomic v1.5) con cache de embeddings MD5
 - ⚖️ **Cross-encoder re-ranking** con taxonomía de 4 arquitecturas discipline-aware
+- 📋 **Validador de thesis_target**: 6 checks de calidad no bloqueantes antes de ejecutar
+- 📝 **Asistente thesis_target opcional**: formulario ipywidgets con 5 campos de guía en inglés
 
-### Salidas y exportación
-- 📊 **Tabla Pódium Final** con CSS scoped, links clicables, scroll horizontal
+### Salidas, Screening y Exportación
+- 📊 **Tabla Pódium Final** con CSS scoped, links clicables y scroll horizontal
+- 📊 **Hoja Screening_Manual en Excel**: 18 columnas con dropdowns de decisión humana (dual screening PRISMA) y 19 razones de exclusión
+- 📤 **Export Top-N unificado**: 8 opciones (Todo, Top-10/20/50/100/200, Solo PDF, Solo AMBOS) + n_custom
+- 🐰 **Seed Pack para snowballing visual**: CSV Top-20 compatible con Research Rabbit, Local Citation Network y Litmaps
 - 📄 **PDFs gratis** (Unpaywall) con descarga bulk concurrente
 - 📈 **Diagrama PRISMA-trAIce 2025** automático (formato oficial, 100% español)
-- 📋 **Hoja Metadata** en Excel con 11 secciones para reproducibilidad
-- 📤 **Exportación** a Excel, CSV, BibTeX, RIS
-- 🎯 **Export ASReview** (v2.3.2): CSV compatible para import directo a ASReview (active learning screening)
+- 🎯 **Export ASReview**: CSV compatible para import directo a ASReview (active learning screening)
+- 📋 **Hoja Metadata** en Excel con 11 secciones para reproductibilidad
+- 📤 **Exportación multi-formato**: Excel, CSV, BibTeX, RIS
 
 ### Calidad y reproducibilidad
 - 🎯 **Auditoría de calidad del corpus** (semáforo visual)
@@ -108,13 +113,6 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 - 🔄 **5 prompts secuenciales** para ChatGPT/Claude post-recuperación
 - ⚡ **hf_transfer** para descargas aceleradas de HuggingFace
 - 🛡️ **Fallback OOM de GPU** (CPU automático si GPU falla)
-
-### Funciones v2.4 (NUEVAS)
-- 📋 **Validador de thesis_target** (no bloqueante): 6 checks de calidad antes de ejecutar
-- 📤 **Export Top-N unificado**: 8 opciones (Todo, Top-10/20/50/100/200, Solo PDF, Solo AMBOS) + n_custom
-- 📊 **Hoja Screening_Manual en Excel**: 18 columnas con dropdowns para decisión humana (dual screening PRISMA)
-- 🐰 **Seed Pack para snowballing visual**: CSV Top-20 compatible con Research Rabbit + Local Citation Network + Litmaps
-- 📝 **Asistente thesis_target opcional**: formulario ipywidgets con 5 campos en inglés (NO traduce, solo guía)
 
 ### Compliance y Alineación
 - ⚠️ **PRISMA 2020**: Automatiza el diagrama de flujo (facilita cumplimiento; requiere protocolo humano)
