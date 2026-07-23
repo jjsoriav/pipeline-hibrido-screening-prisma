@@ -6,7 +6,7 @@
 ![Architecture](https://img.shields.io/badge/Architecture-Retrieve_%26_Re--Rank-purple)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
 ![Cost](https://img.shields.io/badge/Cost-$0_(Colab)-success)
-![Version](https://img.shields.io/badge/Version-v2.3.2-blue)
+![Version](https://img.shields.io/badge/Version-v2.4-blue)
 ![Models](https://img.shields.io/badge/Models-6_verified-brightgreen)
 ![Status](https://img.shields.io/badge/Status-Production_Ready-success)
 
@@ -108,6 +108,13 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 - 🔄 **5 prompts secuenciales** para ChatGPT/Claude post-recuperación
 - ⚡ **hf_transfer** para descargas aceleradas de HuggingFace
 - 🛡️ **Fallback OOM de GPU** (CPU automático si GPU falla)
+
+### Funciones v2.4 (NUEVAS)
+- 📋 **Validador de thesis_target** (no bloqueante): 6 checks de calidad antes de ejecutar
+- 📤 **Export Top-N unificado**: 8 opciones (Todo, Top-10/20/50/100/200, Solo PDF, Solo AMBOS) + n_custom
+- 📊 **Hoja Screening_Manual en Excel**: 18 columnas con dropdowns para decisión humana (dual screening PRISMA)
+- 🐰 **Seed Pack para snowballing visual**: CSV Top-20 compatible con Research Rabbit + Local Citation Network + Litmaps
+- 📝 **Asistente thesis_target opcional**: formulario ipywidgets con 5 campos en inglés (NO traduce, solo guía)
 
 ### Compliance
 - ✅ **PRISMA 2020** compliance

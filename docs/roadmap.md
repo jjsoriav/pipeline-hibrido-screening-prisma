@@ -163,6 +163,11 @@ Este pipeline está diseñado para **Google Colab con GPU T4 gratuita** y **un s
 **Tareas**:
 - [ ] Tests pytest básicos (coverage >70% sobre funciones críticas: ETL, hashing, fusión)
 - [ ] CI/CD básico con GitHub Actions (solo smoke test de sintaxis)
+- [x] ✅ **Validador thesis_target (no bloqueante)** — COMPLETADO en v2.4
+- [x] ✅ **Export Top-N unificado con n_custom** — COMPLETADO en v2.4
+- [x] ✅ **Hoja decisión manual en Excel (Screening_Manual)** — COMPLETADO en v2.4
+- [x] ✅ **Seed Pack para snowballing visual (Research Rabbit + Local Citation Network + Litmaps)** — COMPLETADO en v2.4
+- [x] ✅ **Asistente thesis_target (formulario opcional)** — COMPLETADO en v2.4
 - [ ] Aplicar configuración RoPE a Nomic v1.5 para 8192 tokens reales (solo si se identifica necesidad real en validación cross-domain)
 
 **Entregable**: release v1.1.0 con tests + CI básico
@@ -344,4 +349,3 @@ Ver [CONTRIBUTING.md](../CONTRIBUTING.md) para cómo implementar features del ro
 ---
 
 **Fin del documento.**
-

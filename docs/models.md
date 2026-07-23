@@ -402,4 +402,3 @@ Migrar a BGE-M3 **destruiría** la contribución original (taxonomía 4 arquitec
 ---
 
 **Fin del documento.**
-

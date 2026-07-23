@@ -50,3 +50,6 @@ utils/
 .idea/
 *.swp
 *.swo
+
+# Carpetas de documentación extraídas
+DOCUMENTACION_COMPLETA*/

@@ -25,7 +25,7 @@ cualquiera y podrían ser explotados maliciosamente.
 
 ### Proceso de reporte
 
-1. **Envía un email a**: `72624280@usat.pe`
+1. **Envía un email a**: `jose.soria@usat.edu.pe`
 2. **Asunto**: `[SECURITY] Pipeline IR Híbrido - Breve descripción`
 3. **Cuerpo del email**: incluye
    - Descripción clara del problema
@@ -198,11 +198,11 @@ Agradecemos especialmente a:
 
 ## Contacto
 
-- **Email seguridad**: 72624280@usat.pe
+- **Email seguridad**: jose.soria@usat.edu.pe
 - **Asunto obligatorio**: `[SECURITY] Pipeline IR Híbrido`
 - **Respuesta**: máximo 48 horas
 
-Para consultas no confidenciales, usa [GitHub Issues](https://github.com/redentor159/pipeline-hibrido-screening-prisma/issues).
+Para consultas no confidenciales, usa [GitHub Issues](https://github.com/TU-USUARIO/hybrid-search-colab/issues).
 
 ---
 
@@ -212,4 +212,3 @@ Para consultas no confidenciales, usa [GitHub Issues](https://github.com/redento
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [CVE Numbering Authority](https://www.cve.org/)
 - [HuggingFace Security](https://huggingface.co/docs/hub/security)
-

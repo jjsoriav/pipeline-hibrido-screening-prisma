@@ -55,7 +55,7 @@ con representación del proyecto.
 
 Casos de comportamiento abusivo, acosador o inaceptable pueden ser
 reportados contactando al equipo del proyecto en:
-**72624280@usat.pe**
+**jose.soria@usat.edu.pe**
 
 Todas las quejas serán revisadas e investigadas de manera confidencial.
 
@@ -74,6 +74,5 @@ académico peruano del proyecto.
 
 ## Contacto
 
-- Email: 72624280@usat.pe
-- GitHub Issues (para consultas no confidenciales): [Issues del repositorio](https://github.com/redentor159/pipeline-hibrido-screening-prisma/issues)
-
+- Email: jose.soria@usat.edu.pe
+- GitHub Issues (para consultas no confidenciales): [Issues del repositorio](https://github.com/TU-USUARIO/hybrid-search-colab/issues)

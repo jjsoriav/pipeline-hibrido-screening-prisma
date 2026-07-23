@@ -472,4 +472,3 @@ Los 6 modelos (2 bi-encoders + 4 cross-encoders) fueron verificados 6/6 OK el 16
 ---
 
 **Fin del documento.**
-

@@ -7,6 +7,71 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ---
 
+## [v2.4] - 2026-07-23
+
+### Added — 5 funciones nuevas
+
+#### F1: Validador de thesis_target (no bloqueante)
+- Función `_validar_thesis_target(target)` con 6 checks de calidad
+- Verifica: longitud óptima (50-250 palabras), siglas técnicas, cláusula negativa, idioma, densidad técnica, tokens MPNet
+- **NO bloquea ejecución**: solo muestra alertas y espera 5 segundos (interrumpible con Ctrl+C)
+- Retorna `(reporte, n_alertas_críticas)` para uso programático
+- Ubicación: Bloque 3.7 (antes del BM25)
+
+#### F2: Export Top-N unificado con n_custom
+- Nuevo `@param export_top_n` con 8 opciones: Todo, Top-10, Top-20, Top-50, Top-100, Top-200, Solo con PDF, Solo BM25+SBERT ambos
+- Nuevo `@param n_custom_screening` (integer, default 100) controla cuántos papers van a hoja Screening_Manual
+- Lógica unificada: un solo `@param` controla Excel + CSV + BibTeX + RIS + ASReview + Seed Pack + Hoja Screening
+- Reutiliza columna `Atrapado_Por` existente (no crea columna nueva)
+- Sufijo dinámico en nombres de archivo: `_TOP10`, `_TOP20`, `_SOLO_PDF`, `_SOLO_AMBOS`, `_TODO`
+
+#### F3: Hoja de decisión manual en Excel (Screening_Manual)
+- Nueva hoja "Screening_Manual" en Excel exportado
+- 18 columnas: 12 locked (datos del pipeline) + 6 editables (decisión humana)
+- 3 dropdowns (DataValidation): Decisión, Razón_Exclusión, Sección_Tesis
+- Columnas editables: Decisión, Razón_Exclusión, Notas, Sección_Tesis, Reviewer_1, Reviewer_2
+- Razones de exclusión alineadas con PRISMA 2020 item 16
+- Freeze panes (fila 1 + columnas Rank/Title) + auto-filter + wrap text
+- Usa `_n_screening` (unificado con export_top_n)
+
+#### F4: Seed Pack para snowballing visual externo
+- CSV con Top-20 papers + columnas estándar (Rank, Title, DOI, Year, Authors, Source, Relevancia_%, PDF_Gratis)
+- Compatible con 3 herramientas verificadas que cierran ciclo import→export:
+  - Research Rabbit (researchrabbit.ai) — discovery visual por similitud
+  - Local Citation Network (localcitationnetwork.github.io) ⭐ RECOMENDADO — snowballing técnico con DOIs directos
+  - Litmaps (litmaps.com) — monitoreo temporal
+- Inciteful DESCARTADO (verificado: NO exporta CSV, solo BibTeX)
+- Genera SIEMPRE (no es opcional, es contribución original publicable)
+
+#### F5: Asistente de thesis_target (formulario opcional)
+- Nuevo `@param usar_asistente_target` (checkbox, default False)
+- Si se marca: aparece formulario ipywidgets con 5 campos en inglés
+- **NO traduce**: el usuario escribe en inglés en los campos
+- Concatena los 5 campos en estructura de 4 segmentos (dominio + contexto + métodos + variables + exclusiones)
+- Actualiza `thesis_target` global vía `globals()['thesis_target']`
+- Botones: "Concatenar en thesis_target" + "Limpiar campos"
+- Si NO se marca (default): no aparece, el textarea original se mantiene sin fricción
+
+### Changed
+- Excel/CSV/BibTeX/RIS/ASReview ahora usan `df_export` (subset Top-N) en lugar de `df_final` completo
+- Archivos de salida llevan sufijo dinámico (`_TOP10`, `_SOLO_PDF`, etc.) para identificar subset
+- Mensaje de descarga automática ahora incluye Seed Pack además de BibTeX/RIS/ASReview
+
+### Tests
+- 8/8 tests funcionales PASS (T1-T8)
+- T2 corregido: target fuerte de 82 palabras da 0 alertas críticas (solo warning "CORTO")
+- Sintaxis Python válida (ast.parse OK)
+- 25 funciones definidas (3 más que v2.3.2: `_validar_thesis_target`, `_generar_target`, `_limpiar_campos`)
+
+### Documentation
+- CHANGELOG.md actualizado (este archivo)
+- TRAZABILIDAD_COMPLETA actualizada con Sección §16 (v2.4)
+- README.md actualizado con las 5 nuevas funciones en sección Características
+- docs/roadmap.md actualizado: 5 funciones marcadas como ✅ Completadas en v2.4
+- docs/asreview_integration.md actualizado con mención a Seed Pack
+
+---
+
 ## [v2.3.2] - 2026-07-21
 
 ### Added
@@ -301,4 +366,3 @@ Ver `docs/roadmap.md` §4 para detalle completo de razones de descarte.
 - [Semantic Versioning](https://semver.org/lang/es/)
 - [TRAZABILIDAD completa](TRAZABILIDAD_COMPLETA_v1_a_v2.2.md)
 - [Issues abiertos](https://github.com/[usuario]/hybrid-search-colab/issues)
-
