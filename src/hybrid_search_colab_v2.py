@@ -72,11 +72,8 @@
 import time
 start_time_global = time.time()
 
-try:
-    get_ipython().system('pip install -q sentence-transformers pandas numpy rank_bm25 itables tqdm openpyxl xlrd wordcloud hf_transfer')
-except NameError:
-    import sys, subprocess
-    subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'sentence-transformers', 'pandas', 'numpy', 'rank_bm25', 'itables', 'tqdm', 'openpyxl', 'xlrd', 'wordcloud', 'hf_transfer'], check=False)
+# [v2.2 NUEVO] hf_transfer: acelera descargas de HuggingFace 5-10x (MPNet, Cross-Encoder)
+!pip install -q sentence-transformers pandas numpy rank_bm25 itables tqdm openpyxl xlrd wordcloud hf_transfer
 
 # [v2.2 NUEVO] Activar hf_transfer para descargas HF aceleradas
 import os
@@ -186,13 +183,11 @@ def print_banner(text, color="#1E40AF", icon="🚀"):
 # @markdown El texto que pegues aquí decide el éxito o fracaso del pipeline. Sigue las instrucciones del BLOQUE 2.
 # @markdown Estructura de 4 segmentos: Dominio + Taxonomía + Variantes + Cláusula negativa.
 # @markdown No uses comillas. Solo pega el texto plano. El sistema lo leerá automáticamente.
-thesis_target = "Inventory management in metalworking SME (Make to Order - MTO). Reduce urgent purchases and rush deliveries. Stochastic demand, custom manufacturing, aluminum profiles, glass. Discrete event simulation, safety stock, reorder point, periodic review policy (R, s, S), min-max inventory. Cost-benefit analysis, overstock, stockouts, supply chain optimization."  # @param {type:"string"}
+thesis_target = "The primary objective of this research is to identify, evaluate, and compare algorithmic solutions for Vehicle Routing Problems with Time Windows (VRPTW). The focus is strictly on peer-reviewed studies that propose, implement, and mathematically validate exact methods, heuristic algorithms, metaheuristics (such as Adaptive Large Neighborhood Search ALNS, Genetic Algorithms, Simulated Annealing, Tabu Search, Ant Colony Optimization), or hybrid approaches to solve multi-constrained routing optimization models. Critical parameters of interest include minimizing total travel distance, reducing computation time, optimizing fleet size, and managing complex constraints such as capacitated vehicles, heterogeneous fleets, dynamic demand, and pickup and delivery requirements. The scope encompasses modern logistical variants including green routing for electric vehicles and time-dependent travel conditions. Studies must present clear quantitative evaluation metrics and validate their proposed methods. Articles lacking algorithmic validation, offering unclear results, or focusing merely on conceptual frameworks without mathematical routing optimization are strictly excluded."  # @param {type:"string"}
 
 # @markdown ---
-# @markdown ### 📝 Asistente de thesis_target (v2.4 — opcional)
-# @markdown Marca la casilla para mostrar un formulario guía que te ayuda a redactar tu thesis_target.
-# @markdown NO traduce nada: tú escribes en inglés en los campos. Solo es una guía estructural.
-# @markdown Al llenar los campos, se concatena automáticamente en el thesis_target de arriba.
+# @markdown ### 📝 Asistente de thesis_target (opcional)
+# @markdown Marca para mostrar formulario guía al ejecutar. No traduce. Escribes en inglés.
 usar_asistente_target = False  # @param {type:"boolean"}
 
 # ==============================================================================
@@ -213,30 +208,26 @@ if usar_asistente_target:
     </div>
     """))
 
-    # 5 campos del formulario (en inglés, el usuario debe escribir en inglés)
-    _campo_tema = widgets.Text(
-        placeholder='e.g.: Inventory management in metalworking SMEs under Make-To-Order production',
-        description='Tema:',
-        layout=widgets.Layout(width='90%')
+    # 4 campos del formulario = 4 segmentos validados empíricamente (REGLA 2 Bloque 2)
+    # (a) Dominio y objetivo, (b) Taxonomía de métodos, (c) Variantes y contexto, (d) Cláusula negativa
+    _campo_dominio = widgets.Textarea(
+        placeholder='(a) DOMINIO Y OBJETIVO (en inglés):\ne.g.: Identify and evaluate inventory management in metalworking SMEs under Make-To-Order production. Reduce urgent purchases and rush deliveries.',
+        description='Dominio:',
+        layout=widgets.Layout(width='90%', height='60px')
     )
     _campo_metodos = widgets.Text(
-        placeholder='e.g.: ALNS, EOQ, (R,s,S), discrete event simulation',
+        placeholder='(b) TAXONOMÍA DE MÉTODOS (en inglés, siglas exactas):\ne.g.: ALNS, EOQ, MTO, (R,s,S), discrete event simulation',
         description='Métodos:',
         layout=widgets.Layout(width='90%')
     )
-    _campo_contexto = widgets.Text(
-        placeholder='e.g.: Stochastic demand, custom manufacturing, aluminum profiles',
+    _campo_contexto = widgets.Textarea(
+        placeholder='(c) VARIANTES Y CONTEXTO (en inglés):\ne.g.: Stochastic demand, custom manufacturing, aluminum profiles, glass. Variables: safety stock, reorder point, stockout cost, overstock, supply chain optimization.',
         description='Contexto:',
-        layout=widgets.Layout(width='90%')
-    )
-    _campo_variables = widgets.Text(
-        placeholder='e.g.: safety stock, reorder point, stockout cost, overstock',
-        description='Variables:',
-        layout=widgets.Layout(width='90%')
+        layout=widgets.Layout(width='90%', height='60px')
     )
     _campo_exclusiones = widgets.Text(
-        placeholder='e.g.: Articles lacking quantitative validation or empirical case studies',
-        description='Exclusiones:',
+        placeholder='(d) CLÁUSULA NEGATIVA (en inglés):\ne.g.: Articles lacking quantitative validation or empirical case studies are strictly excluded',
+        description='Exclusión:',
         layout=widgets.Layout(width='90%')
     )
 
@@ -251,22 +242,25 @@ if usar_asistente_target:
         button_style='warning',
         icon='trash'
     )
+    _boton_cancelar = widgets.Button(
+        description='Cancelar (usar target actual)',
+        button_style='danger',
+        icon='times'
+    )
 
     def _generar_target(b):
         with _output_asistente:
             _clear_output()
-            # Concatenar los 5 campos en una estructura de 4 segmentos
+            # Concatenar los 4 segmentos en orden (a)(b)(c)(d)
             partes = []
-            if _campo_tema.value.strip():
-                partes.append(f"Identify and evaluate {_campo_tema.value.strip()}.")
-            if _campo_contexto.value.strip():
-                partes.append(f"Focus on {_campo_contexto.value.strip()}.")
+            if _campo_dominio.value.strip():
+                partes.append(_campo_dominio.value.strip())
             if _campo_metodos.value.strip():
                 partes.append(f"Consider {_campo_metodos.value.strip()}.")
-            if _campo_variables.value.strip():
-                partes.append(f"Variables of interest: {_campo_variables.value.strip()}.")
+            if _campo_contexto.value.strip():
+                partes.append(_campo_contexto.value.strip())
             if _campo_exclusiones.value.strip():
-                partes.append(f"Articles lacking {_campo_exclusiones.value.strip()} are strictly excluded.")
+                partes.append(_campo_exclusiones.value.strip())
 
             if partes:
                 _target_generado = ' '.join(partes)
@@ -281,27 +275,38 @@ if usar_asistente_target:
                 print("⚠️ Llena al menos un campo para generar el thesis_target.")
 
     def _limpiar_campos(b):
-        _campo_tema.value = ''
+        _campo_dominio.value = ''
         _campo_metodos.value = ''
         _campo_contexto.value = ''
-        _campo_variables.value = ''
         _campo_exclusiones.value = ''
         with _output_asistente:
             _clear_output()
             print(" Campos limpiados.")
 
+    def _cancelar_asistente(b):
+        with _output_asistente:
+            _clear_output()
+            print("❌ Asistente cancelado. Se mantiene el thesis_target actual.")
+            print()
+            print(f"   thesis_target en uso ({len(thesis_target.split())} palabras):")
+            print(f"   {thesis_target[:200]}...")
+
     _boton_generar.on_click(_generar_target)
     _boton_limpiar.on_click(_limpiar_campos)
+    _boton_cancelar.on_click(_cancelar_asistente)
 
     # Mostrar formulario
     _display_widgets(widgets.VBox([
-        widgets.HTML("<b>LLena los 5 campos en inglés (NO traduce, solo guía):</b>"),
-        _campo_tema,
+        widgets.HTML("<b>Llena los 4 segmentos en inglés (NO traduce, solo guía):</b>"),
+        widgets.HTML("<small>(a) Dominio y objetivo → centra el vector SBERT</small>"),
+        _campo_dominio,
+        widgets.HTML("<small>(b) Taxonomía de métodos → BM25 captura siglas exactas</small>"),
         _campo_metodos,
+        widgets.HTML("<small>(c) Variantes y contexto → prioriza formulaciones modernas</small>"),
         _campo_contexto,
-        _campo_variables,
+        widgets.HTML("<small>(d) Cláusula negativa → castiga papers irrelevantes en Cross-Encoder</small>"),
         _campo_exclusiones,
-        widgets.HBox([_boton_generar, _boton_limpiar]),
+        widgets.HBox([_boton_generar, _boton_limpiar, _boton_cancelar]),
         _output_asistente
     ]))
     print()
@@ -317,10 +322,10 @@ top_k_retrieval = 100 # @param [100, 300, 500] {type:"raw"}
 
 # @markdown ---
 # @markdown ### 🧠 Motor Semántico (Bi-Encoder / Fase 2)
-modelo_biencoder = "all-mpnet-base-v2 (EST\u00c1NDAR | 384 tokens | M\u00e1xima Estabilidad)" # @param ["all-mpnet-base-v2 (EST\u00c1NDAR | 384 tokens | M\u00e1xima Estabilidad)", "nomic-ai/nomic-embed-text-v1.5 (CONTEXTO EXTENDIDO | 8192 tokens | Abstracts Largos)"]
+modelo_biencoder = "all-mpnet-base-v2 (ESTÁNDAR | 384 tokens | Máxima Estabilidad)" # @param ["all-mpnet-base-v2 (ESTÁNDAR | 384 tokens | Máxima Estabilidad)", "nomic-ai/nomic-embed-text-v1.5 (CONTEXTO EXTENDIDO | 8192 tokens | Abstracts Largos)"]
 
 # @markdown ### 🤖 Arquitectura Neuronal (Cross-Encoder / Fase 3)
-modelo_ranking = "cross-encoder/ms-marco-MiniLM-L-6-v2 (~2s | INGENIER\u00cdA | Algoritmos y Operaciones Exactas)" # @param ["cross-encoder/ms-marco-MiniLM-L-6-v2 (~2s | INGENIER\u00cdA | Algoritmos y Operaciones Exactas)", "mixedbread-ai/mxbai-rerank-large-v1 (~20s | NEGOCIOS | Administraci\u00f3n y Mercado)", "BAAI/bge-reranker-base (~15s | CIENCIAS SOCIALES | Letras y Conceptos)", "BAAI/bge-reranker-v2-m3 (~30s | MEDICINA | Abstracci\u00f3n Cl\u00ednica)"]
+modelo_ranking = "cross-encoder/ms-marco-MiniLM-L-6-v2 (~2s | INGENIERÍA | Algoritmos y Operaciones Exactas)" # @param ["cross-encoder/ms-marco-MiniLM-L-6-v2 (~2s | INGENIERÍA | Algoritmos y Operaciones Exactas)", "mixedbread-ai/mxbai-rerank-large-v1 (~20s | NEGOCIOS | Administración y Mercado)", "BAAI/bge-reranker-base (~15s | CIENCIAS SOCIALES | Letras y Conceptos)", "BAAI/bge-reranker-v2-m3 (~30s | MEDICINA | Abstracción Clínica)"]
 
 # @markdown ---
 # @markdown <div style="font-size: 11px; color: #666; line-height: 1.4;">
@@ -345,7 +350,7 @@ modelo_ranking = "cross-encoder/ms-marco-MiniLM-L-6-v2 (~2s | INGENIER\u00cdA | 
 # ==============================================================================
 # @markdown ---
 # @markdown ### 🔓 PDFs y enlaces (Unpaywall)
-# @markdown Busca PDFs gratuitos legales del Top-N. Si activas la descarga, los guarda en /content/pdfs/ y genera un ZIP.
+# @markdown Busca PDFs gratuitos legales del Top-N vía API Unpaywall (gratis, solo envía DOIs, no abstracts) | Si activas descarga, guarda PDFs en /content/pdfs/ y genera un ZIP | Rate limit: 10 req/seg
 enriquecer_unpaywall = True  # @param {type:"boolean"}
 top_n_unpaywall = 50  # @param [20, 50, 100] {type:"raw"}
 email_unpaywall = "investigador@gmail.com"  # @param {type:"string"}
@@ -353,36 +358,36 @@ descargar_pdfs_automatico = False  # @param {type:"boolean"}
 
 # @markdown ---
 # @markdown ### 📁 Exportación de resultados
-# @markdown Controla qué archivos se generan al final. Excel + Metadata recomendados siempre.
-# @markdown ASReview CSV: para import directo a ASReview (active learning screening).
+# @markdown Controla qué archivos se generan al final. | Excel + Metadata: siempre recomendados | CSV: plano | BibTeX/RIS: Zotero/Mendeley | ASReview CSV: active learning screening | Seed Pack: Research Rabbit + Local Citation Network + Litmaps | Screening Manual: hoja Excel con 17 columnas (abstract + 19 razones exclusión + dropdowns + PDF link clicable)
 exportar_excel = True  # @param {type:"boolean"}
 exportar_csv = False  # @param {type:"boolean"}
 agregar_hoja_metadata = True  # @param {type:"boolean"}
 exportar_bibtex = False  # @param {type:"boolean"}
 exportar_ris = False  # @param {type:"boolean"}
 exportar_asreview = False  # @param {type:"boolean"}
+exportar_seed_pack = False  # @param {type:"boolean"}
+agregar_hoja_screening = False  # @param {type:"boolean"}
 # @markdown ---
-# @markdown ### 📤 Exportación filtrada y Screening Manual (v2.4)
-# @markdown Selecciona qué subset del ranking exportar y usar en hoja de screening manual.
+# @markdown ### 📤 Exportación filtrada y Screening Manual
+# @markdown Selecciona qué subset del ranking exportar y usar en hoja de screening manual. | n_custom controla papers en screening si export_top_n="Todo"
 export_top_n = "Todo"  # @param ["Todo", "Top-10", "Top-20", "Top-50", "Top-100", "Top-200", "Solo con PDF", "Solo BM25+SBERT ambos"]
 n_custom_screening = 100  # @param {type:"integer"}
 
 # @markdown ---
 # @markdown ### 📊 Visualizaciones y análisis (aparecen en Colab)
-# @markdown Diagrama PRISMA, auditoría de calidad y búsqueda filtrable.
+# @markdown WordCloud: nube de keywords del corpus | Búsqueda interactiva: tabla filtrable con sliders | PRISMA: diagrama de flujo trAIce (off por defecto) | Auditoría: semáforo de completitud de campos críticos
 mostrar_wordcloud = True  # @param {type:"boolean"}
 mostrar_busqueda_interactiva = True  # @param {type:"boolean"}
-mostrar_diagrama_prisma = True  # @param {type:"boolean"}
+mostrar_diagrama_prisma = False  # @param {type:"boolean"}
 mostrar_auditoria_calidad = True  # @param {type:"boolean"}
 
 # @markdown ---
 # @markdown ### ⚙️ Avanzado (normalmente no tocar)
-# @markdown Cache acelera la 2da corrida (~8 min menos). Concurrent downloads controla paralelismo en descarga de PDFs.
+# @markdown Cache: reutiliza embeddings si mismo corpus+modelo (ahorra ~8min 2da corrida) | Concurrent downloads: hilos paralelos en descarga de PDFs
 usar_cache_embeddings = True  # @param {type:"boolean"}
 concurrent_downloads = 4  # @param [2, 4, 8] {type:"raw"}
 # ==============================================================================
 
-# ==============================================================================
 # BLOQUE 3: ETL UNIVERSAL Y RESILIENTE (Limpieza de archivos académicos)
 # ==============================================================================
 # [v2.0 NUEVO] Función de detección automática de fuente por heurística de columnas.
@@ -2253,11 +2258,11 @@ if exportar_excel:
         print("   ✅ Hoja 'Metadata' agregada al Excel (11 secciones, reproductibilidad garantizada)")
 
     # ==================================================================
-    # [v2.4] HOJA SCREENING MANUAL — herramienta de decisión humana
-    # 18 columnas: 11 locked (datos del pipeline) + 7 editables (decisión humano)
-    # Incluye dropdowns (Data Validation) y auto-detección de conflictos
+    # [v2.4.1] HOJA SCREENING MANUAL — herramienta de decisión humana (OPCIONAL, default OFF)
+    # 17 columnas: 11 locked (datos del pipeline) + 6 editables (decisión humano)
+    # Incluye dropdowns (Data Validation), Abstract para leer, PDF link clicable
     # ==================================================================
-    if exportar_excel:
+    if exportar_excel and agregar_hoja_screening:
         from openpyxl.worksheet.datavalidation import DataValidation
 
         # Crear hoja Screening_Manual después de Resultados
@@ -2268,11 +2273,10 @@ if exportar_excel:
         # Subset para hoja de screening (usa _n_screening determinado por export_top_n)
         df_scr = df_export.head(_n_screening).copy()
 
-        # Headers (18 columnas)
+        # Headers (17 columnas — v2.4.1: eliminadas Match_BM25 y Match_SBERT, añadida Abstract, PDF es link)
         headers_scr = [
-            'Rank', 'Title', 'Authors', 'Year', 'DOI', 'Source',
-            'Relevancia_%', 'PDF_Gratis', 'Atrapado_Por', 'Match_BM25', 'Match_SBERT',
-            'Términos_Match',
+            'Rank', 'Title', 'Authors', 'Year', 'Abstract', 'DOI', 'Source',
+            'Relevancia_%', 'PDF_Gratis', 'Atrapado_Por', 'Términos_Match',
             'Decisión', 'Razón_Exclusión', 'Notas', 'Sección_Tesis',
             'Reviewer_1', 'Reviewer_2'
         ]
@@ -2295,108 +2299,102 @@ if exportar_excel:
             cell.font = header_font
             cell.alignment = header_align
 
-        # Preparar sets para columnas Match_BM25 y Match_SBERT
-        # (derivar de Atrapado_Por: AMBOS=✓✓, SOLO_BM25=✓✗, SOLO_SBERT=✗✓)
-        top_bm25_titles = set(df_master.nlargest(top_k_retrieval, 'Score_BM25')['title'])
-        top_sbert_titles = set(df_master.nlargest(top_k_retrieval, 'Score_SBERT')['title'])
-
         # Escribir datos
         for row_idx, (_, row) in enumerate(df_scr.iterrows(), 2):
-            # Columnas locked (1-12)
+            # Columnas locked (1-11)
             ws_scr.cell(row=row_idx, column=1, value=int(row.get('Rank', row_idx-1)))
-            ws_scr.cell(row=row_idx, column=2, value=str(row.get('title', ''))[:32000])  # Excel limit
+            ws_scr.cell(row=row_idx, column=2, value=str(row.get('title', ''))[:32000])
             ws_scr.cell(row=row_idx, column=3, value=str(row.get('authors', ''))[:32000])
             ws_scr.cell(row=row_idx, column=4, value=str(row.get('year', '')))
-            ws_scr.cell(row=row_idx, column=5, value=_limpiar_doi_v2(row.get('doi', '')))
-            ws_scr.cell(row=row_idx, column=6, value=str(row.get('source_file', '')))
-            ws_scr.cell(row=row_idx, column=7, value=float(row.get('Relevancia_Absoluta (%)', 0)))
-            ws_scr.cell(row=row_idx, column=8, value='Sí' if str(row.get('PDF Gratis', '')) else 'No')
-            ws_scr.cell(row=row_idx, column=9, value=str(row.get('Atrapado_Por', '')))
-            # Match_BM25 y Match_SBERT derivados de si el título está en los top de cada retriever
-            ws_scr.cell(row=row_idx, column=10, value='✓' if row.get('title', '') in top_bm25_titles else '✗')
-            ws_scr.cell(row=row_idx, column=11, value='✓' if row.get('title', '') in top_sbert_titles else '✗')
-            ws_scr.cell(row=row_idx, column=12, value=str(row.get('Términos Match (BM25)', '')))
+            # [v2.4.1] Abstract añadido — crítico para decisión incluir/excluir
+            ws_scr.cell(row=row_idx, column=5, value=str(row.get('abstract', ''))[:32000])
+            ws_scr.cell(row=row_idx, column=6, value=_limpiar_doi_v2(row.get('doi', '')))
+            ws_scr.cell(row=row_idx, column=7, value=str(row.get('source_file', '')))
+            ws_scr.cell(row=row_idx, column=8, value=float(row.get('Relevancia_Absoluta (%)', 0)))
+            # [v2.4.1] PDF_Gratis ahora muestra el URL clicable en vez de "Sí/No"
+            pdf_url = str(row.get('PDF Gratis', ''))
+            if pdf_url and pdf_url != 'nan':
+                cell_pdf = ws_scr.cell(row=row_idx, column=9, value=pdf_url)
+                cell_pdf.hyperlink = pdf_url
+                cell_pdf.font = Font(color='0563C1', underline='single')
+            else:
+                ws_scr.cell(row=row_idx, column=9, value='No disponible')
+            ws_scr.cell(row=row_idx, column=10, value=str(row.get('Atrapado_Por', '')))
+            ws_scr.cell(row=row_idx, column=11, value=str(row.get('Términos Match (BM25)', '')))
 
-            # Columnas editables (13-18) — vacías al inicio
-            # 13: Decisión, 14: Razón_Exclusión, 15: Notas, 16: Sección_Tesis, 17: Reviewer_1, 18: Reviewer_2
-            # (se llenan con DataValidation abajo)
+            # Columnas editables (12-17) — vacías al inicio
+            # 12: Decisión, 13: Razón_Exclusión, 14: Notas, 15: Sección_Tesis, 16: Reviewer_1, 17: Reviewer_2
 
-            # Aplicar fondo: locked (gris) para 1-12, editable (blanco) para 13-18
-            for col in range(1, 13):
+            # Aplicar fondo: locked (gris) para 1-11, editable (blanco) para 12-17
+            for col in range(1, 12):
                 ws_scr.cell(row=row_idx, column=col).fill = locked_fill
-            for col in range(13, 19):
+            for col in range(12, 18):
                 ws_scr.cell(row=row_idx, column=col).fill = editable_fill
 
         n_rows_scr = len(df_scr)
 
         # Data Validation (dropdowns) para columnas editables
-        # Columna 13 (Decisión): Incluir / Excluir / Tal vez / Duplicado
+        # Columna 12 (Decisión): Incluir / Excluir / Tal vez / Duplicado
         dv_decision = DataValidation(
             type='list',
             formula1='"Incluir,Excluir,Tal vez,Duplicado"',
             allow_blank=True,
-            showDropDown=False  # False = mostrar flecha dropdown
+            showDropDown=False
         )
-        dv_decision.add(f'M2:M{n_rows_scr+1}')
+        dv_decision.add(f'L2:L{n_rows_scr+1}')
         ws_scr.add_data_validation(dv_decision)
 
-        # Columna 14 (Razón_Exclusión)
+        # Columna 13 (Razón_Exclusión) — 19 opciones estándar Covidence/Cochrane
         razones_str = '"Fuera de alcance,Población incorrecta,Intervención incorrecta,Comparador incorrecto,Outcomes incorrectos,Diseño de estudio incorrecto,Contexto incorrecto,Período temporal incorrecto,Método no aplicable,Sin validación empírica,Idioma no relevante,Tipo documento no válido,Solo abstract de conferencia,Paper retractado,Acceso restringido,Sin datos extraíbles,Calidad metodológica baja,Duplicado,Otro"'
         dv_razon = DataValidation(type='list', formula1=razones_str, allow_blank=True)
-        dv_razon.add(f'N2:N{n_rows_scr+1}')
+        dv_razon.add(f'M2:M{n_rows_scr+1}')
         ws_scr.add_data_validation(dv_razon)
 
-        # Columna 16 (Sección_Tesis)
+        # Columna 15 (Sección_Tesis)
         dv_seccion = DataValidation(
             type='list',
             formula1='"Introducción,Marco teórico,Metodología,Casos de aplicación,Discusión,Trabajo futuro,No aplica"',
             allow_blank=True
         )
-        dv_seccion.add(f'P2:P{n_rows_scr+1}')
+        dv_seccion.add(f'O2:O{n_rows_scr+1}')
         ws_scr.add_data_validation(dv_seccion)
-
-        # Columna 18 (Conflicto): auto-cálculo con fórmula Excel
-        # Si Reviewer_1 ≠ Reviewer_2 (y ambos no vacíos) → "⚠️ Resolver", sino "✅ OK"
-        # NOTA: Columna 18 originalmente era Reviewer_2, añadimos Conflicto como columna 19
-        # Realmente lo dejamos como Reviewer_2 (col 18) y la lógica de conflicto la hace el usuario visualmente
-        # Para simplicidad, NO añadimos columna 19 Conflicto (se complejiza demasiado para Excel)
-        # En su lugar, añadimos comentario en header de Reviewer_2 sobre cómo detectar conflictos
 
         # Formato visual adicional
         # Freeze panes: fila 1 + columnas 1-2 (Rank + Title)
         ws_scr.freeze_panes = 'C2'
 
-        # Auto-filter en todos los headers
-        ws_scr.auto_filter.ref = f'A1:R{n_rows_scr+1}'
+        # Auto-filter en todos los headers (17 columnas A-Q)
+        ws_scr.auto_filter.ref = f'A1:Q{n_rows_scr+1}'
 
-        # Ancho de columnas
+        # Ancho de columnas (17 columnas A-Q)
         ws_scr.column_dimensions['A'].width = 6    # Rank
-        ws_scr.column_dimensions['B'].width = 60   # Title
+        ws_scr.column_dimensions['B'].width = 50   # Title
         ws_scr.column_dimensions['C'].width = 25   # Authors
         ws_scr.column_dimensions['D'].width = 8    # Year
-        ws_scr.column_dimensions['E'].width = 30   # DOI
-        ws_scr.column_dimensions['F'].width = 15   # Source
-        ws_scr.column_dimensions['G'].width = 12   # Relevancia_%
-        ws_scr.column_dimensions['H'].width = 10   # PDF_Gratis
-        ws_scr.column_dimensions['I'].width = 18   # Atrapado_Por
-        ws_scr.column_dimensions['J'].width = 10   # Match_BM25
-        ws_scr.column_dimensions['K'].width = 10   # Match_SBERT
-        ws_scr.column_dimensions['L'].width = 40   # Términos_Match
-        ws_scr.column_dimensions['M'].width = 12   # Decisión
-        ws_scr.column_dimensions['N'].width = 25   # Razón_Exclusión
-        ws_scr.column_dimensions['O'].width = 35   # Notas
-        ws_scr.column_dimensions['P'].width = 20   # Sección_Tesis
-        ws_scr.column_dimensions['Q'].width = 12   # Reviewer_1
-        ws_scr.column_dimensions['R'].width = 12   # Reviewer_2
+        ws_scr.column_dimensions['E'].width = 80   # Abstract (ancho para lectura)
+        ws_scr.column_dimensions['F'].width = 30   # DOI
+        ws_scr.column_dimensions['G'].width = 15   # Source
+        ws_scr.column_dimensions['H'].width = 12   # Relevancia_%
+        ws_scr.column_dimensions['I'].width = 40   # PDF_Gratis (URL clicable)
+        ws_scr.column_dimensions['J'].width = 18   # Atrapado_Por
+        ws_scr.column_dimensions['K'].width = 40   # Términos_Match
+        ws_scr.column_dimensions['L'].width = 12   # Decisión
+        ws_scr.column_dimensions['M'].width = 25   # Razón_Exclusión
+        ws_scr.column_dimensions['N'].width = 35   # Notas
+        ws_scr.column_dimensions['O'].width = 20   # Sección_Tesis
+        ws_scr.column_dimensions['P'].width = 12   # Reviewer_1
+        ws_scr.column_dimensions['Q'].width = 12   # Reviewer_2
 
-        # Wrap text en columnas con texto largo
-        for col_letter in ['B', 'C', 'E', 'L', 'O']:
+        # Wrap text en columnas con texto largo (incluido Abstract)
+        for col_letter in ['B', 'C', 'E', 'F', 'K', 'N']:
             for row_idx in range(2, n_rows_scr + 2):
                 ws_scr[f'{col_letter}{row_idx}'].alignment = Alignment(wrap_text=True, vertical='top')
 
-        print(f"   ✅ [v2.4] Hoja 'Screening_Manual' agregada ({n_rows_scr} papers, 18 columnas con dropdowns)")
-        print("      📋 Columnas editables: Decisión, Razón_Exclusión, Notas, Sección_Tesis, Reviewer_1, Reviewer_2")
-        print("      💡 Para dual screening: Reviewer_1 y Reviewer_2 comparan decisiones. Conflictos se detectan visualmente.")
+        print(f"   ✅ [v2.4.1] Hoja 'Screening_Manual' agregada ({n_rows_scr} papers, 17 columnas con dropdowns)")
+        print("      📋 Columnas: Rank, Title, Authors, Year, Abstract, DOI, Source, Relevancia_%, PDF(link), Atrapado_Por, Términos_Match")
+        print("      📝 Editables: Decisión, Razón_Exclusión (19 opciones), Notas, Sección_Tesis, Reviewer_1, Reviewer_2")
+        print("      💡 Abstract incluido para leer y decidir incluir/excluir sin salir de Excel")
+        print("      💡 PDF_Gratis muestra URL clicable directo al PDF")
 
     wb.save(output_xlsx)
 
@@ -2564,61 +2562,62 @@ if exportar_asreview:
 #   3. Litmaps (litmaps.com) — monitoreo temporal de literatura
 # Las 3 herramientas permiten importar semillas y exportar CSV reingresable al pipeline.
 # ==============================================================================
-# Generar SIEMPRE el seed pack (es contribución original, no opcional)
-print("   🐰 [v2.4] Generando Seed Pack para snowballing visual externo...")
-output_seed = f"{base_filename}{_suffix_export}_seed_pack_top20.csv"
+# [v2.4.1] Seed Pack ahora es OPCIONAL via @param exportar_seed_pack
+if exportar_seed_pack:
+    print("   🐰 [v2.4] Generando Seed Pack para snowballing visual externo...")
+    output_seed = f"{base_filename}{_suffix_export}_seed_pack_top20.csv"
 
 # Tomar Top-20 del ranking (o menos si hay menos papers)
-df_seed = df_export.head(min(20, len(df_export))).copy()
+    df_seed = df_export.head(min(20, len(df_export))).copy()
 
-# Seleccionar columnas estándar que las 3 herramientas aceptan
-seed_pack = pd.DataFrame()
-seed_pack['Rank'] = df_seed['Rank'] if 'Rank' in df_seed.columns else range(1, len(df_seed) + 1)
-seed_pack['Title'] = df_seed['title'].fillna('').astype(str)
-seed_pack['DOI'] = df_seed['doi'].fillna('').astype(str).apply(
-    lambda x: _limpiar_doi_v2(x) if x != 'N/A' else ''
-)
-seed_pack['Year'] = df_seed['year'].fillna('').astype(str)
-seed_pack['Authors'] = df_seed['authors'].fillna('').astype(str)
-seed_pack['Source'] = df_seed['source_file'].fillna('').astype(str)
-seed_pack['Relevancia_%'] = df_seed['Relevancia_Absoluta (%)'] if 'Relevancia_Absoluta (%)' in df_seed.columns else ''
-seed_pack['PDF_Gratis'] = df_seed['PDF Gratis'].fillna('').astype(str).apply(
-    lambda x: 'Sí' if x else 'No'
-)
+    # Seleccionar columnas estándar que las 3 herramientas aceptan
+    seed_pack = pd.DataFrame()
+    seed_pack['Rank'] = df_seed['Rank'] if 'Rank' in df_seed.columns else range(1, len(df_seed) + 1)
+    seed_pack['Title'] = df_seed['title'].fillna('').astype(str)
+    seed_pack['DOI'] = df_seed['doi'].fillna('').astype(str).apply(
+        lambda x: _limpiar_doi_v2(x) if x != 'N/A' else ''
+    )
+    seed_pack['Year'] = df_seed['year'].fillna('').astype(str)
+    seed_pack['Authors'] = df_seed['authors'].fillna('').astype(str)
+    seed_pack['Source'] = df_seed['source_file'].fillna('').astype(str)
+    seed_pack['Relevancia_%'] = df_seed['Relevancia_Absoluta (%)'] if 'Relevancia_Absoluta (%)' in df_seed.columns else ''
+    seed_pack['PDF_Gratis'] = df_seed['PDF Gratis'].fillna('').astype(str).apply(
+        lambda x: 'Sí' if x else 'No'
+    )
 
-# Guardar CSV UTF-8 (compatible con las 3 herramientas)
-seed_pack.to_csv(output_seed, index=False, encoding='utf-8')
+    # Guardar CSV UTF-8 (compatible con las 3 herramientas)
+    seed_pack.to_csv(output_seed, index=False, encoding='utf-8')
 
-archivos_extra_v2.append(output_seed)
-n_seed = len(seed_pack)
-print(f"   ✅ Seed Pack: {output_seed} ({n_seed} papers Top-{n_seed})")
-print()
-print("   📖 Para expandir tu corpus mediante snowballing visual externo:")
-print()
-print("      1. Research Rabbit (researchrabbit.ai)")
-print("         → Snowballing visual + recomendaciones por similitud")
-print("         → Importa vía integración Zotero o archivo BibTeX")
-print("         → Exporta CSV (DOI, Title, Authors, Year, Abstract, Journal)")
-print("         → Gratis (requiere registro)")
-print()
-print("      2. Local Citation Network (localcitationnetwork.github.io) ⭐ RECOMENDADO")
-print("         → Snowballing técnico con red de citas interactiva")
-print("         → Pega lista de DOIs directamente (uno por fila)")
-print("         → Exporta CSV, RIS, BibTeX, JSON")
-print("         → 100% gratis y open source (sin login)")
-print()
-print("      3. Litmaps (litmaps.com)")
-print("         → Mapa iterativo + monitoreo de literatura en tiempo real")
-print("         → Importa BibTeX/RIS o bulk DOIs manual")
-print("         → Exporta CSV, BibTeX, RIS")
-print("         → Plan gratis: 20 semillas + 100 papers por mapa")
-print()
-print("   💡 Flujo recomendado (snowballing visual externo):")
-print(f"      a) Genera seed pack con este pipeline (Top-{n_seed} papers)")
-print("      b) Importa a 1-2 de estas herramientas")
-print("      c) Exporta nuevos papers descubiertos en CSV")
-print("      d) Vuelve a correr este pipeline con corpus ampliado")
-print()
+    archivos_extra_v2.append(output_seed)
+    n_seed = len(seed_pack)
+    print(f"   ✅ Seed Pack: {output_seed} ({n_seed} papers Top-{n_seed})")
+    print()
+    print("   📖 Para expandir tu corpus mediante snowballing visual externo:")
+    print()
+    print("      1. Research Rabbit (researchrabbit.ai)")
+    print("         → Snowballing visual + recomendaciones por similitud")
+    print("         → Importa vía integración Zotero o archivo BibTeX")
+    print("         → Exporta CSV (DOI, Title, Authors, Year, Abstract, Journal)")
+    print("         → Gratis (requiere registro)")
+    print()
+    print("      2. Local Citation Network (localcitationnetwork.github.io) ⭐ RECOMENDADO")
+    print("         → Snowballing técnico con red de citas interactiva")
+    print("         → Pega lista de DOIs directamente (uno por fila)")
+    print("         → Exporta CSV, RIS, BibTeX, JSON")
+    print("         → 100% gratis y open source (sin login)")
+    print()
+    print("      3. Litmaps (litmaps.com)")
+    print("         → Mapa iterativo + monitoreo de literatura en tiempo real")
+    print("         → Importa BibTeX/RIS o bulk DOIs manual")
+    print("         → Exporta CSV, BibTeX, RIS")
+    print("         → Plan gratis: 20 semillas + 100 papers por mapa")
+    print()
+    print("   💡 Flujo recomendado (snowballing visual externo):")
+    print(f"      a) Genera seed pack con este pipeline (Top-{n_seed} papers)")
+    print("      b) Importa a 1-2 de estas herramientas")
+    print("      c) Exporta nuevos papers descubiertos en CSV")
+    print("      d) Vuelve a correr este pipeline con corpus ampliado")
+    print()
 
 # Descarga automática de BibTeX/RIS/ASReview/Seed Pack
 for fpath in archivos_extra_v2:
