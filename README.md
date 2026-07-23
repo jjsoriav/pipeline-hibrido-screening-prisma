@@ -282,9 +282,9 @@ Los 6 modelos fueron verificados el 16 Julio 2026 contra HuggingFace Hub:
 ### Diagrama de flujo
 
 ```mermaid
-flowchart LR
+flowchart TD
  subgraph INPUT["ENTRADA"]
-    direction TB
+    direction LR
         SCOPUS["Scopus<br>(CSV)"]
         WOS["Web of Science<br>(XLS · TXT)"]
         EBSCO["EBSCO<br>(CSV)"]
@@ -292,19 +292,19 @@ flowchart LR
   end
 
  subgraph RETRIEVE["ETAPA I — RECUPERACIÓN"]
-    direction TB
+    direction LR
         BM25["BM25 Okapi<br>k₁=1.5 · b=0.75<br>Recuperación Léxica<br>(Top-K)"]
         SBERT["SBERT · all-mpnet-base-v2<br>768 dims · 384 tokens<br>Recuperación Semántica<br>(Top-K)"]
         UNION["Fusión A ∪ B<br>Pool unificado<br>(deduplicado)"]
   end
 
  subgraph RERANK["ETAPA II — RE-RANKING"]
-    direction TB
+    direction LR
         CE["Cross-Encoder<br>ms-marco-MiniLM-L-6-v2<br>Evaluación token-a-token<br>Relevancia Absoluta (%) vía Sigmoid"]
   end
 
  subgraph OUTPUT["SALIDA"]
-    direction TB
+    direction LR
         RANK["Ranking Final<br>ordenado por<br>Relevancia Absoluta (%)"]
         EXPORT["Exportación<br>Excel (.xlsx) + CSV"]
   end
@@ -391,32 +391,32 @@ Caso planeado: corpus de 3,000 papers de management/business.
 ### Diagrama de flujo de la validación PRISMA
 
 ```mermaid
-flowchart LR
+flowchart TD
  subgraph PHASE1["FASE 1: IDENTIFICACIÓN"]
-    direction TB
+    direction LR
         S1["Scopus<br>(n = 4,229)"]
-        S2["Web of <br> Science<br>(n = 2,632)"]
-        TOTAL["Total bruto <br> identificado<br>(n = 6,861)"]
+        S2["Web of Science<br>(n = 2,632)"]
+        TOTAL["Total bruto identificado<br>(n = 6,861)"]
   end
  subgraph PHASE2["FASE 2: PREPROCESAMIENTO"]
-    direction TB
-        ETL["Filtrado <br> Algorítmico<br>(Basado <br> en reglas)"]
-        DUP["Duplicados <br> eliminados<br>(n = 2,018)"]
+    direction LR
+        ETL["Filtrado Algorítmico<br>(Basado en reglas)"]
+        DUP["Duplicados eliminados<br>(n = 2,018)"]
         NOABS["Sin abstract<br>(n = 131)"]
         CLEAN["Corpus limpio<br>(n = 4,712)"]
   end
- subgraph PHASE3["FASE 3: SCREENING POR IA (Pipeline IR)"]
-    direction TB
-        BM25["Modelo <br> Léxico <br> BM25 Okapi<br>(Top-500)"]
-        SBERT["Modelo <br> Semántico <br> SBERT<br>(Top-500)"]
-        UNION["Unión de <br> candidatos<br>(n = 807 <br> artículos únicos)<br> 307 Solo BM25<br>193 AMBOS<br>307 Solo SBERT"]
-        EXCL["Excluidos <br> por IA<br>(Fuera del Top-500)<br>(n = 3,905)"]
-        CE["Re-ranking <br> Neuronal <br>(Cross-Encoder)<br>ms-marco-MiniLM-L-6-v2"]
+ subgraph PHASE3["FASE 3: SCREENING POR IA"]
+    direction LR
+        BM25["BM25 Okapi<br>(Top-500)"]
+        SBERT["SBERT<br>(Top-500)"]
+        UNION["Unión de candidatos<br>(n = 807 únicos)<br>307 Solo BM25 · 193 AMBOS · 307 Solo SBERT"]
+        EXCL["Excluidos por IA<br>(n = 3,905)"]
+        CE["Re-ranking Neuronal<br>(Cross-Encoder)<br>ms-marco-MiniLM-L-6-v2"]
   end
  subgraph PHASE4["FASE 4: RESULTADOS"]
-    direction TB
-        METRICS["Métricas de <br> Evaluación<br>Relevancia Absoluta <br>(Top-1) = 97.7% <br> MRR = 1.000"]
-        GS["Artículos GS <br> recuperados<br>35 / 64 <br>(Recall = 54.7%)"]
+    direction LR
+        METRICS["Métricas de Evaluación<br>Relevancia Absoluta (Top-1) = 97.7%<br>MRR = 1.000"]
+        GS["Artículos GS recuperados<br>35 / 64 (Recall = 54.7%)"]
   end
     S1 --> TOTAL
     S2 --> TOTAL
