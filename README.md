@@ -96,8 +96,10 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 - 📋 **Validador de thesis_target**: 6 checks de calidad no bloqueantes antes de ejecutar
 - 📝 **Asistente thesis_target opcional**: formulario ipywidgets con 5 campos de guía en inglés
 
-### Salidas, Screening y Exportación
+### Salidas, Visualización y Screening
 - 📊 **Tabla Pódium Final** con CSS scoped, links clicables y scroll horizontal
+- 🎛️ **Búsqueda interactiva en tiempo real**: panel ipywidgets con sliders (año, % relevancia, fuente) para explorar resultados
+- ☁️ **Word Cloud (Nube de palabras)**: visualización automática de los términos clave más frecuentes del corpus
 - 📊 **Hoja Screening_Manual en Excel**: 18 columnas con dropdowns de decisión humana (dual screening PRISMA) y 19 razones de exclusión
 - 📤 **Export Top-N unificado**: 8 opciones (Todo, Top-10/20/50/100/200, Solo PDF, Solo AMBOS) + n_custom
 - 🐰 **Seed Pack para snowballing visual**: CSV Top-20 compatible con Research Rabbit, Local Citation Network y Litmaps
