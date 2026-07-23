@@ -282,9 +282,13 @@ Los 6 modelos fueron verificados el 16 Julio 2026 contra HuggingFace Hub:
 ### Diagrama de flujo
 
 ```mermaid
-flowchart TD
+---
+config:
+  layout: elk
+---
+flowchart LR
  subgraph INPUT["ENTRADA"]
-    direction LR
+    direction TB
         SCOPUS["Scopus<br>(CSV)"]
         WOS["Web of Science<br>(XLS · TXT)"]
         EBSCO["EBSCO<br>(CSV)"]
@@ -292,19 +296,19 @@ flowchart TD
   end
 
  subgraph RETRIEVE["ETAPA I — RECUPERACIÓN"]
-    direction LR
+    direction TB
         BM25["BM25 Okapi<br>k₁=1.5 · b=0.75<br>Recuperación Léxica<br>(Top-K)"]
         SBERT["SBERT · all-mpnet-base-v2<br>768 dims · 384 tokens<br>Recuperación Semántica<br>(Top-K)"]
         UNION["Fusión A ∪ B<br>Pool unificado<br>(deduplicado)"]
   end
 
  subgraph RERANK["ETAPA II — RE-RANKING"]
-    direction LR
+    direction TB
         CE["Cross-Encoder<br>ms-marco-MiniLM-L-6-v2<br>Evaluación token-a-token<br>Relevancia Absoluta (%) vía Sigmoid"]
   end
 
  subgraph OUTPUT["SALIDA"]
-    direction LR
+    direction TB
         RANK["Ranking Final<br>ordenado por<br>Relevancia Absoluta (%)"]
         EXPORT["Exportación<br>Excel (.xlsx) + CSV"]
   end
