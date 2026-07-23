@@ -282,10 +282,6 @@ Los 6 modelos fueron verificados el 16 Julio 2026 contra HuggingFace Hub:
 ### Diagrama de flujo
 
 ```mermaid
----
-config:
-  layout: elk
----
 flowchart LR
  subgraph INPUT["ENTRADA"]
     direction TB
@@ -395,10 +391,6 @@ Caso planeado: corpus de 3,000 papers de management/business.
 ### Diagrama de flujo de la validación PRISMA
 
 ```mermaid
----
-config:
-  layout: elk
----
 flowchart LR
  subgraph PHASE1["FASE 1: IDENTIFICACIÓN"]
     direction TB
