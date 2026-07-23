@@ -23,16 +23,16 @@
 - [Instalación rápida](#-instalación-rápida)
 - [Uso paso a paso](#-uso-paso-a-paso)
 - [Catálogo de modelos](#-catálogo-de-modelos)
-- [Arquitectura](#-arquitectura)
+- [Arquitectura](#arquitectura)
 - [Ejemplos de uso](#-ejemplos-de-uso)
 - [Validación y benchmarks](#-validación-y-benchmarks)
 - [Diferenciación vs herramientas existentes](#-diferenciación-vs-herramientas-existentes)
 - [Documentación completa](#-documentación-completa)
 - [Cómo citar](#-cómo-citar)
-- [Roadmap](#-roadmap)
+- [Roadmap](#roadmap)
 - [Contribuir](#-contribuir)
 - [Licencia](#-licencia)
-- [Autor y contacto](#-autor-y-contacto)
+- [Autor y contacto](#autor-y-contacto)
 
 ---
 
@@ -276,6 +276,7 @@ Los 6 modelos fueron verificados el 16 Julio 2026 contra HuggingFace Hub:
 
 ---
 
+<a id="arquitectura"></a>
 ## 🏗️ Arquitectura
 
 ### Diagrama de flujo
@@ -499,6 +500,7 @@ Si usas este pipeline en tu investigación, por favor cita:
 
 ---
 
+<a id="roadmap"></a>
 ## 🗺️ Roadmap
 
 El desarrollo de este proyecto se planifica con una visión a largo plazo, enfocada en la validación multi-dominio (Ingeniería, Medicina, Ciencias Sociales y Negocios) y su estabilización post-publicación en revistas Q1.
@@ -563,6 +565,7 @@ Este proyecto está licenciado bajo la [Licencia MIT](LICENSE).
 
 ---
 
+<a id="autor-y-contacto"></a>
 ## 👨‍🎓 Autor y contacto
 
 **José Jesús Alejandro Soria Vásquez**  
