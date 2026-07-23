@@ -636,11 +636,13 @@ Este proyecto está licenciado bajo la [Licencia MIT](LICENSE).
 
 - Page MJ et al. *PRISMA 2020 statement*. BMJ 2021;372:n71
 - Holst D et al. *PRISMA-trAIce checklist*. JMIR AI 2025;4:e80247
-- MDPI Appl Sci 2026;16(10):4813 (Hybrid SciNCL+BM25+CE)
-- Thakur N et al. *BEIR benchmark*. NeurIPS 2021
-- Fröbe M et al. *Rank-DistiLLM*. ECIR 2025
 - van de Schoot R et al. *ASReview*. Nat Mach Intell 2021;3:125-133
 - Reimers N, Gurevych I. *Sentence-BERT*. EMNLP 2019
+- Song K et al. *MPNet*. NeurIPS 2020
+- Wang W et al. *MiniLM*. arXiv 2020
+- Nogueira R, Cho K. *Passage Re-ranking with BERT*. arXiv 2020
+- Robertson S, Zaragoza H. *BM25 and Beyond*. Found Trends IR 2009
+- Liu X et al. *SLR of VRPTW*. Sustainability 2023 (Gold Standard)
 
 ---
 
