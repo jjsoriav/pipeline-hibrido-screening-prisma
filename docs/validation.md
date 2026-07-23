@@ -354,8 +354,8 @@ t_stat, p_value = ttest_rel(ndcg_discipline_aware, ndcg_one_size_fits_all)
 #### Versión pinneada
 
 ```bash
-git clone https://github.com/TU-USUARIO/hybrid-search-colab.git
-cd hybrid-search-colab
+git clone https://github.com/redentor159/pipeline-hibrido-screening-prisma.git
+cd pipeline-hibrido-screening-prisma
 git checkout v2.3.1  # tag específico
 ```
 

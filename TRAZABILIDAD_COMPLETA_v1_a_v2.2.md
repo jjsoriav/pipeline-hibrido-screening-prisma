@@ -1303,7 +1303,7 @@ Tras evaluación exhaustiva de 14 features futuros propuestos (ver §15.5 y road
 - **18 columnas**: 12 locked (datos del pipeline) + 6 editables (decisión humana)
 - **3 dropdowns (DataValidation)**:
   - Decisión: Incluir / Excluir / Tal vez / Duplicado
-  - Razón_Exclusión: 7 razones alineadas con PRISMA 2020 item 16
+  - Razón_Exclusión: 19 razones alineadas con Covidence/Cochrane + PICO y PRISMA 2020 item 16
   - Sección_Tesis: Introducción / Marco teórico / Metodología / Casos / Discusión / Trabajo futuro / No aplica
 - **Columnas editables**: Decisión, Razón_Exclusión, Notas, Sección_Tesis, Reviewer_1, Reviewer_2
 - **Formato**: freeze panes (fila 1 + columnas Rank/Title), auto-filter, wrap text, fondo gris para locked / blanco para editable

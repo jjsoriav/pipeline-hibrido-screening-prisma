@@ -245,7 +245,7 @@ INCLUSIÓN
 El diagrama se genera con **matplotlib** en el pipeline:
 
 ```python
-# Bloque 6.97 del script v2.3.1
+# Bloque 6.97 del script v2.4
 # Diagrama PRISMA-trAIce 2025 (formato oficial, 100% español)
 ```
 
@@ -349,6 +349,19 @@ Cochrane **NO endosa** el uso de IA como reemplazo de dual screening humano. El 
 - **Estado**: framework en desarrollo, no publicado aún
 - **Acción**: monitorear publicación (esperada BMJ/PLOS Med/J Clin Epidemiol 2026-2027)
 - **Impacto**: cuando se publique, item 8b (AI-screening reporting) requerirá actualización
+
+---
+
+## 10. Mapeo ítem 16 PRISMA 2020 (Results — Selección)
+
+El ítem 16 de PRISMA 2020 corresponde a la sección **Results** y está dividido en dos sub-ítems:
+
+| Sub-ítem | Descripción PRISMA 2020 | Componente del pipeline que lo cumple |
+|----------|--------------------------|----------------------------------------|
+| **16a** | Describe the results of the search and selection process (ideally using a flow diagram) | Diagrama PRISMA-trAIce generado automáticamente (PNG, 300 DPI) con conteos reales de cada etapa |
+| **16b** | Cite studies that might appear to meet the inclusion criteria, but which were excluded, and explain why they were excluded | Hoja **Screening_Manual** del Excel (18 columnas con dropdowns de decisión dual screening) + columna `Razón_Exclusión` con 19 razones alineadas con Covidence/Cochrane + PICO y PRISMA 2020 |
+
+> **Nota**: El ítem 16a es completamente automatizado. El ítem 16b requiere que el investigador complete la columna de decisión en la hoja Screening_Manual (el pipeline provee la estructura, pero la decisión final es humana).
 
 ---
 

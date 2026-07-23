@@ -72,8 +72,11 @@
 import time
 start_time_global = time.time()
 
-# [v2.2 NUEVO] hf_transfer: acelera descargas de HuggingFace 5-10x (MPNet, Cross-Encoder)
-!pip install -q sentence-transformers pandas numpy rank_bm25 itables tqdm openpyxl xlrd wordcloud hf_transfer
+try:
+    get_ipython().system('pip install -q sentence-transformers pandas numpy rank_bm25 itables tqdm openpyxl xlrd wordcloud hf_transfer')
+except NameError:
+    import sys, subprocess
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'sentence-transformers', 'pandas', 'numpy', 'rank_bm25', 'itables', 'tqdm', 'openpyxl', 'xlrd', 'wordcloud', 'hf_transfer'], check=False)
 
 # [v2.2 NUEVO] Activar hf_transfer para descargas HF aceleradas
 import os
@@ -2338,7 +2341,7 @@ if exportar_excel:
         ws_scr.add_data_validation(dv_decision)
 
         # Columna 14 (Razón_Exclusión)
-        razones_str = '"Fuera de alcance,Método no aplicable,Sin validación empírica,Idioma no relevante,Tipo documento no válido,Acceso restringido,Duplicado,Otro"'
+        razones_str = '"Fuera de alcance,Población incorrecta,Intervención incorrecta,Comparador incorrecto,Outcomes incorrectos,Diseño de estudio incorrecto,Contexto incorrecto,Período temporal incorrecto,Método no aplicable,Sin validación empírica,Idioma no relevante,Tipo documento no válido,Solo abstract de conferencia,Paper retractado,Acceso restringido,Sin datos extraíbles,Calidad metodológica baja,Duplicado,Otro"'
         dv_razon = DataValidation(type='list', formula1=razones_str, allow_blank=True)
         dv_razon.add(f'N2:N{n_rows_scr+1}')
         ws_scr.add_data_validation(dv_razon)

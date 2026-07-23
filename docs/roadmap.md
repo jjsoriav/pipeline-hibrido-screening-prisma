@@ -2,7 +2,7 @@
 
 > **Documento**: `docs/roadmap.md`
 > **Propósito**: Hoja de ruta pública del proyecto, versiones planificadas y features futuros
-> **Versión actual**: v2.3.2 (21 Julio 2026)
+> **Versión actual**: v2.4 (23 Julio 2026)
 
 ---
 
@@ -41,7 +41,7 @@ Este pipeline está diseñado para **Google Colab con GPU T4 gratuita** y **un s
 
 ```
 2026
-├── Jul: v2.3.2 ✅ (actual)
+├── Jul: v2.4 ✅ (actual)
 ├── Ago: tesis MTO (sin releases)
 ├── Sep: respuesta LACCEI
 ├── Oct: validación cross-domain + docs/installation, usage, benchmarks
@@ -58,7 +58,18 @@ Este pipeline está diseñado para **Google Colab con GPU T4 gratuita** y **un s
 
 ## 2. Versiones lanzadas
 
-### v2.3.2 (21 Julio 2026) ✅ ACTUAL
+### v2.4 (23 Julio 2026) ✅ ACTUAL
+
+**Cambios principales**:
+- Validador de thesis_target no bloqueante (6 checks de calidad)
+- Export Top-N unificado: 8 opciones (Todo, Top-10/20/50/100/200, Solo PDF, Solo AMBOS) + n_custom
+- Hoja Screening_Manual en Excel: 18 columnas con dropdowns para dual screening PRISMA
+- Seed Pack para snowballing visual: CSV Top-20 compatible con Research Rabbit + Local Citation Network + Litmaps
+- Asistente thesis_target opcional: formulario ipywidgets con 5 campos en inglés
+
+**Documentación**: [CHANGELOG.md](../CHANGELOG.md#v24---2026-07-23)
+
+### v2.3.2 (21 Julio 2026)
 
 **Cambios principales**:
 - Guard de división por cero en Match_Score (%)
@@ -272,7 +283,8 @@ Esta sección documenta **explícitamente** las features que se evaluaron y se d
 
 | Versión | Soporte | Hasta |
 |---------|---------|-------|
-| v2.3.2 (actual) | ✅ Completo | v1.0.0 release |
+| v2.4 (actual)  | ✅ Completo     | v1.0.0 release |
+| v2.3.2 | ✅ Solo críticos | v1.0.0 release |
 | v2.3.1 | ✅ Solo críticos | v1.0.0 release |
 | v2.3 | ⚠️ Solo security | v1.0.0 release |
 | v2.0-v2.2 | ❌ EOL | — |
@@ -335,7 +347,8 @@ Ver [CONTRIBUTING.md](../CONTRIBUTING.md) para cómo implementar features del ro
 
 | Fecha | Cambio |
 |-------|--------|
-| 2026-07-21 | Roadmap v2 publicado: v2.3.2 como actual, 14 features descartados explícitamente, eliminados features innecesarios (multi-GPU, refactor modular, ONNX, ColBERTv2, FollowIR, multilingual, Gradio, PyPI, Docker, plugin system, long-context 32k, 8+ disciplinas, fine-tuning domain-specific, active learning loop) |
+| 2026-07-23 | Roadmap v3 publicado: v2.4 como actual, 5 funciones nuevas v2.4 documentadas |
+| 2026-07-21 | Roadmap v2 publicado: v2.3.2 como actual, 14 features descartados explícitamente |
 | 2026-07-16 | Roadmap inicial publicado (post v2.3.1) |
 | 2026-07-15 | v2.3 planificado como "fix crítico cache hash" |
 | 2026-07-14 | v2.2 planificado como "ETL multi-fuente" |

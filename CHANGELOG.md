@@ -365,4 +365,4 @@ Ver `docs/roadmap.md` §4 para detalle completo de razones de descarte.
 - [Keep a Changelog](https://keepachangelog.com/es/1.1.0/)
 - [Semantic Versioning](https://semver.org/lang/es/)
 - [TRAZABILIDAD completa](TRAZABILIDAD_COMPLETA_v1_a_v2.2.md)
-- [Issues abiertos](https://github.com/[usuario]/hybrid-search-colab/issues)
+- [Issues abiertos](https://github.com/redentor159/pipeline-hibrido-screening-prisma/issues)

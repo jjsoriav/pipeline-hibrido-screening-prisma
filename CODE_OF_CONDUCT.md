@@ -75,4 +75,4 @@ académico peruano del proyecto.
 ## Contacto
 
 - Email: jose.soria@usat.edu.pe
-- GitHub Issues (para consultas no confidenciales): [Issues del repositorio](https://github.com/TU-USUARIO/hybrid-search-colab/issues)
+- GitHub Issues (para consultas no confidenciales): [Issues del repositorio](https://github.com/redentor159/pipeline-hibrido-screening-prisma/issues)

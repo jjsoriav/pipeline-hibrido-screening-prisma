@@ -147,7 +147,7 @@ Mientras tanto, puedes probar el pipeline directamente en Google Colab:
 
 ```bash
 git clone https://github.com/redentor159/pipeline-hibrido-screening-prisma.git
-cd hybrid-search-colab
+cd pipeline-hibrido-screening-prisma
 pip install -r requirements.txt
 python src/hybrid_search_colab_v2.py --csv data/mis_papers.csv
 ```
@@ -437,19 +437,19 @@ Se evaluaron 4 configuraciones para demostrar que cada componente es necesario:
 
 | Documento | Propósito |
 |-----------|-----------|
-| [docs/installation.md](docs/installation.md) | Guía de instalación detallada (Colab, local, Docker) |
-| [docs/usage.md](docs/usage.md) | Tutorial paso a paso con screenshots |
 | [docs/architecture.md](docs/architecture.md) | Arquitectura + auditoría matemática línea por línea |
 | [docs/models.md](docs/models.md) | Catálogo de 6 modelos + Mitigación de Deriva Semántica |
 | [docs/prisma.md](docs/prisma.md) | Compliance PRISMA 2020 + PRISMA-trAIce |
 | [docs/asreview_integration.md](docs/asreview_integration.md) | Integración con ASReview (active learning screening) |
 | [docs/validation.md](docs/validation.md) | Metodología de validación + ablation |
-| [docs/benchmarks.md](docs/benchmarks.md) | Benchmarks empíricos en T4 |
-| [docs/faq.md](docs/faq.md) | Preguntas frecuentes (20+) |
-| [docs/troubleshooting.md](docs/troubleshooting.md) | Errores comunes y soluciones (15+) |
 | [docs/roadmap.md](docs/roadmap.md) | Hoja de ruta del proyecto |
-| [docs/related_work.md](docs/related_work.md) | Trabajo relacionado y posicionamiento |
-| [CHANGELOG.md](CHANGELOG.md) | Historial de versiones (v1.0 → v2.3.1) |
+| docs/installation.md *(pendiente v1.0.0)* | Guía de instalación detallada (Colab, local) |
+| docs/usage.md *(pendiente v1.0.0)* | Tutorial paso a paso con screenshots |
+| docs/benchmarks.md *(pendiente v1.0.0)* | Benchmarks empíricos en T4 |
+| docs/faq.md *(pendiente v1.0.0)* | Preguntas frecuentes (20+) |
+| docs/troubleshooting.md *(pendiente v1.0.0)* | Errores comunes y soluciones (15+) |
+| docs/related_work.md *(pendiente v1.0.0)* | Trabajo relacionado y posicionamiento |
+| [CHANGELOG.md](CHANGELOG.md) | Historial de versiones (v1.0 → v2.4) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo contribuir al proyecto |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Código de conducta |
 | [SECURITY.md](SECURITY.md) | Política de seguridad |
@@ -470,7 +470,7 @@ Si usas este pipeline en tu investigación, por favor cita:
   month        = dec,
   year         = 2026,
   publisher    = {Zenodo},
-  version      = {v2.3.1},
+  version      = {v2.4},
   doi          = {10.5281/zenodo.TU-DOI-AQUÍ},
   url          = {https://github.com/redentor159/pipeline-hibrido-screening-prisma},
   note         = {Extended version of arXiv preprint 2611.XXXXX}
@@ -493,7 +493,7 @@ Si usas este pipeline en tu investigación, por favor cita:
 
 ### APA 7ª edición
 
-> Soria Vásquez, J. J. A. (2026). *Pipeline Híbrido de Recuperación de Información para Screening PRISMA* (Versión v2.3.1) [Software]. Zenodo. https://doi.org/10.5281/zenodo.TU-DOI-AQUÍ
+> Soria Vásquez, J. J. A. (2026). *Pipeline Híbrido de Recuperación de Información para Screening PRISMA* (Versión v2.4) [Software]. Zenodo. https://doi.org/10.5281/zenodo.TU-DOI-AQUÍ
 
 > 📖 Para más formatos (Chicago, IEEE), ver [CITATION.cff](CITATION.cff). GitHub mostrará automáticamente el botón "Cite this repository" cuando el archivo exista.
 

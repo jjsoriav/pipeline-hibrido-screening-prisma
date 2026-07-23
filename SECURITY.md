@@ -6,14 +6,16 @@ El proyecto mantiene soporte de seguridad para las siguientes versiones:
 
 | Versión | Soportada | Fecha de lanzamiento | Último patch |
 |---------|-----------|----------------------|--------------|
-| v2.3.1  | ✅ Sí     | 2026-07-16           | v2.3.1       |
-| v2.3    | ✅ Sí     | 2026-07-15           | v2.3.1       |
-| v2.2    | ⚠️ Solo críticos | 2026-07-14    | v2.3.1       |
-| v2.1    | ⚠️ Solo críticos | 2026-07-13    | v2.3.1       |
+| v2.4    | ✅ Sí     | 2026-07-23           | v2.4         |
+| v2.3.2  | ✅ Sí     | 2026-07-21           | v2.4         |
+| v2.3.1  | ✅ Sí     | 2026-07-16           | v2.4         |
+| v2.3    | ⚠️ Solo críticos | 2026-07-15      | v2.4         |
+| v2.2    | ⚠️ Solo críticos | 2026-07-14      | v2.4         |
+| v2.1    | ⚠️ Solo críticos | 2026-07-13      | v2.4         |
 | v2.0    | ❌ No     | 2026-07-12           | —            |
 | v1.0    | ❌ No     | 2026-07-12           | —            |
 
-> Recomendamos usar siempre la última versión estable (v2.3.1 o superior).
+> Recomendamos usar siempre la última versión estable (v2.4 o superior).
 
 ---
 
@@ -32,7 +34,7 @@ cualquiera y podrían ser explotados maliciosamente.
    - Pasos para reproducir
    - Impacto potencial (severidad: baja/media/alta/crítica)
    - Solución propuesta (si tienes una)
-   - Versión afectada (v2.3.1, v2.3, v2.2, etc.)
+   - Versión afectada (v2.4, v2.3.2, v2.3.1, etc.)
 
 ### Tiempos de respuesta
 
@@ -159,7 +161,7 @@ Riesgo teórico: inyección HTML/JS si un paper tiene título malicioso.
 - **Severidad**: Baja (mitigada con hash)
 - **Estado**: Aceptada (trade-off por velocidad)
 - **Mitigación**: hash MD5 + validación de tamaño + detección de corrupción
-- **Fix permanente planificado**: migrar a `.npy` o `.safetensors` en v2.4
+- **Fix permanente planificado**: migrar a `.npy` (evaluación en v2.0.0, julio 2027)
 
 ### VP-002: Unpaywall recibe DOIs externamente
 - **Severidad**: Baja
@@ -179,6 +181,8 @@ Riesgo teórico: inyección HTML/JS si un paper tiene título malicioso.
 
 | Fecha | Versión | Evento |
 |-------|---------|--------|
+| 2026-07-23 | v2.4 | Política actualizada: v2.4 como versión estable actual; 5 nuevas funciones de exportación y screening |
+| 2026-07-21 | v2.3.2 | Guard de división por cero en Match_Score; Export ASReview compatible; aplicación de optimizaciones v2.3 |
 | 2026-07-16 | v2.3.1 | Política de seguridad publicada |
 | 2026-07-15 | v2.3 | Fix crítico de integridad del cache hash (no era vulnerabilidad de seguridad, sino de reproducibilidad) |
 | 2026-07-13 | v2.1 | Implementación inicial de sanitización HTML |
@@ -202,7 +206,7 @@ Agradecemos especialmente a:
 - **Asunto obligatorio**: `[SECURITY] Pipeline IR Híbrido`
 - **Respuesta**: máximo 48 horas
 
-Para consultas no confidenciales, usa [GitHub Issues](https://github.com/TU-USUARIO/hybrid-search-colab/issues).
+Para consultas no confidenciales, usa [GitHub Issues](https://github.com/redentor159/pipeline-hibrido-screening-prisma/issues).
 
 ---
 
