@@ -116,11 +116,11 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 - 🐰 **Seed Pack para snowballing visual**: CSV Top-20 compatible con Research Rabbit + Local Citation Network + Litmaps
 - 📝 **Asistente thesis_target opcional**: formulario ipywidgets con 5 campos en inglés (NO traduce, solo guía)
 
-### Compliance
-- ✅ **PRISMA 2020** compliance
-- ✅ **PRISMA-S** search reporting
-- ✅ **PRISMA-trAIce** AI-as-tool reporting
-- ✅ **RAISE** recommendations (Cochrane/Campbell endorsed)
+### Compliance y Alineación
+- ⚠️ **PRISMA 2020**: Automatiza el diagrama de flujo (facilita cumplimiento; requiere protocolo humano)
+- ⚠️ **PRISMA-S**: Estructura reporte de metadatos (requiere documentación de Boolean queries)
+- ✅ **PRISMA-trAIce**: Formato oficial de IA como herramienta (transparencia *by Human / by AI*)
+- ⚖️ **RAISE**: Alineado con recomendaciones de supervisión humana (Cochrane/Campbell endorsed)
 
 ---
 
