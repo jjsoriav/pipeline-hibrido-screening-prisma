@@ -323,6 +323,20 @@ flowchart LR
     UNION  ==> CE
     CE     ==> RANK
     RANK   --> EXPORT
+
+     SCOPUS:::source
+     WOS:::source
+     EBSCO:::source
+     CORPUS:::mainFlow
+     BM25:::process
+     SBERT:::process
+     UNION:::mainFlow
+     CE:::mainFlow
+     RANK:::mainFlow
+     EXPORT:::process
+    classDef mainFlow fill:#ffffff,stroke:#000000,stroke-width:2px,color:#000000,font-family:Arial,font-weight:bold
+    classDef process  fill:#ffffff,stroke:#000000,stroke-width:1px,color:#000000,font-family:Arial
+    classDef source   fill:#f8f9fa,stroke:#444444,stroke-width:1px,color:#444444,font-family:Arial
 ```
 
 ### Fases y fortalezas
@@ -377,6 +391,71 @@ Caso planeado: corpus de 3,000 papers de management/business.
 ---
 
 ## 📈 Validación y benchmarks
+
+### Diagrama de flujo de la validación PRISMA
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+ subgraph PHASE1["FASE 1: IDENTIFICACIÓN"]
+    direction TB
+        S1["Scopus<br>(n = 4,229)"]
+        S2["Web of <br> Science<br>(n = 2,632)"]
+        TOTAL["Total bruto <br> identificado<br>(n = 6,861)"]
+  end
+ subgraph PHASE2["FASE 2: PREPROCESAMIENTO"]
+    direction TB
+        ETL["Filtrado <br> Algorítmico<br>(Basado <br> en reglas)"]
+        DUP["Duplicados <br> eliminados<br>(n = 2,018)"]
+        NOABS["Sin abstract<br>(n = 131)"]
+        CLEAN["Corpus limpio<br>(n = 4,712)"]
+  end
+ subgraph PHASE3["FASE 3: SCREENING POR IA (Pipeline IR)"]
+    direction TB
+        BM25["Modelo <br> Léxico <br> BM25 Okapi<br>(Top-500)"]
+        SBERT["Modelo <br> Semántico <br> SBERT<br>(Top-500)"]
+        UNION["Unión de <br> candidatos<br>(n = 807 <br> artículos únicos)<br> 307 Solo BM25<br>193 AMBOS<br>307 Solo SBERT"]
+        EXCL["Excluidos <br> por IA<br>(Fuera del Top-500)<br>(n = 3,905)"]
+        CE["Re-ranking <br> Neuronal <br>(Cross-Encoder)<br>ms-marco-MiniLM-L-6-v2"]
+  end
+ subgraph PHASE4["FASE 4: RESULTADOS"]
+    direction TB
+        METRICS["Métricas de <br> Evaluación<br>Relevancia Absoluta <br>(Top-1) = 97.7% <br> MRR = 1.000"]
+        GS["Artículos GS <br> recuperados<br>35 / 64 <br>(Recall = 54.7%)"]
+  end
+    S1 --> TOTAL
+    S2 --> TOTAL
+    TOTAL ==> ETL
+    ETL -.-> DUP & NOABS
+    ETL ==> CLEAN
+    CLEAN ==> BM25 & SBERT
+    BM25 ==> UNION
+    SBERT ==> UNION
+    CLEAN -.-> EXCL
+    UNION ==> CE
+    CE ==> METRICS & GS
+
+     S1:::process
+     S2:::process
+     TOTAL:::mainFlow
+     ETL:::process
+     DUP:::discard
+     NOABS:::discard
+     CLEAN:::mainFlow
+     BM25:::process
+     SBERT:::process
+     UNION:::mainFlow
+     EXCL:::discard
+     CE:::process
+     METRICS:::mainFlow
+     GS:::mainFlow
+    classDef mainFlow fill:#ffffff,stroke:#000000,stroke-width:2px,color:#000000,font-family:Arial,font-weight:bold
+    classDef process fill:#ffffff,stroke:#000000,stroke-width:1px,color:#000000,font-family:Arial
+    classDef discard fill:#f8f9fa,stroke:#666666,stroke-width:1px,stroke-dasharray: 5 5,color:#666666,font-family:Arial
+```
 
 ### Resultados empíricos (Gold Standard Liu et al. 2023)
 
