@@ -391,32 +391,36 @@ Caso planeado: corpus de 3,000 papers de management/business.
 ### Diagrama de flujo de la validación PRISMA
 
 ```mermaid
-flowchart TD
+---
+config:
+  layout: elk
+---
+flowchart LR
  subgraph PHASE1["FASE 1: IDENTIFICACIÓN"]
-    direction LR
+    direction TB
         S1["Scopus<br>(n = 4,229)"]
-        S2["Web of Science<br>(n = 2,632)"]
-        TOTAL["Total bruto identificado<br>(n = 6,861)"]
+        S2["Web of <br> Science<br>(n = 2,632)"]
+        TOTAL["Total bruto <br> identificado<br>(n = 6,861)"]
   end
  subgraph PHASE2["FASE 2: PREPROCESAMIENTO"]
-    direction LR
-        ETL["Filtrado Algorítmico<br>(Basado en reglas)"]
-        DUP["Duplicados eliminados<br>(n = 2,018)"]
+    direction TB
+        ETL["Filtrado <br> Algorítmico<br>(Basado <br> en reglas)"]
+        DUP["Duplicados <br> eliminados<br>(n = 2,018)"]
         NOABS["Sin abstract<br>(n = 131)"]
         CLEAN["Corpus limpio<br>(n = 4,712)"]
   end
- subgraph PHASE3["FASE 3: SCREENING POR IA"]
-    direction LR
-        BM25["BM25 Okapi<br>(Top-500)"]
-        SBERT["SBERT<br>(Top-500)"]
-        UNION["Unión de candidatos<br>(n = 807 únicos)<br>307 Solo BM25 · 193 AMBOS · 307 Solo SBERT"]
-        EXCL["Excluidos por IA<br>(n = 3,905)"]
-        CE["Re-ranking Neuronal<br>(Cross-Encoder)<br>ms-marco-MiniLM-L-6-v2"]
+ subgraph PHASE3["FASE 3: SCREENING POR IA (Pipeline IR)"]
+    direction TB
+        BM25["Modelo <br> Léxico <br> BM25 Okapi<br>(Top-500)"]
+        SBERT["Modelo <br> Semántico <br> SBERT<br>(Top-500)"]
+        UNION["Unión de <br> candidatos<br>(n = 807 <br> artículos únicos)<br> 307 Solo BM25<br>193 AMBOS<br>307 Solo SBERT"]
+        EXCL["Excluidos <br> por IA<br>(Fuera del Top-500)<br>(n = 3,905)"]
+        CE["Re-ranking <br> Neuronal <br>(Cross-Encoder)<br>ms-marco-MiniLM-L-6-v2"]
   end
  subgraph PHASE4["FASE 4: RESULTADOS"]
-    direction LR
-        METRICS["Métricas de Evaluación<br>Relevancia Absoluta (Top-1) = 97.7%<br>MRR = 1.000"]
-        GS["Artículos GS recuperados<br>35 / 64 (Recall = 54.7%)"]
+    direction TB
+        METRICS["Métricas de <br> Evaluación<br>Relevancia Absoluta <br>(Top-1) = 97.7% <br> MRR = 1.000"]
+        GS["Artículos GS <br> recuperados<br>35 / 64 <br>(Recall = 54.7%)"]
   end
     S1 --> TOTAL
     S2 --> TOTAL
