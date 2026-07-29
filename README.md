@@ -38,7 +38,9 @@
 
 ## 🎯 Resumen Ejecutivo
 
-El **Pipeline Híbrido de Recuperación de Información para Screening PRISMA** es un motor de búsqueda académica implementado en Python sobre Google Colab (GPU T4, costo monetario cero), diseñado para automatizar la fase de **screening PRISMA** en revisiones sistemáticas de literatura (SLR).
+El **Pipeline Híbrido de Recuperación de Información para Screening PRISMA** es un motor de búsqueda académica implementado en Python sobre Google Colab (GPU T4, costo monetario cero*), diseñado para automatizar la fase de **screening PRISMA** en revisiones sistemáticas de literatura (SLR).
+
+*\*El costo cero depende del uso bajo la capa gratuita estándar de Google Colab.*
 
 El pipeline encadena tres etapas complementarias de *Information Retrieval* — **BM25 Okapi** (recuperación léxica), **SBERT all-mpnet-base-v2** (recuperación semántica densa) y **Cross-Encoder ms-marco-MiniLM-L-6-v2** (re-ranking neuronal) — en una arquitectura **Sparse → Dense → Rerank** que opera en modo **zero-shot**: no requiere datos de entrenamiento ni etiquetado humano.
 
@@ -81,8 +83,8 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 - **Elimina el silencio documental** combinando búsqueda léxica exacta (BM25) con comprensión semántica (SBERT)
 - **Elimina la fatiga cognitiva** delegando el ranking de relevancia a un juez neuronal (Cross-Encoder)
 - **Opera en zero-shot** — no necesita que el usuario etiquete artículos como "relevante/irrelevante"
-- **Costo $0** — ejecutable en Google Colab con GPU T4 gratuita
-- **Cumple PRISMA-trAIce** — primera herramienta en documentar el cumplimiento de los 14 ítems de transparencia en uso de IA para revisiones sistemáticas (Holst et al., 2025)
+- **Costo $0*** — ejecutable en Google Colab con GPU T4 gratuita (sujeto a las cuotas y límites de inactividad de la capa gratuita estándar)
+- **Cumple PRISMA-trAIce** — herramienta pionera diseñada nativamente para documentar el cumplimiento de los 14 ítems de transparencia en uso de IA para revisiones sistemáticas (Holst et al., 2025)
 
 ---
 
@@ -358,7 +360,8 @@ El gap más visible entre este pipeline y alternativas como BGE-M3 es que SBERT 
 | Fusión A∪B | Une AMBOS Top-100. ✅ El paper sobrevive vía BM25 |
 | Cross-Encoder | Lee texto COMPLETO. ✅ Confirma relevancia |
 
-**Probabilidad de pérdida**: P(truncado) × P(sin keywords) × P(sin tangencia BM25) ≈ 0.10 × 0.05 × 0.02 = **0.01%**
+**Probabilidad de pérdida**: P(truncado) × P(sin keywords) × P(sin tangencia BM25) ≈ 0.10 × 0.05 × 0.02 = **0.01%***  
+*\*Ejemplo teórico de mitigación probabilística asumiendo independencia estadística. No representa un benchmark empírico.*
 
 > 📖 Para arquitectura detallada con auditoría matemática, ver [docs/architecture.md](docs/architecture.md).
 
