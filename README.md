@@ -578,22 +578,26 @@ Si usas este pipeline en tu investigación, por favor cita:
 }
 ```
 
-### BibTeX (artículo científico en preparación)
+### BibTeX (Artículo aceptado en conferencia Scopus — LEIRD 2026)
 
 ```bibtex
-@article{soria_vasquez_2026_discipline_aware,
-  title   = {Discipline-Aware Cross-Encoder Selection for Hybrid Retrieval 
-             in Systematic Literature Screening: A Multi-Domain Validation Study},
-  author  = {Soria Vásquez, José Jesús Alejandro},
-  journal = {Working Paper / En preparación para arbitraje},
-  year    = {2026},
-  note    = {Código fuente y artefactos de reproducibilidad disponibles en GitHub}
+@inproceedings{soria_vasquez_2026_hybrid_ir_prisma,
+  title        = {Hybrid IR Pipeline (Retrieve and Rerank) for PRISMA Screening Automation in Systematic Literature Reviews},
+  author       = {Soria V{\'a}squez, Jos{\'e} Jes{\'u}s Alejandro and Arroyo Ulloa, Maximiliano Rodolfo and S{\'a}nchez P{\'e}rez, Joselito},
+  booktitle    = {Proceedings of the 4th International Conference on Entrepreneurship, Innovation and Regional Development (LEIRD 2026)},
+  series       = {LACCEI International Multi-Conference},
+  year         = {2026},
+  month        = dec,
+  note         = {Accepted for presentation and publication in Scopus-indexed conference proceedings (Paper ID: 433)}
 }
 ```
 
 ### APA 7ª edición
 
-> Soria Vásquez, J. J. A. (2026). *Pipeline Híbrido de Recuperación de Información para Screening PRISMA* (Versión v2.4) [Software]. Zenodo. https://doi.org/10.5281/zenodo.TU-DOI-AQUÍ
+- **Software**:
+  > Soria Vásquez, J. J. A. (2026). *Pipeline Híbrido de Recuperación de Información para Screening PRISMA* (Versión v2.4) [Software]. Zenodo. https://doi.org/10.5281/zenodo.TU-DOI-AQUÍ
+- **Artículo de Conferencia (Aceptado en Scopus)**:
+  > Soria Vásquez, J. J. A., Arroyo Ulloa, M. R., & Sánchez Pérez, J. (2026). *Hybrid IR Pipeline (Retrieve and Rerank) for PRISMA Screening Automation in Systematic Literature Reviews*. En *Proceedings of the 4th International Conference on Entrepreneurship, Innovation and Regional Development (LEIRD 2026)*. LACCEI. [Aceptado / Indexado en Scopus].
 
 > 📖 Para más formatos (Chicago, IEEE), ver [CITATION.cff](CITATION.cff). GitHub mostrará automáticamente el botón "Cite this repository" cuando el archivo exista.
 
@@ -645,29 +649,38 @@ Este proyecto está licenciado bajo la [Licencia MIT](LICENSE).
 ---
 
 <a id="autor-y-contacto"></a>
-## 👨‍🎓 Autor y contacto
+## 👨‍🎓 Equipo de investigación y contacto
 
+### Autor Principal
 **José Jesús Alejandro Soria Vásquez**  
 Estudiante de noveno ciclo de Ingeniería Industrial (décimo superior de su promoción).  
-Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.
+Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.  
+- 🎓 **ORCID**: [0009-0000-0688-2399](https://orcid.org/0009-0000-0688-2399)  
+- 📧 **Correo**: 72624280@usat.pe | josesoria554@gmail.com  
+- 📱 **Móvil**: +51 936 646 755  
+- 🐙 **GitHub**: [@redentor159](https://github.com/redentor159)  
 
 > *Biografía:* Su investigación integra la simulación de eventos discretos para la optimización de inventarios estocásticos con el diseño de arquitecturas de Recuperación de Información asistidas por IA. Actualmente, desarrolla soluciones analíticas para maximizar la eficiencia en entornos de manufactura (MTO) y revisiones sistemáticas.
 
-**Asesor**: Ing. Maximiliano Rodolfo Arroyo Ulloa
+### Asesor de Investigación y Coautor
+**Ing. Maximiliano Rodolfo Arroyo Ulloa, Mgtr.**  
+Docente ordinario del Departamento de Ingeniería, Universidad Católica Santo Toribio de Mogrovejo (USAT).  
+- 🎓 **ORCID**: [0000-0002-6066-6299](https://orcid.org/0000-0002-6066-6299)  
+- 🔬 **Scopus Author ID**: [57220033365](https://www.scopus.com/authid/detail.uri?authorId=57220033365)  
+- 📧 **Correo institucional**: marroyo@usat.pe  
 
-### Contacto
-
-- 📧 Correo: 72624280@usat.pe | josesoria554@gmail.com
-- 📱 Móvil: +51 936 646 755
-- 🐙 GitHub: [@redentor159](https://github.com/redentor159)
-- 🎓 ORCID: [0009-0000-0688-2399](https://orcid.org/0009-0000-0688-2399)
-- 📄 arXiv preprint: En preparación / depósito previsto noviembre 2026
+### Coautor y Colaborador Docente
+**Ing. Joselito Sánchez Pérez, Mgtr.**  
+Docente del Departamento de Ingeniería, Universidad Católica Santo Toribio de Mogrovejo (USAT).  
+Maestro en Ingeniería Industrial, con más de 16 años de experiencia académica e industrial en ingeniería de planta, operaciones y mantenimiento.  
+- 🎓 **ORCID**: [0000-0002-1525-8149](https://orcid.org/0000-0002-1525-8149)  
+- 📧 **Correo institucional**: jsanchez@usat.pe  
 
 ### Citaciones académicas
 
 Si usas este pipeline en tu tesis o paper, por favor:
 1. Cita el software (BibTeX arriba)
-2. Cita el preprint/paper cuando esté formalmente depositado y publicado
+2. Cita el artículo de conferencia aceptado en LEIRD 2026 (LACCEI / Scopus)
 3. Abre un Issue compartiendo tu caso de uso (nos ayuda a mejorar)
 
 ---

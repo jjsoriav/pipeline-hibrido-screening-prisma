@@ -15,6 +15,16 @@ authors:
     orcid: "https://orcid.org/0009-0000-0688-2399"
     affiliation: "Universidad Católica Santo Toribio de Mogrovejo (USAT)"
     email: "72624280@usat.pe"
+  - family-names: "Arroyo Ulloa"
+    given-names: "Maximiliano Rodolfo"
+    orcid: "https://orcid.org/0000-0002-6066-6299"
+    affiliation: "Universidad Católica Santo Toribio de Mogrovejo (USAT)"
+    email: "marroyo@usat.pe"
+  - family-names: "Sánchez Pérez"
+    given-names: "Joselito"
+    orcid: "https://orcid.org/0000-0002-1525-8149"
+    affiliation: "Universidad Católica Santo Toribio de Mogrovejo (USAT)"
+    email: "jsanchez@usat.pe"
 type: software
 version: "v2.4"
 date-released: "2026-07-23"
@@ -34,19 +44,33 @@ keywords:
   - discipline-aware
 license: MIT
 preferred-citation:
-  type: article
+  type: conference-paper
   title: >-
-    Discipline-Aware Cross-Encoder Selection for Hybrid Retrieval
-    in Systematic Literature Screening: A Multi-Domain Validation Study
+    Hybrid IR Pipeline (Retrieve and Rerank) for PRISMA Screening Automation
+    in Systematic Literature Reviews
   authors:
     - family-names: "Soria Vásquez"
       given-names: "José Jesús Alejandro"
-  journal: "Scientometrics"
-  year: 2027
+      orcid: "https://orcid.org/0009-0000-0688-2399"
+      affiliation: "Universidad Católica Santo Toribio de Mogrovejo (USAT)"
+    - family-names: "Arroyo Ulloa"
+      given-names: "Maximiliano Rodolfo"
+      orcid: "https://orcid.org/0000-0002-6066-6299"
+      affiliation: "Universidad Católica Santo Toribio de Mogrovejo (USAT)"
+    - family-names: "Sánchez Pérez"
+      given-names: "Joselito"
+      orcid: "https://orcid.org/0000-0002-1525-8149"
+      affiliation: "Universidad Católica Santo Toribio de Mogrovejo (USAT)"
+  collection-title: >-
+    Proceedings of the 4th International Conference on Entrepreneurship,
+    Innovation and Regional Development (LEIRD 2026)
+  conference:
+    name: "4th International Conference on Entrepreneurship, Innovation and Regional Development (LEIRD 2026)"
+  year: 2026
+  month: 12
   notes: >-
-    Extended version of arXiv preprint 2611.XXXXX.
-    An earlier abbreviated version was presented at LACCEI 2025
-    (Scopus proceedings).
+    Accepted Full Paper for presentation and publication in Scopus-indexed
+    conference proceedings (Paper ID: 433).
 identifiers:
   - type: doi
     value: "10.5281/zenodo.TU-DOI-AQUÍ"
