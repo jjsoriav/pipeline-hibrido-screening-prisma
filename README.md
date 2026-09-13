@@ -1,14 +1,18 @@
 # 🎓 Pipeline Híbrido de Recuperación de Información para Screening PRISMA
 
-![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1HtOkZc1HA6B6NM8WnpwahqkBsPXKivIv?usp=sharing)
 ![Google Colab](https://img.shields.io/badge/Google%20Colab-T4%20GPU-F9AB00.svg)
+![Cost](https://img.shields.io/badge/Cost-$0_(Colab)-success)
+![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
 ![Methodology](https://img.shields.io/badge/Methodology-PRISMA_Aligned-blue)
 ![Architecture](https://img.shields.io/badge/Architecture-Retrieve_%26_Re--Rank-purple)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
-![Cost](https://img.shields.io/badge/Cost-$0_(Colab)-success)
 ![Version](https://img.shields.io/badge/Version-v2.4-blue)
 ![Models](https://img.shields.io/badge/Models-6_verified-brightgreen)
 ![Status](https://img.shields.io/badge/Status-Production_Ready-success)
+
+> 🚀 **Demo en vivo (1 clic)**: Ejecuta el pipeline completo de inmediato en Google Colab con GPU T4 gratuita:  
+> 👉 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1HtOkZc1HA6B6NM8WnpwahqkBsPXKivIv?usp=sharing)
 
 > **Tagline**: Motor de búsqueda académica híbrida para optimizar y priorizar el screening PRISMA. Ejecutable en Google Colab con GPU T4 gratuita, sin APIs comerciales, con taxonomía de 4 arquitecturas discipline-aware orientadas a mitigar la deriva semántica.
 
@@ -129,11 +133,11 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 
 ## 🎬 Demo en vivo
 
-> **Nota**: la demo interactiva externa fue evaluada y descartada. El notebook de Google Colab (badge arriba ☝️) cumple la función de demo interactiva sin requerir hosting externo. Ver [docs/architecture.md](docs/architecture.md#11-decisiones-de-diseño-y-features-descartados-fuera-de-alcance) para la justificación técnica de descartes.
-
-Mientras tanto, puedes probar el pipeline directamente en Google Colab:
+El pipeline se ejecuta de forma interactiva directamente en Google Colab. No requiere instalación local ni servidores externos:
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1HtOkZc1HA6B6NM8WnpwahqkBsPXKivIv?usp=sharing)
+
+> 💡 **Decisión de diseño**: En lugar de desplegar una app web externa en servidores con recursos limitados o de pago, el notebook de Google Colab cumple nativamente la función de demo interactiva y entorno productivo, garantizando acceso a GPU T4 gratuita y total privacidad de los datos al investigador (ver [docs/architecture.md](docs/architecture.md#11-decisiones-de-diseño-y-features-descartados-fuera-de-alcance)).
 
 ---
 
