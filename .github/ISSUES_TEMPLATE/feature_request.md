@@ -42,7 +42,7 @@ assignees: ''
 
 **Checklist antes de enviar**:
 - [ ] He buscado issues existentes y esta feature no está solicitada
-- [ ] He verificado que no existe ya en el roadmap (ver docs/roadmap.md)
+- [ ] He verificado que no está entre las características descartadas o fuera de alcance (ver docs/architecture.md §11)
 - [ ] He describí el problema claramente
 - [ ] He propuesto una solución concreta
 

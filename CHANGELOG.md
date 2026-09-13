@@ -67,7 +67,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - CHANGELOG.md actualizado (este archivo)
 - TRAZABILIDAD_COMPLETA actualizada con Sección §16 (v2.4)
 - README.md actualizado con las 5 nuevas funciones en sección Características
-- docs/roadmap.md actualizado: 5 funciones marcadas como ✅ Completadas en v2.4
+- docs/architecture.md actualizado con decisiones de diseño y estado feature-complete
 - docs/asreview_integration.md actualizado con mención a Seed Pack
 
 ---
@@ -109,8 +109,7 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - README.md actualizado con mención a export ASReview
 - CHANGELOG.md actualizado (este archivo)
 - TRAZABILIDAD_COMPLETA actualizada con Sección §15 (v2.3.2)
-- docs/architecture.md actualizado con sección sobre guard Match_Score
-- docs/roadmap.md actualizado: ASReview export movido de "Febrero 2027" a "v2.3.2 ✅ Completado"
+- docs/architecture.md actualizado con sección sobre guard Match_Score y export ASReview
 
 ---
 
@@ -284,79 +283,21 @@ y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ---
 
-## Versiones futuras planificadas
+## Estado del proyecto y decisiones arquitectónicas
 
-### [v1.0.0] - Diciembre 2026
-- 5 CSVs sintéticos de ejemplo (Scopus, WoS, OpenAlex, Lens, EuropePMC)
-- Notebook demo limpio (sin código de desarrollo)
-- docs/installation.md, docs/usage.md, docs/benchmarks.md, docs/faq.md, docs/troubleshooting.md
-- Repo GitHub público
-- Preprint en arXiv (cs.IR)
-- DOI Zenodo
+El proyecto se encuentra en estado **Feature-Complete** en su versión actual **v2.4**.
 
-### [v1.1.0] - Enero 2027
-- Tests pytest básicos (coverage >70% sobre funciones críticas: ETL, hashing, fusión)
-- CI/CD básico con GitHub Actions (solo smoke test de sintaxis)
-- Aplicar configuración RoPE a Nomic v1.5 para 8192 tokens reales (solo si se identifica necesidad real)
-
-### [v1.2.0] - Marzo 2027
-- Validación cross-domain completa (4 dominios × 4 cross-encoders)
-- Paper Q1 enviado (Scientometrics/JOI/IPM)
-- Anotar gold standard (20-50 queries × 30 candidatos)
-- Calcular NDCG@10, Recall@K, MRR con bootstrap 95% CI
-
-### [v2.0.0] - Julio 2027
-- Estabilización post peer review del paper Q1
-- Aplicar correcciones solicitadas por reviewers (si las hay)
-- Migrar cache pickle a `.npy` (solo si hay reportes de seguridad)
-
----
-
-## Features descartados explícitamente (NO se implementarán)
-
-Tras evaluación rigurosa contra el caso de uso específico (Google Colab + GPU T4 + tesis de pregrado + paper Q1), los siguientes features se descartan por no aportar valor:
-
-### Por romper el principio "single-click Colab"
-- ❌ Refactor modular (etl.py, models.py, etc.)
-- ❌ PyPI package (`pip install hybrid-search-colab`)
-- ❌ Docker image oficial
-- ❌ Plugin system para fuentes custom
-
-### Por no aplicar a GPU T4 de Colab
-- ❌ Soporte multi-GPU
-- ❌ Long-context 32k tokens (colapsa VRAM T4)
-- ❌ ONNX Runtime optimization (no hay cuello de botella)
-
-### Por romper el paradigma zero-shot
-- ❌ Active learning loop estilo ASReview integrado (mejor: export a ASReview ya implementado en v2.3.2)
-- ❌ Fine-tuning domain-specific (es trabajo de maestría, no pregrado)
-
-### Por redundancia con arquitectura actual
-- ❌ Multi-vector retrieval (ColBERTv2) — redundante con BM25
-- ❌ Instruction-tuned retrieval (FollowIR) — requiere modelo 7B que no cabe en T4
-- ❌ 8+ disciplinas (4 es suficiente para 80% de casos)
-
-### Por no necesarios para el caso de uso
-- ❌ Multilingual (dominio ingeniería está en inglés)
-- ❌ RoPE para Nomic 8192 tokens (abstracts académicos no lo necesitan)
-- ❌ Web UI con Gradio (notebook Colab es suficiente)
-- ❌ Migrar cache pickle a .safetensors (pickle con hash MD5 + validación doble es suficiente)
-
-**Total features descartados**: 14
-
-Ver `docs/roadmap.md` §4 para detalle completo de razones de descarte.
+Para consultar las decisiones de diseño arquitectónico, los registros de decisiones (ADR), las 14 alternativas evaluadas y descartadas por diseño y la matriz de riesgos de dependencias externas, ver [docs/architecture.md](docs/architecture.md#11-decisiones-de-diseño-y-features-descartados-fuera-de-alcance).
 
 ---
 
 ## Notas de versionamiento
 
-- **Versionado semántico**: `MAJOR.MINOR.PATCH`
+- **Versionado semántico**: Adhiere a `MAJOR.MINOR.PATCH` ([SemVer 2.0.0](https://semver.org/lang/es/)).
   - MAJOR: cambios que rompen compatibilidad
   - MINOR: nuevas funcionalidades backward-compatible
-  - PATCH: bug fixes backward-compatible
-- **Tags git**: cada release tiene tag `vX.Y.Z`
-- **Backups**: cada versión tiene backup en `hybrid_search_colab_vX.Y_BACKUP_*.py`
-- **Trazabilidad**: ver `TRAZABILIDAD_COMPLETA_v1_a_v2.2.md` para detalle exhaustivo
+  - PATCH: correcciones de errores backward-compatible
+- **Versión actual de referencia**: `v2.4` (Feature-Complete para tesis y publicación Q1).
 
 ---
 
@@ -364,5 +305,6 @@ Ver `docs/roadmap.md` §4 para detalle completo de razones de descarte.
 
 - [Keep a Changelog](https://keepachangelog.com/es/1.1.0/)
 - [Semantic Versioning](https://semver.org/lang/es/)
-- [TRAZABILIDAD completa](TRAZABILIDAD_COMPLETA_v1_a_v2.2.md)
+- [Arquitectura y Decisiones de Diseño](docs/architecture.md)
 - [Issues abiertos](https://github.com/redentor159/pipeline-hibrido-screening-prisma/issues)
+

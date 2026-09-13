@@ -19,6 +19,10 @@
 8. [Cache de embeddings](#8-cache-de-embeddings)
 9. [Selector de 4 arquitecturas](#9-selector-de-4-arquitecturas)
 10. [Limitaciones técnicas conocidas](#10-limitaciones-técnicas-conocidas)
+11. [Decisiones de diseño y features descartados (Fuera de alcance)](#11-decisiones-de-diseño-y-features-descartados-fuera-de-alcance)
+12. [Matriz de dependencias externas, riesgos y reproducibilidad](#12-matriz-de-dependencias-externas-riesgos-y-reproducibilidad)
+13. [Privacidad de datos, seguridad e integridad computacional](#13-privacidad-de-datos-seguridad-e-integridad-computacional)
+14. [Auditoría matemática línea por línea](#14-auditoría-matemática-línea-por-línea)
 
 ---
 
@@ -449,11 +453,150 @@ Los 6 modelos (2 bi-encoders + 4 cross-encoders) fueron verificados 6/6 OK el 16
 
 - **Impacto**: si todos los logits son idénticos, división por cero
 - **Mitigación**: caso extremadamente improbable
-- **Para v2.4**: añadir guard `if max_sc > min_sc`
+- **Estado**: Resuelto en v2.3.2 mediante guard `if max_sc > min_sc:` con fallback a 100.0 si son idénticos
 
 ---
 
-## Auditoría matemática línea por línea
+## 11. Decisiones de diseño y features descartados (Fuera de alcance)
+
+Esta sección documenta formalmente los **Architectural Decision Records (ADR)** y las decisiones de diseño del pipeline, explicitando las alternativas tecnológicas evaluadas y **descartadas por diseño**.
+
+El principio rector es la adecuación estricta al caso de uso real: **Google Colab con GPU T4 gratuita, ejecución en un solo clic ("single-click Colab"), un solo archivo Python (no modularizado), tesis de ingeniería y publicación en revista científica Q1**. Toda funcionalidad que rompa la reproducibilidad, agregue fricción de infraestructura externa o no aporte valor cuantificable al screening sistemático de literatura es descartada explícitamente.
+
+### 11.1 Features descartados por romper el principio "single-click Colab"
+
+| Feature evaluado | Razón técnica de descarte |
+|------------------|---------------------------|
+| **Refactor modular** (`etl.py`, `models.py`, `ranking.py`, etc.) | Dividir el código en múltiples archivos obligaría al investigador a clonar un repositorio, configurar rutas de Python, lidiar con imports relativos o empaquetar librerías. Rompe la simplicidad radical de *"abrir notebook en Colab y ejecutar en un clic"*. |
+| **Paquete PyPI** (`pip install hybrid-search-colab`) | Requiere mantenimiento continuo de `setup.py`/`pyproject.toml`, resolución de conflictos de dependencias entre entornos y modularización forzada. El notebook autocontenido de Google Colab cumple mucho mejor la función de distribución transparente para investigadores. |
+| **Imagen Docker oficial** | No aplica a Google Colab. Solo sería justificable para despliegues en servidores locales o clusters cerrados, lo cual es ajeno al perfil de estudiantes e investigadores que usan Colab sin infraestructura propia. |
+| **Sistema de plugins para fuentes custom** | Prematuro e innecesariamente complejo sin arquitectura modular. La adición de nuevas fuentes académicas se resuelve de manera más robusta mediante PRs directos que extiendan la heurística de detección de columnas en el ETL unificado. |
+
+### 11.2 Features descartados por no aplicar a GPU T4 de Google Colab
+
+| Feature evaluado | Razón técnica de descarte |
+|------------------|---------------------------|
+| **Soporte multi-GPU (Distributed Data Parallel)** | En el tier gratuito de Google Colab solo se dispone de 1 GPU Nvidia Tesla T4 (15 GB VRAM). Añadir código para DataParallel o FSDP añade complejidad muerta y riesgo de bugs. |
+| **Contextos ultra-largos (Long-context 32k tokens con modelos 7B)** | Modelos como `gte-Qwen2-7B` soportan 32k tokens pero pesan ~14 GB en FP16 (al límite de la VRAM de la T4 sin espacio para batches) y colapsan la memoria al calcular atención en 32k. Dado que los abstracts académicos tienen un promedio de ~250 palabras (~330 tokens), el contexto de 384 tokens de MPNet y 2048 de Nomic cubre el 99% de las necesidades. Para textos completos, la solución arquitectónica es chunking, no modelos masivos en Colab. |
+| **Optimización con ONNX Runtime / TensorRT** | El pipeline completo procesa un corpus de 20.000 papers en aproximadamente 9 minutos en la T4. No existe un cuello de botella computacional que justifique la fragilidad de dependencias nativas de ONNX en entornos efímeros de Colab. |
+
+### 11.3 Features descartados por romper el paradigma zero-shot
+
+| Feature evaluado | Razón técnica de descarte |
+|------------------|---------------------------|
+| **Bucle de Active Learning integrado (tipo ASReview interactivo)** | Integrar un bucle interactivo de etiquetado humano dentro del notebook rompe el paradigma *zero-shot* desatendido. La arquitectura desacoplada óptima es la implementada en v2.3.2: el pipeline exporta un archivo estándar compatible con ASReview (`record_id`, `title`, `abstract`, etc.), permitiendo que el screening activo se realice en la herramienta especializada externa. |
+| **Fine-tuning específico por dominio** | Entrenar pesos custom requiere datasets masivos anotados y recursos de cómputo incompatibles con el perfil de tesis de pregrado. El enfoque zero-shot asistido por la taxonomía *discipline-aware* (4 cross-encoders especializados) logra una precisión de ranking superior sin el riesgo de sobreajuste (*overfitting*). |
+
+### 11.4 Features descartados por redundancia con la arquitectura actual
+
+| Feature evaluado | Razón técnica de descarte |
+|------------------|---------------------------|
+| **Recuperación multi-vector (ColBERTv2 / Late Interaction)** | Redundante con la combinación de BM25 + SBERT. La arquitectura híbrida actual captura tanto las coincidencias léxicas exactas (acrónimos, fórmulas, modelos de inventario) como la semántica densa. ColBERTv2 requeriría almacenar representaciones vectoriales por token, multiplicando por 100x el espacio de almacenamiento y memoria en Colab sin mejora estadística comprobada sobre el Cross-Encoder. |
+| **Retrieval guiado por instrucciones (FollowIR / Instruction-tuned)** | Requiere bi-encoders de gran escala (ej: `FollowIR-7B`, que excede la capacidad de la T4). En el pipeline actual, los criterios de elegibilidad e inclusión/exclusión ya se hallan densamente condensados dentro del `thesis_target` sintetizado. |
+| **Soporte para 8+ disciplinas ultra-específicas** | Mantener 4 arquitecturas *discipline-aware* (Ingeniería, Negocios, Ciencias Sociales y Medicina) cubre más del 80% de la literatura científica multidisciplinaria. Expandir a 8+ micro-disciplinas (química pura, derecho, etc.) fragmentaría la matriz de validación sin una demanda empírica sustentada. |
+
+### 11.5 Features descartados por no necesarios para el caso de uso
+
+| Feature evaluado | Razón técnica de descarte |
+|------------------|---------------------------|
+| **Soporte multilingüe dedicado (Cross-lingual retrieval)** | La literatura de alto impacto en ingeniería y ciencias aplicadas se publica preponderantemente en inglés. Además, tanto `all-mpnet-base-v2` como `bge-reranker-v2-m3` poseen capacidades intrínsecas cross-lingües suficientes para abstracts no redactados en inglés sin requerir capas adicionales. |
+| **Configuración forzada de RoPE para 8192 tokens en Nomic** | Un abstract académico estándar rara vez excede las 300 palabras (~400 tokens). La ventana nativa de 2048 tokens sin reescalado dinámico ya cubre con holgura absoluta cualquier registro bibliográfico con abstract y metadatos. |
+| **Interfaz web desacoplada (Gradio / Streamlit)** | Un servidor web interactivo requiere túneles (ngrok, gradio share) o hosting en Hugging Face Spaces (con límites de timeout y RAM). Los controles nativos de Google Colab (`@param`, formularios e `ipywidgets`) ofrecen una experiencia interactiva sin fricción de despliegue. |
+| **Migración del cache de embeddings a `.safetensors`** | El formato `.safetensors` es un estándar industrial para pesos de tensores de redes neuronales, no para serialización de diccionarios de metadatos y matrices de embeddings heterogéneas. La serialización vía `pickle` protegida con verificación estricta de integridad de hash MD5 de 100 puntos equidistantes es computacionalmente eficiente, rápida y determinista. |
+
+### 11.6 Resumen de decisiones de descarte
+
+* **Total de features descartados formalmente**: 14
+* **Categoría principal**: Features descartados por romper el principio *single-click Colab* y por incompatibilidad con el entorno T4.
+* **Criterio de gobernanza**: Cada adición al código debe demostrar un beneficio cuantificable sobre el screening PRISMA en Colab. Si no aporta valor comprobado o incrementa la fragilidad del entorno, se rechaza de forma definitiva.
+
+---
+
+## 12. Matriz de dependencias externas, riesgos y reproducibilidad
+
+### 12.1 Matriz de dependencias y mitigación de riesgos
+
+El pipeline fue diseñado para operar de forma resiliente frente a cambios en el ecosistema open-source y APIs de terceros:
+
+| Dependencia externa | Nivel de riesgo | Justificación del riesgo | Estrategia de mitigación arquitectónica |
+|---------------------|:---------------:|--------------------------|-----------------------------------------|
+| **HuggingFace Hub** | 🟢 Bajo | Repositorio central de pesos de modelos | Los pesos descargados quedan cacheados en el entorno Colab o Google Drive del usuario. |
+| **Google Colab** | 🟡 Medio | Cambios en límites de recursos o entorno runtime | El script es 100% código estándar de Python; puede ejecutarse en cualquier entorno local con GPU o CPU sin alterar la lógica. |
+| **sentence-transformers** | 🟢 Bajo | Librería de embeddings mantenida por Hugging Face | API estable, estándar de la industria, instalable mediante versión fijada en `requirements.txt`. |
+| **rank_bm25** | 🟢 Bajo | Implementación del algoritmo Okapi BM25 | Librería madura y matemáticamente estable sin cambios de compatibilidad. |
+| **Modelos BAAI (Beijing Academy of AI)** | 🟠 Alto | Sanciones comerciales internacionales de EE.UU. (marzo 2025) | Solo 2 de los 6 modelos disponibles pertenecen a BAAI (`bge-reranker-base` y `bge-reranker-v2-m3`). El núcleo y modelo default de **INGENIERÍA** (`ms-marco-MiniLM-L-6`) y el bi-encoder default (`all-mpnet-base-v2`) están alojados y mantenidos por Hugging Face y la comunidad occidental. |
+| **Modelos Mixedbread (`mxbai`)** | 🟡 Medio | Startup de IA ($5.5M capital semilla) | Pesos de modelo abiertos bajo licencia libre, alojados permanentemente en HF Hub. |
+| **Nomic AI** | 🟡 Medio | Startup de IA ($17M capitalización) | Licencia Apache 2.0; los pesos del modelo son de dominio público e inmutables. |
+
+### 12.2 Política de actualización de modelos y reproducibilidad científica
+
+Para garantizar la **reproducibilidad de las investigaciones** (requisito no negociable para publicaciones de revistas Q1 y tesis académicas):
+
+1. **Prohibición de auto-actualización**: Los modelos neuronales no deben actualizarse de forma dinámica ni silenciosa. Un cambio en los pesos de un modelo invalida los scores históricos y rompe la auditabilidad de PRISMA.
+2. **Fijación de revisiones (Commit pinning)**: En producción científica, las llamadas a HuggingFace deben referenciar commits o tags específicos inmutables.
+3. **Determinismo del cache de embeddings**: El cache de vectores utiliza un hash MD5 calculado a partir de un muestreo representativo y equidistante de 100 registros a lo largo de todo el corpus (`np.linspace(0, len(df)-1, 100)`), garantizando que variaciones en el contenido generen una invalidación y recalculo inmediato.
+4. **Protocolo ante nuevas versiones**: La incorporación de cualquier nueva arquitectura de modelo requiere evaluación previa contra el Gold Standard de referencia antes de ser considerada para integración.
+
+### 12.3 Política de soporte y estado del ciclo de vida
+
+El software se encuentra en estado **Feature-Complete** en su versión actual **v2.4**.
+
+| Versión | Nivel de soporte | Política de mantenimiento |
+|---------|:----------------:|---------------------------|
+| **v2.4 (Actual)** | ✅ Completo | Versión estable de referencia para tesis y publicaciones. Mantenimiento activo ante cambios en librerías base. |
+| **v2.3.2** | 🟡 Solo críticos | Mantenimiento limitado a parches de seguridad o roturas de API externas. |
+| **v2.3.1 / v2.3** | ⚠️ Solo seguridad | Sin soporte de nuevas funcionalidades. |
+| **v1.0 – v2.2** | ❌ EOL | Versiones históricas obsoletas, preservadas únicamente para trazabilidad de ablation. |
+
+---
+
+## 13. Privacidad de datos, seguridad e integridad computacional
+
+El pipeline procesa información bibliográfica científica que puede incluir revisiones sistemáticas en curso, búsquedas propietarias o proyectos no publicados. Por diseño, la arquitectura prioriza la **privacidad local por defecto**:
+
+### 13.1 Flujo de datos y análisis de llamadas de red
+
+El procesamiento se realiza de forma estrictamente local dentro del entorno de ejecución (Google Colab o máquina local):
+
+| Componente del pipeline | ¿Transmite datos al exterior? | Detalle técnico |
+|-------------------------|:-----------------------------:|-----------------|
+| **ETL multi-fuente** | ❌ No | Ingesta, parseo y deduplicación en memoria local. |
+| **Recuperación BM25** | ❌ No | Tokenización e indexación léxica local en CPU. |
+| **Inferencia SBERT** | ❌ No | Generación de embeddings densos localmente en GPU T4 / CPU. |
+| **Inferencia Cross-Encoder** | ❌ No | Re-ranking neuronal directo en VRAM / RAM local. |
+| **Enriquecimiento Unpaywall** | ⚠️ Solo DOIs públicos | Consulta a `api.unpaywall.org` enviando únicamente la cadena del DOI para resolver enlaces a PDFs abiertos. **Nunca envía títulos, abstracts ni consultas del usuario**. |
+| **Descarga de modelos HF** | ⬇️ Solo descarga | Descarga única de pesos de red neuronal desde Hugging Face Hub (almacenados en caché local). |
+
+> **Garantía para datos sensibles**: Si la investigación contiene términos estrictamente confidenciales o patentes no publicadas, el usuario puede fijar `enriquecer_unpaywall = False` en los `@param`, asegurando que el pipeline opere con cero tráfico de red saliente hacia servicios de terceros.
+
+### 13.2 Seguridad en la inferencia y carga de modelos neuronales
+
+* **Repositorios verificados**: Los 6 modelos soportados provienen exclusivamente de organizaciones verificadas en Hugging Face Hub (`sentence-transformers`, `nomic-ai`, `mixedbread-ai`, `BAAI`).
+* **Ejecución remota controlada (`trust_remote_code`)**: El flag se activa únicamente para arquitecturas abiertas auditadas bajo licencias Apache 2.0 y MIT (como `nomic-embed-text-v1.5` y `bge-reranker-v2-m3`). Se prohíbe la ejecución de código dinámico de autores no identificados.
+
+### 13.3 Integridad del caché de embeddings y prevención de manipulación
+
+El caché de representaciones densas utiliza serialización `pickle`, que en entornos inseguros podría conllevar riesgos de inyección si se consumen archivos ajenos:
+* **Firma determinista de contenido**: El archivo de caché se valida mediante un hash MD5 calculado sobre 100 registros equidistantes del corpus más el identificador del bi-encoder y la longitud total (`biencoder_id + len(df_master) + 100 papers`).
+* **Regeneración automática**: Si el hash no coincide o el archivo se encuentra corrupto, el pipeline descarta el caché y recalcula los embeddings desde cero de forma transparente.
+* **Directriz de seguridad**: Se instruye no importar archivos de caché generados en máquinas externas no auditadas.
+
+### 13.4 Descarga segura y validación de PDFs científicos
+
+El módulo de descarga automatizada de literatura abierta incorpora defensas activas:
+1. **Validación de formato DOI**: Sanitización estricta de las cadenas DOI mediante expresiones regulares para prevenir inyecciones de URL o traversal paths.
+2. **Inspección de bytes mágicos (`Magic Bytes`)**: Antes de guardar cualquier archivo descargado en disco, se verifica que la cabecera contenga los bytes mágicos `%PDF`. Si un servidor responde con un payload HTML, binario ejecutable o script malicioso, la descarga se aborta inmediatamente.
+3. **Límites de tamaño**: Control estricto de cuota para evitar ataques de denegación de servicio por memoria o disco (zip bombs o archivos desmedidos).
+
+### 13.5 Sanitización HTML y prevención de inyección en tablas interactivas
+
+El visualizador interactivo de resultados (`itables`) permite renderizar enlaces a DOIs y botones de descarga de PDFs:
+* Los campos de texto libre ingresados desde los archivos de bases de datos (`title`, `authors`, `abstract`) se escapan explícitamente mediante `html.escape()` previo a su inyección en el DOM.
+* Se previene cualquier vulnerabilidad de Cross-Site Scripting (XSS) local originada por títulos académicos manipulados en corpus de fuentes públicas.
+
+---
+
+## 14. Auditoría matemática línea por línea
 
 ### Resumen
 

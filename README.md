@@ -29,10 +29,10 @@
 - [Diferenciación vs herramientas existentes](#-diferenciación-vs-herramientas-existentes)
 - [Documentación completa](#-documentación-completa)
 - [Cómo citar](#-cómo-citar)
-- [Roadmap](#roadmap)
-- [Contribuir](#-contribuir)
+- [Estado del Proyecto y Decisiones](#estado-del-proyecto-y-decisiones)
 - [Licencia](#-licencia)
 - [Autor y contacto](#autor-y-contacto)
+
 
 ---
 
@@ -128,7 +128,7 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 
 ## 🎬 Demo en vivo
 
-> **Nota**: la demo interactiva fue evaluada y descartada. El notebook de Google Colab (badge arriba ☝️) cumple la función de demo interactiva sin requerir hosting externo. Ver `docs/roadmap.md` §4 para justificación de descartes.
+> **Nota**: la demo interactiva externa fue evaluada y descartada. El notebook de Google Colab (badge arriba ☝️) cumple la función de demo interactiva sin requerir hosting externo. Ver [docs/architecture.md](docs/architecture.md#11-decisiones-de-diseño-y-features-descartados-fuera-de-alcance) para la justificación técnica de descartes.
 
 Mientras tanto, puedes probar el pipeline directamente en Google Colab:
 
@@ -156,9 +156,8 @@ python src/hybrid_search_colab_v2.py --csv data/mis_papers.csv
 
 ### Opción 3: Docker — DESCARTADO
 
-> **Nota**: Docker fue evaluado y descartado. El caso de uso principal es Google Colab (gratis, GPU T4). Para uso local, la Opción 2 (Python local) es suficiente. Ver `docs/roadmap.md` §4 para justificación de descartes.
+> **Nota**: Docker fue evaluado y descartado. El caso de uso principal es Google Colab (gratis, GPU T4). Para uso local, la Opción 2 (Python local) es suficiente. Ver [docs/architecture.md](docs/architecture.md#11-decisiones-de-diseño-y-features-descartados-fuera-de-alcance) para la justificación técnica de descartes.
 
-> 📖 Para instalación detallada (incluyendo troubleshooting), ver [docs/installation.md](docs/installation.md).
 
 ---
 
@@ -520,23 +519,16 @@ Se evaluaron 4 configuraciones para demostrar que cada componente es necesario:
 
 | Documento | Propósito |
 |-----------|-----------|
-| [docs/architecture.md](docs/architecture.md) | Arquitectura + auditoría matemática línea por línea |
-| [docs/models.md](docs/models.md) | Catálogo de 6 modelos + Mitigación de Deriva Semántica |
+| [docs/architecture.md](docs/architecture.md) | Arquitectura técnica, auditoría matemática, decisiones de diseño (ADR) y seguridad |
+| [docs/models.md](docs/models.md) | Catálogo de 6 modelos y mitigación de deriva semántica |
 | [docs/prisma.md](docs/prisma.md) | Compliance PRISMA 2020 + PRISMA-trAIce |
 | [docs/asreview_integration.md](docs/asreview_integration.md) | Integración con ASReview (active learning screening) |
-| [docs/validation.md](docs/validation.md) | Metodología de validación + ablation |
-| [docs/roadmap.md](docs/roadmap.md) | Hoja de ruta del proyecto |
-| docs/installation.md *(pendiente v1.0.0)* | Guía de instalación detallada (Colab, local) |
-| docs/usage.md *(pendiente v1.0.0)* | Tutorial paso a paso con screenshots |
-| docs/benchmarks.md *(pendiente v1.0.0)* | Benchmarks empíricos en T4 |
-| docs/faq.md *(pendiente v1.0.0)* | Preguntas frecuentes (20+) |
-| docs/troubleshooting.md *(pendiente v1.0.0)* | Errores comunes y soluciones (15+) |
-| docs/related_work.md *(pendiente v1.0.0)* | Trabajo relacionado y posicionamiento |
-| [CHANGELOG.md](CHANGELOG.md) | Historial de versiones (v1.0 → v2.4) |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo contribuir al proyecto |
-| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Código de conducta |
-| [SECURITY.md](SECURITY.md) | Política de seguridad |
-| [CITATION.cff](CITATION.cff) | Cómo citar este software |
+| [docs/validation.md](docs/validation.md) | Metodología de validación empírica + estudio de ablation |
+| [CHANGELOG.md](CHANGELOG.md) | Historial fáctico de versiones (v1.0 → v2.4) |
+| [tests/README.md](tests/README.md) | Metodología e infraestructura de pruebas (Tiers 1-4) |
+| [CITATION.cff](CITATION.cff) | Metadatos para citar este software |
+
+
 
 ---
 
@@ -582,39 +574,17 @@ Si usas este pipeline en tu investigación, por favor cita:
 
 ---
 
-<a id="roadmap"></a>
-## 🗺️ Roadmap
+<a id="estado-del-proyecto-y-decisiones"></a>
+## 🎯 Estado del Proyecto y Decisiones de Diseño
 
-El desarrollo de este proyecto se planifica con una visión a largo plazo, enfocada en la validación multi-dominio (Ingeniería, Medicina, Ciencias Sociales y Negocios) y su estabilización post-publicación en revistas Q1.
+El proyecto se encuentra en estado **Feature-Complete** (versión actual **v2.4**), completamente operativo y validado para su ejecución en Google Colab con GPU T4 gratuita.
 
-> 📖 Puedes consultar las versiones futuras, hitos planificados y las características descartadas explícitamente en nuestro [Roadmap Detallado](docs/roadmap.md).
-
----
-
-## 🤝 Contribuir
-
-¡Las contribuciones son bienvenidas! Por favor lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de enviar un pull request.
-
-### Formas de contribuir
-
-- 🐛 Reportar bugs ([GitHub Issues](https://github.com/redentor159/pipeline-hibrido-screening-prisma/issues))
-- 💡 Sugerir features (GitHub Issues)
-- 📝 Mejorar documentación (PR)
-- 🧪 Añadir tests (PR)
-- 🔧 Añadir soporte para nuevas fuentes académicas (PR)
-- 🌍 Traducir documentación (PR)
-
-### Estándares
-
-- Código: PEP 8
-- Comentarios: español
-- Commits: [Conventional Commits](https://www.conventionalcommits.org/)
-- Tests: pytest con coverage >70%
-- Code of Conduct: [Contributor Covenant 2.1](CODE_OF_CONDUCT.md)
+> 📖 Para consultar la arquitectura técnica completa, los registros de decisiones arquitectónicas (ADR), la justificación de las 14 características descartadas por diseño y la matriz de riesgos de dependencias externas, consulta [docs/architecture.md](docs/architecture.md).
 
 ---
 
 ## 📄 Licencia
+
 
 Este proyecto está licenciado bajo la [Licencia MIT](LICENSE).
 
