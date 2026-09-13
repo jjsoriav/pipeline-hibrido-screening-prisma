@@ -15,7 +15,7 @@
 4. [Uso paso a paso](#4-uso-paso-a-paso)
 5. [Formato del CSV exportado](#5-formato-del-csv-exportado)
 6. [Limitaciones](#6-limitaciones)
-7. [Cumplimiento RAISE / Cochrane](#7-cumplimiento-raise--cochrane)
+7. [Supervisión humana y directrices metodológicas](#7-supervisión-humana-y-directrices-metodológicas)
 
 ---
 
@@ -44,9 +44,9 @@ Las herramientas son **complementarias, no competidoras**:
 
 ## 2. ¿Por qué integrar con ASReview?
 
-### Razón 1: Cumplir Cochrane Position Statement 2025
+### Razón 1: Cumplir directrices de supervisión humana (Human-in-the-Loop)
 
-Cochrane/Campbell/JBI/CEE (2025) endosan el uso de IA en SLR **solo bajo supervisión humana** (RAISE recommendations). ASReview implementa exactamente este paradigma.
+Las directrices metodológicas de síntesis de evidencia con IA (como RAISE 2025) exigen que los modelos operen **bajo supervisión humana continua**. ASReview implementa este paradigma interactivo de *Active Learning*, asegurando que el investigador mantenga el control sobre la selección final.
 
 ### Razón 2: Reducir effort de screening hasta 70%
 
@@ -187,22 +187,22 @@ Actualmente la integración es **unidireccional**: pipeline → ASReview. No hay
 
 ---
 
-## 7. Cumplimiento RAISE / Cochrane
+## 7. Supervisión humana y directrices metodológicas
 
-### RAISE recommendations (Thomas et al., 2025)
+### Directrices de síntesis responsable con IA (RAISE 2025)
 
 | Recomendación | Cumplimiento |
 |---------------|--------------|
 | Human oversight | ✅ ASReview requiere etiquetado humano iterativo |
-| Transparent reporting | ✅ PRISMA-trAIce diagram documentado |
-| No fully autonomous judgement | ✅ Pipeline es herramienta de apoyo, no reemplazo |
-| Pre-registration | ⚠️ Pendiente (PROSPERO antes de screening formal) |
+| Transparent reporting | ✅ Diagrama PRISMA-trAIce documentado |
+| No fully autonomous judgement | ✅ Pipeline es herramienta de apoyo y ranking, no decisor |
+| Pre-registration | ⚠️ Opcional en ingeniería (OSF Registries si la revista o congreso lo requiere) |
 
-### Cochrane Position Statement 2025
+### Principio de Human-in-the-Loop en síntesis de evidencia
 
-> *"AI/automation may be used as long as methodological rigor/integrity is not compromised, with human oversight, fully transparent reporting, and adherence to RAISE recommendations."*
+> *"El uso de IA y automatización es válido en revisiones sistemáticas siempre que no comprometa el rigor metodológico, mantenga supervisión humana estricta y aplique directrices de transparencia metodológica."*
 
-**Cumplimiento**: ✅ La combinación pipeline + ASReview cumple exactamente este principio.
+**Cumplimiento**: ✅ La combinación de filtrado híbrido zero-shot con herramientas de active learning como ASReview cumple rigurosamente con este principio para investigaciones en ingeniería y ciencias de la computación.
 
 ---
 

@@ -50,12 +50,13 @@ El sistema introduce una **taxonomía de 4 arquitecturas de cross-encoder discip
 
 ### ⚖️ Alineación Normativa (Compliance)
 
-El pipeline genera automáticamente el diagrama PRISMA 2020 con formato PRISMA-trAIce (diferenciando fases *by Human* / *by AI*), y está diseñado para alinearse estructuralmente con PRISMA-S y las recomendaciones RAISE. 
+El pipeline genera automáticamente el diagrama PRISMA 2020 con formato PRISMA-trAIce (diferenciando fases *by Human* / *by AI*), promoviendo la transparencia algorítmica y la reproducibilidad científica.
 
-Sin embargo, **el cumplimiento total requiere trabajo manual ineludible**. Esta herramienta actúa como un facilitador, no como un sustituto del rigor metodológico:
+Sin embargo, **el cumplimiento metodológico requiere trabajo humano ineludible**. Esta herramienta actúa como un facilitador, no como un sustituto del rigor científico:
 
-- 📄 **PRISMA 2020 / PRISMA-S:** El investigador debe completar manualmente el registro PROSPERO, documentar las *Boolean queries* por cada base de datos, y justificar los criterios finales.
-- 🤖 **PRISMA-trAIce / RAISE:** El investigador debe aplicar un *human oversight* (supervisión humana) real mediante dual-screening. El pipeline genera el ranking, pero **no toma la decisión final de inclusión**.
+- 📄 **PRISMA 2020:** El investigador debe documentar las cadenas de búsqueda por cada base de datos (Scopus, WoS, etc.) y justificar los criterios finales de inclusión y exclusión.
+- 🤖 **PRISMA-trAIce / Supervisión Humana:** El investigador debe mantener supervisión activa (*human-in-the-loop*). El pipeline genera el ranking y recomendaciones Top-N, pero **no toma la decisión final de inclusión**.
+
 
 ### 🤝 Casos de Uso
 
@@ -118,11 +119,11 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 - ⚡ **hf_transfer** para descargas aceleradas de HuggingFace
 - 🛡️ **Fallback OOM de GPU** (CPU automático si GPU falla)
 
-### Compliance y Alineación
-- ⚠️ **PRISMA 2020**: Automatiza el diagrama de flujo (facilita cumplimiento; requiere protocolo humano)
-- ⚠️ **PRISMA-S**: Estructura reporte de metadatos (requiere documentación de Boolean queries)
-- ✅ **PRISMA-trAIce**: Formato oficial de IA como herramienta (transparencia *by Human / by AI*)
-- ⚖️ **RAISE**: Alineado con recomendaciones de supervisión humana (Cochrane/Campbell endorsed)
+### Compliance y Metodología
+- ✅ **PRISMA 2020**: Automatiza el diagrama de flujo y extracción de metadatos de exclusión
+- ✅ **PRISMA-trAIce**: Formato oficial de IA transparente (diferenciación *by Human / by AI*)
+- ⚖️ **Supervisión Humana**: Diseñado para asistencia zero-shot sin delegar la decisión final
+
 
 ---
 

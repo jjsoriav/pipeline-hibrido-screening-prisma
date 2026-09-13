@@ -381,12 +381,12 @@ Migrar a BGE-M3 **destruiría** la contribución original (taxonomía 4 arquitec
 4. **Chen J et al. ACL 2024 Findings** — BGE-M3. Related Work: evaluado y descartado.
 5. **Reimers N, Gurevych I. EMNLP 2019** — Sentence-BERT. Foundation de MPNet.
 
-### Papers de compliance
+### Papers de compliance y metodología
 
 6. **Page MJ et al. BMJ 2021;372:n71** — PRISMA 2020.
 7. **Holst D et al. JMIR AI 2025;4:e80247** — PRISMA-trAIce.
-8. **Rethlefsen ML et al. Syst Rev 2021;10:39** — PRISMA-S.
-9. **van de Schoot R et al. Nat Mach Intell 2021;3:125-133** — ASReview.
+8. **van de Schoot R et al. Nat Mach Intell 2021;3:125-133** — ASReview.
+
 
 ### Benchmarks
 

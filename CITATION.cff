@@ -8,7 +8,7 @@ abstract: >-
   de literatura. Ejecutable en Google Colab con GPU T4 gratuita, costo $0,
   sin APIs comerciales. Incluye taxonomía de 4 arquitecturas discipline-aware
   (Ingeniería, Negocios, Ciencias Sociales, Medicina) como contribución
-  original. Compliant con PRISMA 2020, PRISMA-S y PRISMA-trAIce.
+  original. Compliant con PRISMA 2020 y PRISMA-trAIce.
 authors:
   - family-names: "Soria Vásquez"
     given-names: "José Jesús Alejandro"
