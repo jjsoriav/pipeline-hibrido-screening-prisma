@@ -280,7 +280,6 @@ El ítem 16 de PRISMA 2020 corresponde a la sección **Results** y está dividid
 1. Page MJ, McKenzie JE, Bossuyt PM, et al. *The PRISMA 2020 statement: an updated guideline for reporting systematic reviews.* **BMJ** 2021;372:n71. doi:10.1136/bmj.n71
 2. Holst D, Moenck K, Koch J, et al. *PRISMA-trAIce: Reporting guideline for artificial intelligence-assisted screening in systematic reviews.* **JMIR AI** 2025;4:e80247. doi:10.2196/80247
 3. Thomas J, Flemyng E, Noel-Storr A, et al. *RAISE: Reporting Guidelines for Artificial Intelligence in Evidence Synthesis.* **OSF** 2025. doi:10.17605/OSF.IO/FWAUD
-4. Kitchenham B, Charters S. *Guidelines for performing Systematic Literature Reviews in Software Engineering.* **Keele University and Durham University Joint Report** 2007.
 
 ---
 
