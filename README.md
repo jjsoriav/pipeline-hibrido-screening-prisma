@@ -10,7 +10,7 @@
 ![Models](https://img.shields.io/badge/Models-6_verified-brightgreen)
 ![Status](https://img.shields.io/badge/Status-Production_Ready-success)
 
-> **Tagline**: Motor de búsqueda académica híbrida para automatizar el screening PRISMA. 100% gratis, ejecutable en Google Colab, sin APIs comerciales, con taxonomía de 4 arquitecturas discipline-aware como contribución original.
+> **Tagline**: Motor de búsqueda académica híbrida para optimizar y priorizar el screening PRISMA. Ejecutable en Google Colab con GPU T4 gratuita, sin APIs comerciales, con taxonomía de 4 arquitecturas discipline-aware orientadas a mitigar la deriva semántica.
 
 ---
 
@@ -24,7 +24,7 @@
 - [Uso paso a paso](#-uso-paso-a-paso)
 - [Catálogo de modelos](#-catálogo-de-modelos)
 - [Arquitectura](#arquitectura)
-- [Ejemplos de uso](#-ejemplos-de-uso)
+- [Casos de uso y validaciones](#-casos-de-uso-y-aplicaciones-verificadas)
 - [Validación y benchmarks](#-validación-y-benchmarks)
 - [Diferenciación vs herramientas existentes](#-diferenciación-vs-herramientas-existentes)
 - [Documentación completa](#-documentación-completa)
@@ -38,21 +38,21 @@
 
 ## 🎯 Resumen Ejecutivo
 
-El **Pipeline Híbrido de Recuperación de Información para Screening PRISMA** es un motor de búsqueda académica implementado en Python sobre Google Colab (GPU T4, costo monetario cero*), diseñado para automatizar la fase de **screening PRISMA** en revisiones sistemáticas de literatura (SLR).
+El **Pipeline Híbrido de Recuperación de Información para Screening PRISMA** es un motor de búsqueda académica implementado en Python sobre Google Colab (GPU T4, costo monetario cero*), diseñado para asistir y acelerar la priorización de registros durante la fase de **screening PRISMA** en revisiones sistemáticas de literatura (SLR).
 
 *\*El costo cero depende del uso bajo la capa gratuita estándar de Google Colab.*
 
-El pipeline encadena tres etapas complementarias de *Information Retrieval* — **BM25 Okapi** (recuperación léxica), **SBERT all-mpnet-base-v2** (recuperación semántica densa) y **Cross-Encoder ms-marco-MiniLM-L-6-v2** (re-ranking neuronal) — en una arquitectura **Sparse → Dense → Rerank** que opera en modo **zero-shot**: no requiere datos de entrenamiento ni etiquetado humano.
+El pipeline encadena tres etapas complementarias de *Information Retrieval* — **BM25 Okapi** (recuperación léxica), **SBERT all-mpnet-base-v2** (recuperación semántica densa, con soporte alternativo para `nomic-embed-text-v1.5`) y **Cross-Encoder ms-marco-MiniLM-L-6-v2** (re-ranking neuronal) — en una arquitectura **Sparse → Dense → Rerank** que opera en modo **zero-shot**: no requiere datos de entrenamiento ni etiquetado humano previo.
 
 ### Contribución original
 
-El sistema introduce una **taxonomía de 4 arquitecturas de cross-encoder discipline-aware** (Ingeniería, Negocios, Ciencias Sociales, Medicina) orientada a mitigar la **Deriva Semántica**: un modelo más nuevo o más complejo NO es universalmente superior. Para dominios con terminología estandarizada (ingeniería industrial, MTO, EOQ, (R,s,S)), un reranker más directo y literal asegura encontrar las palabras clave sin desviarse.
+El sistema introduce una **taxonomía de 4 arquitecturas de cross-encoder discipline-aware** (Ingeniería, Negocios, Ciencias Sociales y un perfil exploratorio de alta abstracción para Medicina) orientada a mitigar la **Deriva Semántica**: un modelo más nuevo o con mayor cantidad de parámetros no es universalmente superior para tareas de extracción técnica. Para dominios con terminología estandarizada (como ingeniería industrial: MTO, EOQ, (R,s,S), ALNS), un reranker directo y calibrado prioriza las palabras clave y relaciones funcionales exactas sin desviarse hacia conceptos abstractos.
 
 ### ⚖️ Alineación Normativa (Compliance)
 
-El pipeline genera automáticamente el diagrama PRISMA 2020 con formato PRISMA-trAIce (diferenciando fases *by Human* / *by AI*), promoviendo la transparencia algorítmica y la reproducibilidad científica.
+El pipeline genera automáticamente el diagrama PRISMA 2020 con formato PRISMA-trAIce (diferenciando fases *by Human* / *by AI*), facilitando la transparencia algorítmica y la reproducibilidad científica.
 
-Sin embargo, **el cumplimiento metodológico requiere trabajo humano ineludible**. Esta herramienta actúa como un facilitador, no como un sustituto del rigor científico:
+Sin embargo, **el cumplimiento metodológico requiere trabajo humano ineludible**. Esta herramienta actúa como un priorizador asistencial, no como un sustituto del rigor o juicio científico:
 
 - 📄 **PRISMA 2020:** El investigador debe documentar las cadenas de búsqueda por cada base de datos (Scopus, WoS, etc.) y justificar los criterios finales de inclusión y exclusión.
 - 🤖 **PRISMA-trAIce / Supervisión Humana:** El investigador debe mantener supervisión activa (*human-in-the-loop*). El pipeline genera el ranking y recomendaciones Top-N, pero **no toma la decisión final de inclusión**.
@@ -63,29 +63,29 @@ Sin embargo, **el cumplimiento metodológico requiere trabajo humano ineludible*
 - ✅ **Revisiones Sistemáticas de Literatura (SLR)** bajo metodología PRISMA / PRISMA-trAIce
 - ✅ **Mapeos Sistemáticos** y estudios bibliométricos
 - ✅ **Estado del Arte** para tesis de Pregrado, Maestría y Doctorado
-- ✅ **Screening masivo offline** de metadatos bibliométricos (sin dependencias de APIs comerciales)
-- ✅ **Cualquier dominio**: Arquitecturas adaptables para Ingeniería, Negocios, Ciencias Sociales y Medicina
+- ✅ **Screening masivo reproducible** de metadatos bibliométricos (sin dependencias de APIs comerciales)
+- ✅ **Flexibilidad temática**: Configuraciones adaptadas para dominios estructurados (Ingeniería, Negocios, Ciencias Sociales) y perfiles exploratorios de alta abstracción (Medicina).
 
 ---
 
 ## ❓ ¿Qué problema resuelve?
 
-Un investigador que conduce una SLR enfrenta corpus de miles de registros exportados de bases de datos académicas. Estas bases operan con lógica booleana, lo que genera dos problemas estructurales:
+Un investigador que conduce una SLR enfrenta corpus de miles de registros exportados de bases de datos académicas. Estas bases operan con lógica booleana, lo que genera dos limitaciones estructurales identificadas en la literatura:
 
-| Problema | Causa raíz | Impacto |
+| Problema | Causa raíz | Impacto documentado en literatura |
 |---|---|---|
-| **Silencio Documental** | El autor del paper usó sinónimos no previstos en la cadena booleana (*Vocabulary Mismatch*) | Pérdida estimada del 15-30% del corpus relevante |
-| **Fatiga Cognitiva** | Lectura manual de miles de abstracts en la fase de *Screening* | 80+ horas de trabajo humano propenso a errores de inclusión/exclusión |
+| **Silencio Documental** | El autor del paper usó sinónimos no previstos en la cadena booleana (*Vocabulary Mismatch*) | Omisión potencial de registros relevantes que no coinciden textualmente con la consulta |
+| **Fatiga Cognitiva** | Lectura y tamizaje manual de miles de abstracts en la fase de *Screening* | Decenas de horas de lectura manual propensas a inconsistencias y sesgos humanos |
 
 ### La Solución
 
 Un pipeline *Retrieve & Re-Rank* de tres capas que:
 
-- **Elimina el silencio documental** combinando búsqueda léxica exacta (BM25) con comprensión semántica (SBERT)
-- **Elimina la fatiga cognitiva** delegando el ranking de relevancia a un juez neuronal (Cross-Encoder)
-- **Opera en zero-shot** — no necesita que el usuario etiquete artículos como "relevante/irrelevante"
-- **Costo $0*** — ejecutable en Google Colab con GPU T4 gratuita (sujeto a las cuotas y límites de inactividad de la capa gratuita estándar)
-- **Cumple PRISMA-trAIce** — herramienta pionera diseñada nativamente para documentar el cumplimiento de los 14 ítems de transparencia en uso de IA para revisiones sistemáticas (Holst et al., 2025)
+- **Mitiga el silencio documental** combinando búsqueda léxica exacta (BM25) con comprensión semántica contextual (SBERT)
+- **Reduce la fatiga cognitiva** ordenando el corpus mediante un clasificador de relevancia profunda (Cross-Encoder)
+- **Opera en zero-shot** — no requiere que el usuario etiquete previamente artículos como "relevante/irrelevante"
+- **Costo $0*** — ejecutable en Google Colab con GPU T4 gratuita (sujeto a las cuotas y límites de inactividad de la plataforma)
+- **Alineado con PRISMA-trAIce** — diseñado nativamente para documentar el cumplimiento de los 14 ítems de transparencia en uso de IA para revisiones sistemáticas (Holst et al., 2025)
 
 ---
 
@@ -94,7 +94,7 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 ### Arquitectura de búsqueda e Interfaz
 - 🔄 **ETL universal multi-fuente** (Scopus, WoS, EBSCO, OpenAlex, Lens.org, Europe PMC, +9 fuentes)
 - 🔍 **BM25 Okapi** léxico (k₁=1.5, b=0.75) sin límite de tokens
-- 🧠 **SBERT bi-encoder** (MPNet o Nomic v1.5) con cache de embeddings MD5
+- 🧠 **SBERT bi-encoder** (MPNet por defecto o Nomic v1.5 con prefijos de tarea) con cache de embeddings MD5
 - ⚖️ **Cross-encoder re-ranking** con taxonomía de 4 arquitecturas discipline-aware
 - 📋 **Validador de thesis_target**: 6 checks de calidad no bloqueantes antes de ejecutar
 - 📝 **Asistente thesis_target opcional**: formulario ipywidgets con 5 campos de guía en inglés
@@ -113,16 +113,16 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 - 📤 **Exportación multi-formato**: Excel, CSV, BibTeX, RIS
 
 ### Calidad y reproducibilidad
-- 🎯 **Auditoría de calidad del corpus** (semáforo visual)
+- 🎯 **Auditoría de calidad del corpus** (semáforo visual de completitud)
 - 📝 **Cache de embeddings** con hash MD5 (muestreo equidistante + modelo + tamaño corpus)
-- 🔄 **5 prompts secuenciales** para ChatGPT/Claude post-recuperación
-- ⚡ **hf_transfer** para descargas aceleradas de HuggingFace
-- 🛡️ **Fallback OOM de GPU** (CPU automático si GPU falla)
+- 🔄 **5 prompts secuenciales** para síntesis bibliométrica post-recuperación
+- ⚡ **Descarga y cache local de modelos** desde HuggingFace Hub
+- 🛡️ **Fallback OOM de GPU** (conmutación automática a CPU si la memoria de GPU se satura)
 
 ### Compliance y Metodología
 - ✅ **PRISMA 2020**: Automatiza el diagrama de flujo y extracción de metadatos de exclusión
 - ✅ **PRISMA-trAIce**: Formato oficial de IA transparente (diferenciación *by Human / by AI*)
-- ⚖️ **Supervisión Humana**: Diseñado para asistencia zero-shot sin delegar la decisión final
+- ⚖️ **Supervisión Humana**: Diseñado para asistencia zero-shot sin delegar la decisión final humana
 
 
 ---
@@ -139,7 +139,7 @@ Mientras tanto, puedes probar el pipeline directamente en Google Colab:
 
 ## 🚀 Instalación rápida
 
-### Opción 1: Google Colab (RECOMENTADO, $0)
+### Opción 1: Google Colab (RECOMENDADO, $0)
 
 1. **Abre el notebook en Colab**: clic en el badge superior ☝️
 2. **Activa GPU T4**: `Entorno de ejecución → Cambiar tipo → T4 GPU`
@@ -148,11 +148,31 @@ Mientras tanto, puedes probar el pipeline directamente en Google Colab:
 
 ### Opción 2: Local (Python 3.10+)
 
+Para entornos locales con soporte para scripts o automatización en lote, utiliza el motor modular [pipeline_hibrido_prisma.py](pipeline_hibrido_prisma.py):
+
 ```bash
 git clone https://github.com/redentor159/pipeline-hibrido-screening-prisma.git
 cd pipeline-hibrido-screening-prisma
 pip install -r requirements.txt
-python src/hybrid_search_colab_v2.py --csv data/mis_papers.csv
+python pipeline_hibrido_prisma.py
+```
+
+O integralo directamente en tu propio flujo de análisis en Python:
+
+```python
+from pipeline_hibrido_prisma import cargar_y_limpiar_datos, ejecutar_pipeline_hibrido
+
+# Ingestar y unificar archivos de bases de datos académicas
+df_corpus = cargar_y_limpiar_datos("data/")
+
+# Ejecutar pipeline de 3 capas
+df_final, df_pool, metadatos = ejecutar_pipeline_hibrido(
+    df_corpus,
+    query="Make-to-order production scheduling and inventory control"
+)
+
+# Inspeccionar el Top-10 priorizado
+print(df_final[['Rank', 'title', 'Score_Definitivo_CE', 'Relevancia_Absoluta (%)']].head(10))
 ```
 
 ### Opción 3: Docker — DESCARTADO
@@ -199,10 +219,12 @@ El `thesis_target` es el **alma del sistema**: un párrafo denso de 50-250 palab
 
 | Disciplina | Cross-Encoder | Cuándo usarlo |
 |------------|---------------|---------------|
-| ⚙️ **INGENIERÍA** (default) | `ms-marco-MiniLM-L-6-v2` | Tesis con variables exactas (EOQ, MTO, (R,s,S), ALNS) |
+| ⚙️ **INGENIERÍA** (default) | `ms-marco-MiniLM-L-6-v2` | Tesis con variables exactas (EOQ, MTO, (R,s,S), ALNS). Validado empíricamente en Gold Standard. |
 | 💼 **NEGOCIOS** | `mxbai-rerank-large-v1` | Administración, management, supply chain corporativo |
-| 🧠 **CIENCIAS SOCIALES** | `bge-reranker-base` | Psicología, sociología, dinámicas abstractas |
-| ⚕️ **MEDICINA** | `bge-reranker-v2-m3` | Casos clínicos, PICO, abstracción máxima |
+| 🧠 **CIENCIAS SOCIALES** | `bge-reranker-base` | Psicología, sociología, dinámicas abstractas y cualitativas |
+| ⚕️ **MEDICINA** (exploratorio)* | `bge-reranker-v2-m3` | Perfil para alta abstracción conceptual y síntesis amplia |
+
+*\*Nota: El perfil de Medicina se incluye como configuración arquitectónica de alta capacidad de contexto (8,192 tokens) basada en pruebas empíricas preliminares del autor; no constituye una certificación clínica ni ha sido validado en un Gold Standard médico abierto.*
 
 > 💡 **Polinización cruzada**: el dominio se elige por *comportamiento deseado*, no por carrera. Un administrador buscando modelos matemáticos usará Ingeniería; un ingeniero investigando estrés laboral usará Ciencias Sociales.
 
@@ -253,16 +275,18 @@ La tabla Pódium Final muestra:
 
 ### Cross-Encoders (Fase 3) — Taxonomía Discipline-Aware
 
-| Disciplina | Modelo | Params | Contexto | Especialidad |
-|------------|--------|--------|----------|--------------|
-| ⚙️ **INGENIERÍA** | `ms-marco-MiniLM-L-6-v2` | 22M | 512 tok | Variables exactas (EOQ, MTO, (R,s,S)) |
+| Disciplina | Modelo | Params | Contexto | Especialidad / Estado |
+|------------|--------|--------|----------|-----------------------|
+| ⚙️ **INGENIERÍA** | `ms-marco-MiniLM-L-6-v2` | 22M | 512 tok | Variables exactas (EOQ, MTO, (R,s,S), ALNS). Validado empíricamente (Gold Standard). |
 | 💼 **NEGOCIOS** | `mxbai-rerank-large-v1` | 435M | 512 tok | Jerga corporativa y financiera |
 | 🧠 **CIENCIAS SOCIALES** | `bge-reranker-base` | 278M | 512 tok | Densidad cualitativa media |
-| ⚕️ **MEDICINA** | `bge-reranker-v2-m3` | 568M | 8,192 tok | Máxima abstracción clínica |
+| ⚕️ **MEDICINA** (exploratorio)* | `bge-reranker-v2-m3` | 568M | 8,192 tok | Perfil de máxima abstracción conceptual y contexto extendido |
+
+*\*Nota metodológica sobre Medicina: Esta configuración responde a una hipótesis de diseño arquitectónico y a pruebas exploratorias preliminares del autor sobre requerimientos de alta abstracción conceptual en marcos PICO. A diferencia de Ingeniería, este perfil no ha sido sometido a validación formal contra un Gold Standard clínico de dominio abierto en este repositorio. Cualquier aplicación en el área médica debe considerarse experimental y exige estricta supervisión humana.*
 
 ### Deriva Semántica y Flexibilidad
 
-> **El riesgo de "pensar de más" (Deriva Semántica):** Es un error creer que el modelo de IA más grande y complejo siempre es el mejor. Si buscas variables técnicas muy exactas (como las fórmulas "EOQ" o "MTO"), un modelo demasiado avanzado tiende a divagar: buscará conceptos generales y pasará por alto la matemática exacta que necesitas. Para temas técnicos, es mejor usar un modelo más directo y literal que te asegure encontrar las palabras clave sin desviarse.
+> **El riesgo de "pensar de más" (Deriva Semántica):** Es un error asumir que el modelo de IA con mayor número de parámetros siempre genera un mejor ranking. Si buscas variables técnicas muy exactas (como las fórmulas "EOQ", "MTO" o algoritmos específicos), un modelo sobredimensionado o entrenado en tareas abstractas tiende a dispersar la atención: prioriza conceptos generales y puede relegar la terminología formal exacta. Para temas con lenguaje técnico estandarizado, un reranker ágil y directo asegura priorizar las palabras clave sin desviarse.
 
 El sistema implementa esta filosofía: el cross-encoder se elige según el **comportamiento deseado** para la investigación, no según el nombre de la facultad del usuario.
 
@@ -367,29 +391,28 @@ El gap más visible entre este pipeline y alternativas como BGE-M3 es que SBERT 
 
 ---
 
-## 📊 Ejemplos de uso
+## 📊 Casos de Uso y Aplicaciones Verificadas
 
-### Ejemplo 1: Screening PRISMA para tesis de inventarios MTO
+### Caso 1: Validación con Benchmark Gold Standard (VRPTW - Liu et al., 2023)
 
-Caso real: tesis de ingeniería industrial sobre Make-To-Order metalmecánico. Corpus de 6,861 papers de Scopus + WoS. Pipeline completo en ~2.4 min en T4.
+Evaluación formal y controlada de la capacidad de recuperación y ranking del pipeline:
+- **Corpus**: 6,861 registros brutos de Scopus y Web of Science → 4,712 artículos únicos tras deduplicación y filtrado.
+- **Objetivo**: Recuperar los 64 artículos incluidos en la SLR publicada de Liu et al. (2023) sobre *Vehicle Routing Problem with Time Windows* (VRPTW).
+- **Configuración**: BM25 Okapi + SBERT (`all-mpnet-base-v2`) + Cross-Encoder (`ms-marco-MiniLM-L-6-v2`).
+- **Resultados obtenidos**: Recall ajustado de 54.7% (35/64 capturados en el pool de 807 candidatos), MRR = 1.0000 (el primer resultado es relevante) y reducción del 82.9% del corpus irrelevante (3,905 papers filtrados automáticamente).
 
-- **Resultados**: Recall 54.7% (35/64) contra Gold Standard Liu et al. 2023
-- **Cross-encoder**: ms-marco-MiniLM-L-6 (INGENIERÍA)
-- **Output**: Top-100 ranking + Excel + 35 PDFs gratis
+### Caso 2: Screening de Antecedentes en Manufactura Make-To-Order (MTO)
 
-### Ejemplo 2: Revisión sistemática en medicina (SYNERGY dataset)
+Aplicación práctica en tesis de ingeniería industrial (optimización de inventarios en pymes metalmecánicas):
+- **Corpus**: Registros focalizados de Scopus sobre políticas de inventario estocástico (archivos de muestra disponibles en `data/`).
+- **Query de tesis**: Requerimientos con términos técnicos de alta especificidad (`MTO`, `EOQ`, `lead time variability`, `safety stock`).
+- **Desempeño**: Localización directa de literatura metodológica con preservación de acrónimos industriales exactos mediante la fase léxica BM25 combinada con re-ranking de baja deriva semántica.
 
-Caso planeado para validación cross-domain (octubre 2026): SYNERGY dataset con 11,554 records de encefalopatía hepática.
+### Caso 3: Recuperación Técnica en Inteligencia Artificial (RAG y LLMs)
 
-- **Cross-encoder**: bge-reranker-v2-m3 (MEDICINA)
-- **Métricas esperadas**: NDCG@10, Recall@K
-
-### Ejemplo 3: Búsqueda de antecedentes en negocios
-
-Caso planeado: corpus de 3,000 papers de management/business.
-
-- **Cross-encoder**: mxbai-rerank-large-v1 (NEGOCIOS)
-- **Uso**: state-of-the-art para tesis de MBA
+Prueba de concepto tecnológica con el dataset `data/RAG_primary_objective_research_identify_evaluate_...xlsx`:
+- **Objetivo**: Identificación de objetivos primarios en arquitecturas de Retrieval-Augmented Generation.
+- **Resultado**: Agrupamiento preciso y ranking de artículos que integran bases vectoriales y re-ranking en el Top-10.
 
 ---
 
@@ -466,25 +489,27 @@ Validado contra SLR publicada sobre VRPTW con 64 artículos recuperables de un c
 
 | Métrica | Valor | Interpretación |
 |:---|:---:|:---|
-| **Recall ajustado** | 54.7% (35/64) | Más de la mitad del Gold Standard recuperado sin entrenamiento |
-| **MRR** | 1.0000 | El primer resultado relevante siempre está en posición #1 |
-| **Precision@10** | 40.0% | 4 de cada 10 artículos del Top 10 son Gold Standard |
-| **NDCG@10** | 0.4479 | Calidad de ranking significativamente superior al azar |
-| **Corpus descartado** | 82.9% | El pipeline autónomamente eliminó 3,908 de 4,712 artículos |
-| **Tiempo total** | ~2.4 min | Procesamiento completo en GPU T4 de Colab |
+| **Recall ajustado** | 54.7% (35/64) | Más de la mitad del Gold Standard recuperado en el pool de 807 candidatos |
+| **MRR** | 1.0000 | El primer resultado del ranking final es un artículo del Gold Standard (#1) |
+| **Precision@10** | 40.0% | 4 de los 10 primeros artículos pertenecen al Gold Standard |
+| **NDCG@10** | 0.4479 | Calidad de ordenamiento inicial significativamente superior a métodos individuales |
+| **Corpus descartado** | 82.9% | El pipeline filtró de forma autónoma 3,905 de 4,712 artículos fuera del pool de re-ranking |
+| **Tiempo total** | ~2.7 min (161.9 s) | Procesamiento completo de extremo a extremo en GPU T4 de Google Colab |
 
 ### Estudio de Ablación (Irreductibilidad Arquitectónica)
 
-Se evaluaron 4 configuraciones para demostrar que cada componente es necesario:
+Se evaluaron experimentalmente 4 configuraciones arquitectónicas para verificar el aporte específico de cada etapa:
 
-| Configuración | Recall | NDCG@10 | Hallazgo |
-|:---|:---:|:---:|:---|
-| **C1: Pipeline completo** (BM25+SBERT+CE) | 54.7% | 0.4479 | Línea base |
-| C2: Sin BM25 (solo SBERT+CE) | 34.4% | 0.3654 | Recall −37.9% → BM25 es indispensable |
-| C3: Sin SBERT (solo BM25+CE) | 47.2% | 0.3908 | Recall −13.5% → SBERT aporta cobertura semántica |
-| C4: Sin Cross-Encoder (BM25+SBERT) | 54.7% | 0.1799 | NDCG@10 colapsó −59.8% → CE es el diferenciador |
+| Configuración | Pool | GS Recuperados | Precision@10 | Recall (R@Full) | NDCG@10 | MRR | Hallazgo |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---|
+| **C1: Pipeline completo** (BM25 + SBERT + CE) | 807 | 37 (54.7%*) | 40.0% | 57.8% | 0.4479 | 1.00 | Configuración base óptima |
+| **C2: Sin BM25** (solo SBERT + CE) | 500 | 23 | 30.0% | 35.9% | 0.3786 | 1.00 | Recall cae −37.9% → BM25 es indispensable para capturar siglas exactas |
+| **C3: Sin SBERT** (solo BM25 + CE) | 500 | 32 | 40.0% | 50.0% | 0.4819 | 1.00 | Reduce la cobertura semántica de conceptos afines |
+| **C4: Sin Cross-Encoder** (BM25 + SBERT) | 807 | 37 | 20.0% | 57.8% | 0.1799 | 0.25 | NDCG@10 colapsa −59.8% y MRR cae a 0.25 → El CE es el factor crítico de ordenamiento |
 
-> **Conclusión**: Ningún componente puede eliminarse sin degradación significativa. La arquitectura de tres capas es **irreductible**.
+*\*Nota metodológica: El 54.7% (35/64) representa el Recall ajustado estricto (tras filtrar homónimos identificados por substring matching en la Ficha Técnica de `data/ABLACION_VRPTW_GoldStandard_2026-04-19_2224.xlsx`). El 57.8% (37/64) representa el conteo bruto de registros en el pool.*
+
+> **Conclusión**: Ningún componente puede eliminarse sin degradar la cobertura o la calidad del ranking. La arquitectura Sparse → Dense → Rerank demuestra ser complementaria e irreductible.
 
 ### Benchmarks en T4 Colab
 
@@ -553,17 +578,16 @@ Si usas este pipeline en tu investigación, por favor cita:
 }
 ```
 
-### BibTeX (paper Q1)
+### BibTeX (artículo científico en preparación)
 
 ```bibtex
-@article{soria_vasquez_2027_discipline_aware,
+@article{soria_vasquez_2026_discipline_aware,
   title   = {Discipline-Aware Cross-Encoder Selection for Hybrid Retrieval 
              in Systematic Literature Screening: A Multi-Domain Validation Study},
   author  = {Soria Vásquez, José Jesús Alejandro},
-  journal = {Scientometrics},
-  year    = {2027},
-  note    = {Extended version of arXiv preprint 2611.XXXXX. 
-             An earlier abbreviated version was presented at LACCEI 2025.}
+  journal = {Working Paper / En preparación para arbitraje},
+  year    = {2026},
+  note    = {Código fuente y artefactos de reproducibilidad disponibles en GitHub}
 }
 ```
 
@@ -637,14 +661,14 @@ Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.
 - 📱 Móvil: +51 936 646 755
 - 🐙 GitHub: [@redentor159](https://github.com/redentor159)
 - 🎓 ORCID: [0009-0000-0688-2399](https://orcid.org/0009-0000-0688-2399)
-- 📄 arXiv preprint: arXiv:2611.XXXXX (pendiente noviembre 2026)
+- 📄 arXiv preprint: En preparación / depósito previsto noviembre 2026
 
 ### Citaciones académicas
 
 Si usas este pipeline en tu tesis o paper, por favor:
 1. Cita el software (BibTeX arriba)
-2. Cita el paper Q1 cuando esté publicado (marzo 2027)
-3. Abre un Issue compartiendo tu uso case (nos ayuda a mejorar)
+2. Cita el preprint/paper cuando esté formalmente depositado y publicado
+3. Abre un Issue compartiendo tu caso de uso (nos ayuda a mejorar)
 
 ---
 
