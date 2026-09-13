@@ -573,8 +573,7 @@ Si usas este pipeline en tu investigación, por favor cita:
   publisher    = {Zenodo},
   version      = {v2.4},
   doi          = {10.5281/zenodo.TU-DOI-AQUÍ},
-  url          = {https://github.com/redentor159/pipeline-hibrido-screening-prisma},
-  note         = {Extended version of arXiv preprint 2611.XXXXX}
+  url          = {https://github.com/redentor159/pipeline-hibrido-screening-prisma}
 }
 ```
 

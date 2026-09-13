@@ -76,9 +76,6 @@ identifiers:
     value: "10.5281/zenodo.TU-DOI-AQUÍ"
     description: "Zenodo DOI for this software version (pending December 2026)"
 related-identifiers:
-  - type: arxiv
-    value: "arXiv:2611.XXXXX"
-    description: "Preprint version (pending November 2026)"
   - type: doi
     value: "10.3390/app16104813"
     description: >-
