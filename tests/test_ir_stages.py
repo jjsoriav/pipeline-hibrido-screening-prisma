@@ -396,6 +396,7 @@ class TestTier4ComplexSpanishSLRQueries:
     def test_slr_query_industrial_inventory_mto(self, mock_st_cls, mock_ce_cls, sample_academic_corpus):
         """TEST-IR-T4-01: Real-world SLR query for Industrial Inventory Management."""
         mock_st = MagicMock()
+        mock_st.to.return_value = mock_st
         mock_st.encode.return_value = torch.randn(len(sample_academic_corpus), 768)
         mock_st_cls.return_value = mock_st
 
@@ -414,6 +415,7 @@ class TestTier4ComplexSpanishSLRQueries:
     def test_slr_query_vrptw_logistics(self, mock_st_cls, mock_ce_cls, sample_academic_corpus):
         """TEST-IR-T4-02: Real-world SLR query for VRPTW Logistics."""
         mock_st = MagicMock()
+        mock_st.to.return_value = mock_st
         mock_st.encode.return_value = torch.randn(len(sample_academic_corpus), 768)
         mock_st_cls.return_value = mock_st
 
@@ -431,6 +433,7 @@ class TestTier4ComplexSpanishSLRQueries:
     def test_slr_query_clinical_telemedicine(self, mock_st_cls, mock_ce_cls, sample_academic_corpus):
         """TEST-IR-T4-03: Real-world SLR query for Clinical Telemedicine."""
         mock_st = MagicMock()
+        mock_st.to.return_value = mock_st
         mock_st.encode.return_value = torch.randn(len(sample_academic_corpus), 768)
         mock_st_cls.return_value = mock_st
 

@@ -585,6 +585,20 @@ def cargar_y_limpiar_datos(filepath_or_dict, options=None):
         pd.DataFrame: DataFrame estandarizado con columnas clean y deduplicadas.
     """
     t_start = time.time()
+    
+    if isinstance(filepath_or_dict, pd.DataFrame):
+        df_input = filepath_or_dict.copy()
+        required_cols = ['title', 'abstract', 'doi', 'authors', 'year', 'all_keywords', 'source_file', 'source_db', 'corpus_text']
+        for col in required_cols:
+            if col not in df_input.columns:
+                df_input[col] = ''
+        if 'corpus_text' not in df_input.columns or df_input['corpus_text'].astype(str).str.strip().eq('').all():
+            df_input['corpus_text'] = (df_input['title'].astype(str) + " " + df_input['abstract'].astype(str) + " " + df_input['all_keywords'].astype(str)).str.strip()
+        df_input = df_input[df_input['abstract'].astype(str).str.strip() != '']
+        df_input['title_clean'] = df_input['title'].astype(str).str.lower().str.replace(r'[^\w\s]', '', regex=True).str.strip()
+        df_input = df_input.drop_duplicates(subset=['title_clean']).drop(columns=['title_clean']).reset_index(drop=True)
+        return df_input
+
     uploaded_files = {}
 
     if isinstance(filepath_or_dict, dict):
@@ -634,8 +648,16 @@ def cargar_y_limpiar_datos(filepath_or_dict, options=None):
                 df_temp = pd.read_excel(io.BytesIO(content), engine='xlrd')
                 detected_enc = 'xlrd-binary'
             elif file_ext == '.xlsx':
-                df_temp = pd.read_excel(io.BytesIO(content), engine='openpyxl')
-                detected_enc = 'openpyxl-xlsx'
+                excel_file = pd.ExcelFile(io.BytesIO(content), engine='openpyxl')
+                sheet_to_use = excel_file.sheet_names[0]
+                for sname in excel_file.sheet_names:
+                    df_peek = pd.read_excel(excel_file, sheet_name=sname, nrows=5)
+                    cols_lower = [str(c).lower().strip() for c in df_peek.columns]
+                    if any(c in cols_lower for c in ['abstract', 'title', 'ab', 'ti']):
+                        sheet_to_use = sname
+                        break
+                df_temp = pd.read_excel(excel_file, sheet_name=sheet_to_use)
+                detected_enc = f'openpyxl-xlsx ({sheet_to_use})'
             elif file_ext == '.txt':
                 df_temp, detected_enc = _leer_con_encoding_cascada(content, sep='\t')
             else:  # .csv
@@ -1780,6 +1802,8 @@ def ejecutar_pipeline_hibrido(df, query=None, params=None):
 
     # Sort descending by Cross-Encoder score
     df_final = df_pool.sort_values(by='Score_Definitivo_CE', ascending=False).reset_index(drop=True)
+    if 'Rank' in df_final.columns:
+        df_final = df_final.drop(columns=['Rank'])
     df_final.insert(0, 'Rank', np.arange(1, len(df_final) + 1))
 
     dict_meta = {
