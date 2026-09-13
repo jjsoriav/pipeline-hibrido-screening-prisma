@@ -17,6 +17,7 @@
 6. [Supervisión humana y principio Human-in-the-Loop](#6-supervisión-humana-y-principio-human-in-the-loop)
 7. [Consideraciones de reproducibilidad y protocolo](#7-consideraciones-de-reproducibilidad-y-protocolo)
 8. [Mapeo ítem 16 PRISMA 2020](#8-mapeo-ítem-16-prisma-2020)
+9. [Guía para investigadores: Reportar este pipeline en tu SLR](#9-guía-para-investigadores-reportar-este-pipeline-en-tu-slr)
 
 ---
 
@@ -275,11 +276,35 @@ El ítem 16 de PRISMA 2020 corresponde a la sección **Results** y está dividid
 
 ---
 
-## Bibliografía PRISMA y Metodología
+## 9. Guía para investigadores: Reportar este pipeline en tu SLR o tesis
 
-1. Page MJ, McKenzie JE, Bossuyt PM, et al. *The PRISMA 2020 statement: an updated guideline for reporting systematic reviews.* **BMJ** 2021;372:n71. doi:10.1136/bmj.n71
-2. Holst D, Moenck K, Koch J, et al. *PRISMA-trAIce: Reporting guideline for artificial intelligence-assisted screening in systematic reviews.* **JMIR AI** 2025;4:e80247. doi:10.2196/80247
-3. Thomas J, Flemyng E, Noel-Storr A, et al. *RAISE: Reporting Guidelines for Artificial Intelligence in Evidence Synthesis.* **OSF** 2025. doi:10.17605/OSF.IO/FWAUD
+Si utilizas este pipeline como herramienta computacional de apoyo para realizar una Revisión Sistemática de Literatura (SLR) o para estructurar los antecedentes del marco teórico de tu tesis, esta sección detalla cómo reportarlo formalmente ante jurados y revisores.
+
+### 9.1 Plantilla de redacción metodológica (Sugerida para tu manuscrito)
+
+Puedes adaptar el siguiente párrafo para la sección de **Metodología / Estrategia de Búsqueda y Selección**:
+
+> *"Para la recuperación, priorización y reducción de carga de lectura del corpus bibliográfico, se utilizó el pipeline de Information Retrieval híbrido bi-etapa desarrollado por Soria (2026). Siguiendo las directrices internacionales de transparencia algorítmica y supervisión humana en síntesis de evidencia (Human-in-the-Loop / RAISE 2025; Holst et al., 2025), el pipeline operó como asistente computacional de ranking zero-shot (combinando recuperación léxica BM25, densa SBERT y reranking con Cross-Encoder). La evaluación final de elegibilidad e inclusión se realizó de forma manual por los investigadores sobre los candidatos priorizados, registrando las exclusiones en el diagrama de flujo PRISMA 2020."*
+
+### 9.2 Marco de defensa metodológica según disciplina
+
+| Si tu revisor o jurado pregunta... | Fundamento técnico y metodológico |
+|-------------------------------------|-----------------------------------|
+| **"¿Por qué usas PRISMA si viene de medicina?"** | El diagrama de flujo de **PRISMA 2020** es el estándar gráfico universal de trazabilidad adoptado transversalmente por IEEE, ACM y Elsevier. En ingeniería de software y sistemas, se complementa con las directrices de **Kitchenham & Charters (2007)**. |
+| **"¿La IA decidió qué artículos incluir?"** | **No.** Siguiendo el principio de **Human-in-the-Loop** y las directrices **RAISE (2025)**, el pipeline solo calcula similitud léxica y semántica para ordenar el corpus. La decisión final de inclusión/exclusión y la lectura a texto completo es 100% humana. |
+| **"¿Cómo garantizas la transparencia del filtrado algorítmico?"** | Se utiliza la extensión **PRISMA-trAIce (2025)**, que etiqueta visualmente en el diagrama qué etapas fueron asistidas por IA (*by AI*) y cuáles fueron ejecutadas por el investigador (*by Human*). |
+
+---
+
+## Bibliografía y Referencias Clave
+
+### Especificaciones técnicas implementadas por el software
+1. Page MJ, McKenzie JE, Bossuyt PM, et al. *The PRISMA 2020 statement: an updated guideline for reporting systematic reviews.* **BMJ** 2021;372:n71. doi:10.1136/bmj.n71 *(Estándar gráfico de diagrama de flujo implementado en el generador PNG)*.
+2. Holst D, Moenck K, Koch J, et al. *PRISMA-trAIce: Reporting guideline for artificial intelligence-assisted screening in systematic reviews.* **JMIR AI** 2025;4:e80247. doi:10.2196/80247 *(Estándar de etiquetado de fases asistidas por IA vs humanas)*.
+
+### Referencias metodológicas recomendadas para el usuario final (SLR en Ingeniería)
+3. Kitchenham B, Charters S. *Guidelines for performing Systematic Literature Reviews in Software Engineering.* **Keele University and Durham University Joint Report** 2007. *(Guía seminal para estructurar revisiones sistemáticas en ingeniería y ciencias de la computación)*.
+4. Thomas J, Flemyng E, Noel-Storr A, et al. *RAISE: Reporting Guidelines for Artificial Intelligence in Evidence Synthesis.* **OSF** 2025. doi:10.17605/OSF.IO/FWAUD *(Directrices metodológicas para justificar la supervisión humana en el uso de IA)*.
 
 ---
 
