@@ -668,7 +668,6 @@ Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.
 Decano de la Facultad de Ingeniería, Universidad Católica Santo Toribio de Mogrovejo (USAT).  
 Docente ordinario del Departamento de Ingeniería.  
 - 🎓 **ORCID**: [0000-0002-6066-6299](https://orcid.org/0000-0002-6066-6299)  
-- 🔬 **Scopus Author ID**: [57220033365](https://www.scopus.com/authid/detail.uri?authorId=57220033365)  
 - 📧 **Correo institucional**: marroyo@usat.pe  
 
 ### Docente Colaborador y Coautor
