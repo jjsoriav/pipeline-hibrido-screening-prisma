@@ -652,7 +652,7 @@ Este proyecto está licenciado bajo la [Licencia MIT](LICENSE).
 ---
 
 <a id="autor-y-contacto"></a>
-## 👨‍🎓 Autor y contacto
+## 👨‍🎓 Equipo de investigación y contacto
 
 ### Autor y Desarrollador Principal
 **José Jesús Alejandro Soria Vásquez**  
@@ -663,13 +663,19 @@ Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.
 - 📱 **Móvil**: +51 936 646 755  
 - 🐙 **GitHub**: [@redentor159](https://github.com/redentor159)  
 
-### Asesor de Investigación
+### Asesor de Investigación y Coautor
 **Ing. Maximiliano Rodolfo Arroyo Ulloa, Mgtr.**  
 Decano de la Facultad de Ingeniería, Universidad Católica Santo Toribio de Mogrovejo (USAT).  
 Docente ordinario del Departamento de Ingeniería.  
 - 🎓 **ORCID**: [0000-0002-6066-6299](https://orcid.org/0000-0002-6066-6299)  
 - 🔬 **Scopus Author ID**: [57220033365](https://www.scopus.com/authid/detail.uri?authorId=57220033365)  
 - 📧 **Correo institucional**: marroyo@usat.pe  
+
+### Docente Colaborador y Coautor
+**Ing. Joselito Sánchez Pérez, Mgtr.**  
+Docente del Departamento de Ingeniería, Universidad Católica Santo Toribio de Mogrovejo (USAT).  
+- 🎓 **ORCID**: [0000-0002-1525-8149](https://orcid.org/0000-0002-1525-8149)  
+- 📧 **Correo institucional**: jsanchez@usat.pe  
 
 ### Citaciones académicas
 
