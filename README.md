@@ -652,9 +652,9 @@ Este proyecto está licenciado bajo la [Licencia MIT](LICENSE).
 ---
 
 <a id="autor-y-contacto"></a>
-## 👨‍🎓 Equipo de investigación y contacto
+## 👨‍🎓 Autor y contacto
 
-### Autor Principal
+### Autor y Desarrollador Principal
 **José Jesús Alejandro Soria Vásquez**  
 Estudiante de noveno ciclo de Ingeniería Industrial (décimo superior de su promoción).  
 Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.  
@@ -665,19 +665,13 @@ Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.
 
 > *Biografía:* Su investigación integra la simulación de eventos discretos para la optimización de inventarios estocásticos con el diseño de arquitecturas de Recuperación de Información asistidas por IA. Actualmente, desarrolla soluciones analíticas para maximizar la eficiencia en entornos de manufactura (MTO) y revisiones sistemáticas.
 
-### Asesor de Investigación y Coautor
+### Asesor de Investigación
 **Ing. Maximiliano Rodolfo Arroyo Ulloa, Mgtr.**  
-Docente ordinario del Departamento de Ingeniería, Universidad Católica Santo Toribio de Mogrovejo (USAT).  
+Decano de la Facultad de Ingeniería, Universidad Católica Santo Toribio de Mogrovejo (USAT).  
+Docente ordinario del Departamento de Ingeniería.  
 - 🎓 **ORCID**: [0000-0002-6066-6299](https://orcid.org/0000-0002-6066-6299)  
 - 🔬 **Scopus Author ID**: [57220033365](https://www.scopus.com/authid/detail.uri?authorId=57220033365)  
 - 📧 **Correo institucional**: marroyo@usat.pe  
-
-### Coautor y Colaborador Docente
-**Ing. Joselito Sánchez Pérez, Mgtr.**  
-Docente del Departamento de Ingeniería, Universidad Católica Santo Toribio de Mogrovejo (USAT).  
-Maestro en Ingeniería Industrial, con más de 16 años de experiencia académica e industrial en ingeniería de planta, operaciones y mantenimiento.  
-- 🎓 **ORCID**: [0000-0002-1525-8149](https://orcid.org/0000-0002-1525-8149)  
-- 📧 **Correo institucional**: jsanchez@usat.pe  
 
 ### Citaciones académicas
 
