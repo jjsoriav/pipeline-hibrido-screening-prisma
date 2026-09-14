@@ -11,8 +11,8 @@
 ![Models](https://img.shields.io/badge/Models-6_verified-brightgreen)
 ![Status](https://img.shields.io/badge/Status-Production_Ready-success)
 
-> 🚀 **Demo en vivo (1 clic)**: Ejecuta el pipeline completo de inmediato en Google Colab con GPU T4 gratuita:  
-> 👉 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1HtOkZc1HA6B6NM8WnpwahqkBsPXKivIv?usp=sharing)
+🚀 **Demo en vivo (1 clic)**: Ejecuta el pipeline completo de inmediato en Google Colab con GPU T4 gratuita:  
+👉 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1HtOkZc1HA6B6NM8WnpwahqkBsPXKivIv?usp=sharing)
 
 > **Tagline**: Motor de búsqueda académica híbrida para optimizar y priorizar el screening PRISMA. Ejecutable en Google Colab con GPU T4 gratuita, sin APIs comerciales, con taxonomía de 4 arquitecturas discipline-aware orientadas a mitigar la deriva semántica.
 
