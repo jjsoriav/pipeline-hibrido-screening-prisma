@@ -656,14 +656,12 @@ Este proyecto está licenciado bajo la [Licencia MIT](LICENSE).
 
 ### Autor y Desarrollador Principal
 **José Jesús Alejandro Soria Vásquez**  
-Estudiante de noveno ciclo de Ingeniería Industrial (décimo superior de su promoción).  
+Estudiante de décimo ciclo de Ingeniería Industrial (décimo superior de su promoción).  
 Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.  
 - 🎓 **ORCID**: [0009-0000-0688-2399](https://orcid.org/0009-0000-0688-2399)  
 - 📧 **Correo**: 72624280@usat.pe | josesoria554@gmail.com  
 - 📱 **Móvil**: +51 936 646 755  
 - 🐙 **GitHub**: [@redentor159](https://github.com/redentor159)  
-
-> *Biografía:* Su investigación integra la simulación de eventos discretos para la optimización de inventarios estocásticos con el diseño de arquitecturas de Recuperación de Información asistidas por IA. Actualmente, desarrolla soluciones analíticas para maximizar la eficiencia en entornos de manufactura (MTO) y revisiones sistemáticas.
 
 ### Asesor de Investigación
 **Ing. Maximiliano Rodolfo Arroyo Ulloa, Mgtr.**  
