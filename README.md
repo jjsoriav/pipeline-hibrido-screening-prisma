@@ -7,7 +7,7 @@
 ![Methodology](https://img.shields.io/badge/Methodology-PRISMA_Aligned-blue)
 ![Architecture](https://img.shields.io/badge/Architecture-Retrieve_%26_Re--Rank-purple)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
-![Version](https://img.shields.io/badge/Version-v2.4-blue)
+![Version](https://img.shields.io/badge/Version-v3.0-blue)
 ![Models](https://img.shields.io/badge/Models-6_verified-brightgreen)
 ![Status](https://img.shields.io/badge/Status-Production_Ready-success)
 
@@ -101,13 +101,14 @@ Un pipeline *Retrieve & Re-Rank* de tres capas que:
 - 🧠 **SBERT bi-encoder** (MPNet por defecto o Nomic v1.5 con prefijos de tarea) con cache de embeddings MD5
 - ⚖️ **Cross-encoder re-ranking** con taxonomía de 4 arquitecturas discipline-aware
 - 📋 **Validador de thesis_target**: 6 checks de calidad no bloqueantes antes de ejecutar
-- 📝 **Asistente thesis_target opcional**: formulario ipywidgets con 5 campos de guía en inglés
+- 📝 **Asistente thesis_target opcional**: formulario ipywidgets con 4 campos de guía en inglés
+- 🎛️ **Selector central v3.0**: perfiles por disciplina y exportación, HUD ejecutivo en tiempo real, guardia de GPU T4 y respaldo opcional en Google Drive propio
 
 ### Salidas, Visualización y Screening
 - 📊 **Tabla Pódium Final** con CSS scoped, links clicables y scroll horizontal
-- 🎛️ **Búsqueda interactiva en tiempo real**: panel ipywidgets con sliders (año, % relevancia, fuente) para explorar resultados
+- 🎛️ **Búsqueda interactiva en tiempo real**: panel ipywidgets con sliders (año, % relevancia) para explorar resultados
 - ☁️ **Word Cloud (Nube de palabras)**: visualización automática de los términos clave más frecuentes del corpus
-- 📊 **Hoja Screening_Manual en Excel**: 18 columnas con dropdowns de decisión humana (dual screening PRISMA) y 19 razones de exclusión
+- 📊 **Hoja Screening_Manual en Excel**: 17 columnas con dropdowns de decisión humana (dual screening PRISMA) y 19 razones de exclusión
 - 📤 **Export Top-N unificado**: 8 opciones (Todo, Top-10/20/50/100/200, Solo PDF, Solo AMBOS) + n_custom
 - 🐰 **Seed Pack para snowballing visual**: CSV Top-20 compatible con Research Rabbit, Local Citation Network y Litmaps
 - 📄 **PDFs gratis** (Unpaywall) con descarga bulk concurrente
@@ -145,10 +146,10 @@ El pipeline se ejecuta de forma interactiva directamente en Google Colab. No req
 
 ### Opción 1: Google Colab (RECOMENDADO, $0)
 
-1. **Abre el notebook en Colab**: clic en el badge superior ☝️
-2. **Activa GPU T4**: `Entorno de ejecución → Cambiar tipo → T4 GPU`
+1. **Abre el notebook en Colab**: clic en el badge superior ☝️ (o sube el archivo único [`hybrid_search_colab_v3.ipynb`](hybrid_search_colab_v3.ipynb))
+2. **Activa GPU T4**: `Entorno de ejecución → Cambiar tipo → T4 GPU` (el Paso 1 verifica la GPU automáticamente)
 3. **Sube tus CSVs** exportados de Scopus, WoS, EBSCO, OpenAlex, Lens o Europe PMC
-4. **Ejecuta las celdas** secuencialmente
+4. **Ejecuta los pasos 1 al 9** secuencialmente (también disponible como script fuente único en [`src/hybrid_search_colab_v3.py`](src/hybrid_search_colab_v3.py))
 
 ### Opción 2: Local (Python 3.10+)
 
@@ -258,7 +259,7 @@ La tabla Pódium Final muestra:
 
 ### Paso 7: Exportar
 
-- **Excel** con 2 hojas: Pódium Final + Metadata (reproducibilidad)
+- **Excel** con 3 hojas: `Metadata` (reproducibilidad) + `Resultados IR Híbrido` (Pódium Final) + `Screening_Manual` (17 columnas con listas desplegables)
 - **CSV** plano para análisis posterior
 - **BibTeX/RIS** para importar a Zotero/Mendeley
 - **PDFs** descargados (ZIP)
@@ -575,32 +576,32 @@ Si usas este pipeline en tu investigación, por favor cita:
   month        = dec,
   year         = 2026,
   publisher    = {Zenodo},
-  version      = {v2.4},
+  version      = {v3.0},
   doi          = {10.5281/zenodo.TU-DOI-AQUÍ},
   url          = {https://github.com/redentor159/pipeline-hibrido-screening-prisma}
 }
 ```
 
-### BibTeX (Artículo aceptado en conferencia Scopus — LEIRD 2026)
+### BibTeX (Artículo presentado en conferencia LACCEI LEIRD 2026 — en trámite de indexación Scopus)
 
 ```bibtex
 @inproceedings{soria_vasquez_2026_hybrid_ir_prisma,
   title        = {Hybrid IR Pipeline (Retrieve and Rerank) for PRISMA Screening Automation in Systematic Literature Reviews},
-  author       = {Soria V{\'a}squez, Jos{\'e} Jes{\'u}s Alejandro and Arroyo Ulloa, Maximiliano Rodolfo and S{\'a}nchez P{\'e}rez, Joselito},
-  booktitle    = {Proceedings of the 4th International Conference on Entrepreneurship, Innovation and Regional Development (LEIRD 2026)},
+  author       = {Soria V{\'a}squez, Jos{\'e} Jes{\'u}s Alejandro and Arroyo Ulloa, Maximiliano Rodolfo and Peche Cieza, Diana},
+  booktitle    = {Proceedings of the 6th LACCEI International Multiconference on Entrepreneurship, Innovation and Regional Development (LEIRD 2026)},
   series       = {LACCEI International Multi-Conference},
   year         = {2026},
   month        = dec,
-  note         = {Accepted for presentation and publication in Scopus-indexed conference proceedings (Paper ID: 433)}
+  note         = {Presented and published in open-access LACCEI Proceedings (ISSN 2414-6390, Paper ID: 433); scheduled for Scopus indexing}
 }
 ```
 
 ### APA 7ª edición
 
 - **Software**:
-  > Soria Vásquez, J. J. A. (2026). *Pipeline Híbrido de Recuperación de Información para Screening PRISMA* (Versión v2.4) [Software]. Zenodo. https://doi.org/10.5281/zenodo.TU-DOI-AQUÍ
-- **Artículo de Conferencia (Aceptado en Scopus)**:
-  > Soria Vásquez, J. J. A., Arroyo Ulloa, M. R., & Sánchez Pérez, J. (2026). *Hybrid IR Pipeline (Retrieve and Rerank) for PRISMA Screening Automation in Systematic Literature Reviews*. En *Proceedings of the 4th International Conference on Entrepreneurship, Innovation and Regional Development (LEIRD 2026)*. LACCEI. [Aceptado / Indexado en Scopus].
+  > Soria Vásquez, J. J. A. (2026). *Pipeline Híbrido de Recuperación de Información para Screening PRISMA* (Versión v3.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.TU-DOI-AQUÍ
+- **Artículo de Conferencia (LACCEI LEIRD 2026)**:
+  > Soria Vásquez, J. J. A., Arroyo Ulloa, M. R., & Peche Cieza, D. (2026). *Hybrid IR Pipeline (Retrieve and Rerank) for PRISMA Screening Automation in Systematic Literature Reviews*. En *Proceedings of the 6th LACCEI International Multiconference on Entrepreneurship, Innovation and Regional Development (LEIRD 2026)*. LACCEI. [Publicado en actas LACCEI, ISSN 2414-6390].
 
 > 📖 Para más formatos (Chicago, IEEE), ver [CITATION.cff](CITATION.cff). GitHub mostrará automáticamente el botón "Cite this repository" cuando el archivo exista.
 
@@ -609,7 +610,7 @@ Si usas este pipeline en tu investigación, por favor cita:
 <a id="estado-del-proyecto-y-decisiones"></a>
 ## 🎯 Estado del Proyecto y Decisiones de Diseño
 
-El proyecto se encuentra en estado **Feature-Complete** (versión actual **v2.4**), completamente operativo y validado para su ejecución en Google Colab con GPU T4 gratuita.
+El proyecto se encuentra en estado **Feature-Complete** (versión actual **v3.0**), completamente operativo y validado para su ejecución en Google Colab con GPU T4 gratuita.
 
 > 📖 Para consultar la arquitectura técnica completa, los registros de decisiones arquitectónicas (ADR), la justificación de las 14 características descartadas por diseño y la matriz de riesgos de dependencias externas, consulta [docs/architecture.md](docs/architecture.md).
 
@@ -670,11 +671,11 @@ Docente ordinario del Departamento de Ingeniería.
 - 🎓 **ORCID**: [0000-0002-6066-6299](https://orcid.org/0000-0002-6066-6299)  
 - 📧 **Correo institucional**: marroyo@usat.pe  
 
-### Docente Colaborador y Coautor
-**Ing. Joselito Sánchez Pérez, Mgtr.**  
+### Coautora e Investigadora Colaboradora
+**Ing. Diana Peche Cieza, Mgtr.**  
 Docente del Departamento de Ingeniería, Universidad Católica Santo Toribio de Mogrovejo (USAT).  
-- 🎓 **ORCID**: [0000-0002-1525-8149](https://orcid.org/0000-0002-1525-8149)  
-- 📧 **Correo institucional**: jsanchez@usat.pe  
+- 🎓 **ORCID**: [0000-0002-1787-9758](https://orcid.org/0000-0002-1787-9758)  
+- 📧 **Correo institucional**: dpeche@usat.pe  
 
 ### Citaciones académicas
 

@@ -16,8 +16,8 @@ authors:
     affiliation: "Universidad Católica Santo Toribio de Mogrovejo (USAT)"
     email: "72624280@usat.pe"
 type: software
-version: "v2.4"
-date-released: "2026-07-23"
+version: "v3.0"
+date-released: "2026-12-05"
 url: "https://github.com/redentor159/pipeline-hibrido-screening-prisma"
 repository-code: "https://github.com/redentor159/pipeline-hibrido-screening-prisma"
 keywords:
@@ -47,20 +47,20 @@ preferred-citation:
       given-names: "Maximiliano Rodolfo"
       orcid: "https://orcid.org/0000-0002-6066-6299"
       affiliation: "Universidad Católica Santo Toribio de Mogrovejo (USAT)"
-    - family-names: "Sánchez Pérez"
-      given-names: "Joselito"
-      orcid: "https://orcid.org/0000-0002-1525-8149"
+    - family-names: "Peche Cieza"
+      given-names: "Diana"
+      orcid: "https://orcid.org/0000-0002-1787-9758"
       affiliation: "Universidad Católica Santo Toribio de Mogrovejo (USAT)"
   collection-title: >-
-    Proceedings of the 4th International Conference on Entrepreneurship,
+    Proceedings of the 6th LACCEI International Multiconference on Entrepreneurship,
     Innovation and Regional Development (LEIRD 2026)
   conference:
-    name: "4th International Conference on Entrepreneurship, Innovation and Regional Development (LEIRD 2026)"
+    name: "6th LACCEI International Multiconference on Entrepreneurship, Innovation and Regional Development (LEIRD 2026)"
   year: 2026
   month: 12
   notes: >-
-    Accepted Full Paper for presentation and publication in Scopus-indexed
-    conference proceedings (Paper ID: 433).
+    Presented and published in open-access LACCEI Proceedings (ISSN 2414-6390,
+    Paper ID: 433); scheduled for Scopus indexing.
 identifiers:
   - type: doi
     value: "10.5281/zenodo.TU-DOI-AQUÍ"

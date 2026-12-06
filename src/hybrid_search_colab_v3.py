@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 # %% [markdown]
-# # 🎓 Motor de Búsqueda Académica Híbrida (Retrieve & Re-Rank) — v3.0
+# # 🎓 Buscador Sistemático de Antecedentes — Motor Híbrido PRISMA (v3.0)
 #
-# > **¿Qué hace esta herramienta?** Lee miles de artículos exportados desde **Scopus, Web of Science, EBSCO, OpenAlex, Lens.org o Europe PMC**, limpia y unifica los datos, y combina **BM25 + SBERT + Cross-Encoder** para entregarte un ranking priorizado listo para tu tesis o revisión sistemática **PRISMA-trAIce**.
+# **Motor de Cribado Académico PRISMA** · *José Soria — USAT (Ingeniería Industrial)* · [📖 Manual Técnico y Documentación en GitHub →](https://github.com/redentor159/pipeline-hibrido-screening-prisma)
+#
+# > **¿Qué hace esta herramienta?** Lee miles de artículos exportados desde **Scopus, Web of Science, EBSCO, OpenAlex, Lens.org o Europe PMC**, limpia y unifica los datos, y combina **BM25 + SBERT + Cross-Encoder** para entregarte un ranking priorizado listo para tu tesis o revisión sistemática **PRISMA-trAIce** *(Paper LEIRD 2026 — Soria Vásquez, Arroyo Ulloa & Peche Cieza, USAT)*.
 #
 # ### 🚀 Guía Rápida en 4 Pasos (para cualquier usuario)
 # 1. **Activa la GPU T4 gratuita:** en el menú superior de Google Colab haz clic en `Entorno de ejecución → Cambiar tipo de entorno de ejecución → T4 GPU → Guardar`.
