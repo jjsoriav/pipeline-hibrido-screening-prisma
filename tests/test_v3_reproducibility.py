@@ -279,6 +279,9 @@ def test_notebook_ipynb_sincronizado_y_ejecutable_por_celdas(tmp_path, monkeypat
             ns["WORK_DIR"] = str(tmp_path)
             ns["HAS_COLAB"] = False
             ns["itables_show"] = None
+            ns["start_time_global"] -= 1200
 
+    assert ns["total_time_seconds"] < 60.0
+    assert ns["session_elapsed_seconds"] >= 1200.0
     assert (tmp_path / "diagrama_prisma.png").exists()
     assert any(p.suffix == ".xlsx" for p in tmp_path.iterdir())

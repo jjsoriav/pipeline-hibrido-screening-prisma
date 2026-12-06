@@ -298,6 +298,20 @@ def verificar_entorno_gpu(detener_sin_gpu=True):
     return False
 
 
+def _registrar_tiempo_etapa(clave, t_inicio, registro=None):
+    """Registra la duración real de cómputo de una etapa sin incluir pausas humanas entre celdas."""
+    reg = registro if registro is not None else globals().setdefault("_tiempos_etapas", {})
+    duracion = max(time.time() - t_inicio, 0.0)
+    reg[clave] = duracion
+    return duracion
+
+
+def _obtener_tiempo_computo(registro=None):
+    """Suma los tiempos reales de cómputo de todas las etapas ejecutadas en la sesión."""
+    reg = registro if registro is not None else globals().get("_tiempos_etapas", {})
+    return float(sum(reg.values()))
+
+
 def _construir_nombre_base(target_text, dt_peru):
     """Genera un identificador de corrida limpio y determinista basado en tema y hora Perú."""
     ts = dt_peru.strftime("%Y-%m-%d_%H%M")
@@ -1752,8 +1766,10 @@ Ahora necesitas **datos crudos desde adentro de los PDFs**. Descarga los 20 mejo
 
 
 if _es_entorno_interactivo():
+    _tiempos_etapas = {}
     now_peru = datetime.now(PERU_TZ)
     verificar_entorno_gpu(detener_sin_gpu=detener_si_no_hay_gpu)
+    _registrar_tiempo_etapa("paso_1_entorno", start_time_global, _tiempos_etapas)
 
 
 # %%
@@ -1764,7 +1780,9 @@ thesis_target = "The primary objective of this research is to identify, evaluate
 usar_asistente_target = False  # @param {type:"boolean"}
 
 if _es_entorno_interactivo():
+    _t_paso2 = time.time()
     mostrar_celda_target(usar_asistente=usar_asistente_target)
+    _registrar_tiempo_etapa("paso_2_target", _t_paso2)
 
 
 # %%
@@ -1810,6 +1828,7 @@ concurrent_downloads = 4  # @param [2, 4, 8] {type:"raw"}
 n_custom_screening = 100  # @param {type:"integer"}
 
 if _es_entorno_interactivo():
+    _t_paso3 = time.time()
     cfg_v3 = resolver_configuracion_v3(
         perfil_disciplina, top_k_retrieval, manual_biencoder, manual_crossencoder,
         perfil_exportacion, export_top_n, manual_excel, manual_csv, manual_metadata,
@@ -1836,6 +1855,7 @@ if _es_entorno_interactivo():
     display(HTML(construir_hud_html(
         cfg_v3, thesis_target, enriquecer_unpaywall, top_n_unpaywall, descargar_pdfs_automatico
     )))
+    _registrar_tiempo_etapa("paso_3_config", _t_paso3)
 
 
 # %%
@@ -1843,6 +1863,7 @@ if _es_entorno_interactivo():
 # @markdown Usa el parámetro `archivos_ya_en_panel` del Paso 3 (archivos grandes ≥30 MB en el panel lateral 📁, o desactívalo para subir con botón).
 
 if _es_entorno_interactivo():
+    _t_paso4 = time.time()
     display(HTML("<hr>"))
     print_banner("Paso 4: Carga de bases de datos (Scopus, EBSCO, WOS, OpenAlex, Lens)", color="#EA4335", icon="📤")
     render_callout(
@@ -1906,6 +1927,7 @@ if _es_entorno_interactivo():
 
     print_banner("Validación de thesis_target (guía, no bloqueante)", color="#7C3AED", icon="📋")
     renderizar_validador_target(thesis_target, perfil_disciplina=perfil_disciplina, pausar_en_alerta=True)
+    _registrar_tiempo_etapa("paso_4_etl", _t_paso4)
 
 
 # %%
@@ -1913,6 +1935,7 @@ if _es_entorno_interactivo():
 # @markdown Ejecuta las 3 etapas matemáticas de Recuperación de Información y produce el ranking preliminar en GPU T4.
 
 if _es_entorno_interactivo():
+    _t_paso5 = time.time()
     display(HTML("<hr>"))
     print_banner("Paso 5: Ejecutando Red de Arrastre (BM25 + SBERT)", color="#FBBC05", icon="🕸️")
     print_banner("Paso 5a: Motor Léxico BM25 (Busca coincidencias exactas en todo el texto)", color="#FF6F00", icon="🟠")
@@ -2021,6 +2044,7 @@ if _es_entorno_interactivo():
         "<b>Resultados preliminares listos:</b> A continuación ejecuta el <b>Paso 6</b> para buscar PDFs abiertos en Unpaywall y luego el <b>Paso 7</b> para ver tu Pódium Final consolidado.",
         bg="#FAF5FF", border="#8A2BE2"
     )
+    _registrar_tiempo_etapa("paso_5_ir", _t_paso5)
 
 
 # %%
@@ -2028,6 +2052,7 @@ if _es_entorno_interactivo():
 # @markdown Consulta enlaces Open Access legales por DOI y, si activaste `descargar_pdfs_automatico` en Paso 3, genera un archivo `.zip`.
 
 if _es_entorno_interactivo():
+    _t_paso6 = time.time()
     pdfs_gratis_count = 0
     top_n_unpaywall_real = 0
 
@@ -2140,6 +2165,7 @@ if _es_entorno_interactivo():
                 print(f"   📁 Descarga manual: {zip_path}")
     elif descargar_pdfs_automatico and not enriquecer_unpaywall:
         print("   ⚠️ Para descargar PDFs necesitas activar también 'enriquecer_unpaywall'.")
+    _registrar_tiempo_etapa("paso_6_unpaywall", _t_paso6)
 
 
 # %%
@@ -2147,6 +2173,7 @@ if _es_entorno_interactivo():
 # @markdown Explora los artículos rankeados con enlaces a DOI/PDF, nube de palabras clave y diagrama PRISMA-trAIce 2025.
 
 if _es_entorno_interactivo():
+    _t_paso7 = time.time()
     display(HTML("<hr>"))
     print_banner("Paso 7: Pódium Final — Resultados consolidados", color="#EC4899", icon="👑")
     render_callout(
@@ -2244,6 +2271,7 @@ if _es_entorno_interactivo():
         )
     except Exception as e_prisma:
         print(f"   ⚠️ Error generando diagrama PRISMA: {e_prisma}")
+    _registrar_tiempo_etapa("paso_7_podium", _t_paso7)
 
 
 # %%
@@ -2251,6 +2279,7 @@ if _es_entorno_interactivo():
 # @markdown Puedes cambiar `export_top_n` en el Paso 3 y volver a ejecutar Paso 3 + Paso 8 en segundos sin repetir la GPU.
 
 if _es_entorno_interactivo():
+    _t_paso8 = time.time()
     display(HTML("<hr>"))
     print_banner("Paso 8: Exportación de Entregables y Reporte Excel", color="#059669", icon="📦")
     base_filename = _construir_nombre_base(thesis_target, now_peru)
@@ -2259,9 +2288,10 @@ if _es_entorno_interactivo():
 
     output_xlsx = os.path.join(WORK_DIR, f"{base_filename}{_suffix_export}.xlsx")
     output_csv = os.path.join(WORK_DIR, f"{base_filename}{_suffix_export}.csv")
+    _registrar_tiempo_etapa("paso_8_export", _t_paso8)
     timings_run = {
         "t_bm25": t_bm25, "t_encode": t_encode, "t_ce": t_ce_total,
-        "t_total": time.time() - start_time_global,
+        "t_total": _obtener_tiempo_computo(),
     }
 
     archivos_principales = []
@@ -2305,20 +2335,26 @@ if _es_entorno_interactivo():
             f"<div style='color:#6B7280; font-size:11px; margin-top:6px;'>🕐 {now_peru.strftime('%d/%m/%Y %H:%M:%S')} (Hora Perú UTC-5)</div>",
             bg="#FFFBEB", border="#D97706"
         )
+    _registrar_tiempo_etapa("paso_8_export", _t_paso8)
 
 
 # %%
 #@title 🤖 Paso 9: Prompts de Extracción Profunda en 5 Fases (ChatGPT / Claude / Gemini)
-# @markdown Muestra la secuencia de 5 prompts con tu `thesis_target` ya inyectado y el resumen de tiempo total de ejecución.
+# @markdown Muestra la secuencia de 5 prompts con tu `thesis_target` ya inyectado y el resumen de tiempo real de cómputo.
 
 if _es_entorno_interactivo():
+    _t_paso9 = time.time()
     display(HTML('<hr style="border: 0; height: 1px; background: rgba(15, 23, 42, 0.08); margin: 24px 0;">'))
     print_banner("Paso 9: Extracción Profunda en 5 Fases sobre los PDFs", color="#E11D48", icon="🤖")
     display(Markdown(construir_prompts_profundos(thesis_target)))
 
-    total_time_seconds = time.time() - start_time_global
+    _registrar_tiempo_etapa("paso_9_prompts", _t_paso9)
+    total_time_seconds = _obtener_tiempo_computo()
+    session_elapsed_seconds = max(time.time() - start_time_global, total_time_seconds)
     render_callout(
-        f"<b>⏱️ Tiempo Total de Ejecución del Pipeline:</b> "
-        f"<b>{total_time_seconds:.2f} segundos</b> (<i>{total_time_seconds / 60:.2f} minutos</i>).",
+        f"<b>⏱️ Tiempo Real de Cómputo del Pipeline:</b> "
+        f"<b>{total_time_seconds:.2f} segundos</b> (<i>{total_time_seconds / 60:.2f} minutos</i>)<br>"
+        f"<small style='color:#64748B;'>Tiempo total de sesión abierta (incluyendo pausas humanas entre celdas): "
+        f"{session_elapsed_seconds / 60:.2f} minutos</small>",
         bg="#F8FAFC", border="#3B82F6"
     )
