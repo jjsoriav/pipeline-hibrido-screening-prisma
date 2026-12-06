@@ -31,6 +31,7 @@ from src.hybrid_search_colab_v3 import (
     generar_diagrama_prisma_v3,
     normalizar_scores_y_terminos_v3,
     procesar_archivos_etl,
+    respaldar_en_google_drive,
     resolver_configuracion_v3,
 )
 from datetime import datetime, timedelta, timezone
@@ -285,3 +286,30 @@ def test_notebook_ipynb_sincronizado_y_ejecutable_por_celdas(tmp_path, monkeypat
     assert ns["session_elapsed_seconds"] >= 1200.0
     assert (tmp_path / "diagrama_prisma.png").exists()
     assert any(p.suffix == ".xlsx" for p in tmp_path.iterdir())
+
+
+def test_respaldar_en_google_drive_aislado_y_tolerante_a_fallos(tmp_path):
+    f1 = tmp_path / "reporte.xlsx"
+    f1.write_bytes(b"dummy-xlsx")
+
+    drive_ok = MagicMock()
+    res = respaldar_en_google_drive(
+        [str(f1), str(tmp_path / "no_existe.png")],
+        "IR_Hybrid_test_corrida",
+        base_drive_dir=str(tmp_path / "MyDrive"),
+        drive_module=drive_ok,
+    )
+    assert res is not None
+    destino, copiados = res
+    drive_ok.mount.assert_called_once_with("/content/drive", force_remount=False)
+    assert copiados == ["reporte.xlsx"]
+    assert (Path(destino) / "reporte.xlsx").read_bytes() == b"dummy-xlsx"
+
+    drive_fail = MagicMock()
+    drive_fail.mount.side_effect = PermissionError("Permiso denegado")
+    assert respaldar_en_google_drive(
+        [str(f1)],
+        "IR_Hybrid_test_corrida",
+        base_drive_dir=str(tmp_path / "MyDrive"),
+        drive_module=drive_fail,
+    ) is None

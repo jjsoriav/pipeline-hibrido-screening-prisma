@@ -262,6 +262,34 @@ def render_callout(html_body, bg="#F8FAFC", border="#3B82F6"):
     """))
 
 
+def render_divider():
+    """Renderiza un separador sutil compatible con modo claro y oscuro de Colab."""
+    display(HTML('<hr style="border: 0; height: 1px; background: rgba(100, 116, 139, 0.25); margin: 20px 0;">'))
+
+
+def respaldar_en_google_drive(rutas_archivos, nombre_corrida, base_drive_dir="/content/drive/MyDrive", drive_module=None):
+    """Monta el Google Drive propio del usuario activo y copia allí sus entregables."""
+    if not HAS_COLAB and drive_module is None:
+        print("   ℹ️ Respaldo en Google Drive omitido (disponible solo dentro de Google Colab).")
+        return None
+    try:
+        import shutil
+        if drive_module is None:
+            from google.colab import drive as drive_module
+        drive_module.mount("/content/drive", force_remount=False)
+        destino = os.path.join(base_drive_dir, "PRISMA_Hybrid_Results", nombre_corrida)
+        os.makedirs(destino, exist_ok=True)
+        copiados = []
+        for src_p in rutas_archivos:
+            if src_p and os.path.exists(src_p):
+                shutil.copy2(src_p, os.path.join(destino, os.path.basename(src_p)))
+                copiados.append(os.path.basename(src_p))
+        return destino, copiados
+    except Exception as e_drv:
+        print(f"   ⚠️ No se pudo respaldar en Google Drive ({e_drv}). Tus archivos siguen intactos en {WORK_DIR}.")
+        return None
+
+
 def verificar_entorno_gpu(detener_sin_gpu=True):
     """Muestra estado visual de la GPU T4 y opcionalmente detiene si solo hay CPU."""
     if HAS_TORCH and torch.cuda.is_available():
@@ -386,7 +414,10 @@ def resolver_configuracion_v3(
     }
 
 
-def construir_hud_html(cfg, target_text, enriquecer_unpaywall=True, top_n_unpaywall=50, descargar_pdfs_automatico=False):
+def construir_hud_html(
+    cfg, target_text, enriquecer_unpaywall=True, top_n_unpaywall=50,
+    descargar_pdfs_automatico=False, guardar_en_drive=False
+):
     """Construye el HTML del HUD ejecutivo y la taxonomía desplegable de modelos."""
     target_palabras = len(str(target_text).split())
     target_badge = f"{target_palabras} palabras"
@@ -406,6 +437,8 @@ def construir_hud_html(cfg, target_text, enriquecer_unpaywall=True, top_n_unpayw
     if enriquecer_unpaywall: salidas_activas.append(f"Unpaywall Top-{top_n_unpaywall}")
     if descargar_pdfs_automatico and enriquecer_unpaywall:
         salidas_activas.append("Descarga PDFs (ZIP)")
+    if guardar_en_drive:
+        salidas_activas.append("Respaldo Drive (propio)")
 
     salidas_str = " &bull; ".join(salidas_activas) if salidas_activas else "Excel (por defecto)"
     disc = _html.escape(cfg["disciplina_activa"])
@@ -855,7 +888,7 @@ def procesar_archivos_etl(uploaded_dict):
 
 def renderizar_auditoria_calidad(df_master):
     """Renderiza el semáforo de completitud del corpus."""
-    display(HTML("<hr>"))
+    render_divider()
     print_banner("Auditoría de calidad del corpus (post-filtros)", color="#059669", icon="📊")
     render_callout(
         "<b>Auditoría de calidad:</b> Verifica completitud de campos críticos del corpus antes de correr el pipeline de IR. Informativo, no bloqueante.",
@@ -897,8 +930,8 @@ def renderizar_auditoria_calidad(df_master):
         </tr>""")
 
     display(HTML(f"""
-    <div style="margin:12px 0; font-family:{FONT_STACK};">
-        <h4 style="margin:0 0 8px 0; color:#1F2937;">📊 Estado de completitud del corpus (n={n_total:,})</h4>
+    <div style="margin:12px 0; padding:14px 16px; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:10px; font-family:{FONT_STACK}; color:#1E293B; box-shadow:0 1px 2px rgba(0,0,0,0.03);">
+        <h4 style="margin:0 0 10px 0; color:#0F172A; font-size:14px;">📊 Estado de completitud del corpus (n={n_total:,})</h4>
         <table style="border-collapse:collapse; width:100%; font-size:12px;">
             <thead>
                 <tr style="background:#1E293B; color:white;">
@@ -910,7 +943,7 @@ def renderizar_auditoria_calidad(df_master):
             </thead>
             <tbody>{"".join(filas)}</tbody>
         </table>
-        <div style="margin-top:8px; font-size:11px; color:#6B7280;">
+        <div style="margin-top:8px; font-size:11px; color:#64748B;">
             <b>Leyenda:</b> ✅ ≥95% (excelente) | ⚠️ 80-95% (aceptable) | 🚨 &lt;80% (revisar)
         </div>
     </div>
@@ -1824,6 +1857,7 @@ mostrar_wordcloud = True  # @param {type:"boolean"}
 mostrar_auditoria_calidad = True  # @param {type:"boolean"}
 mostrar_diagrama_prisma = False  # @param {type:"boolean"}
 usar_cache_embeddings = True  # @param {type:"boolean"}
+guardar_en_drive = False  # @param {type:"boolean"}
 concurrent_downloads = 4  # @param [2, 4, 8] {type:"raw"}
 n_custom_screening = 100  # @param {type:"integer"}
 
@@ -1853,7 +1887,8 @@ if _es_entorno_interactivo():
     if cfg_v3["aviso_fallback_excel"]:
         print("   ⚠️ Excel y CSV estaban ambos desactivados. Se activó Excel automáticamente para conservar resultados.")
     display(HTML(construir_hud_html(
-        cfg_v3, thesis_target, enriquecer_unpaywall, top_n_unpaywall, descargar_pdfs_automatico
+        cfg_v3, thesis_target, enriquecer_unpaywall, top_n_unpaywall,
+        descargar_pdfs_automatico, guardar_en_drive
     )))
     _registrar_tiempo_etapa("paso_3_config", _t_paso3)
 
@@ -1864,7 +1899,6 @@ if _es_entorno_interactivo():
 
 if _es_entorno_interactivo():
     _t_paso4 = time.time()
-    display(HTML("<hr>"))
     print_banner("Paso 4: Carga de bases de datos (Scopus, EBSCO, WOS, OpenAlex, Lens)", color="#EA4335", icon="📤")
     render_callout(
         "<b>💡 Dos formas de cargar tus archivos:</b><br>"
@@ -1936,7 +1970,6 @@ if _es_entorno_interactivo():
 
 if _es_entorno_interactivo():
     _t_paso5 = time.time()
-    display(HTML("<hr>"))
     print_banner("Paso 5: Ejecutando Red de Arrastre (BM25 + SBERT)", color="#FBBC05", icon="🕸️")
     print_banner("Paso 5a: Motor Léxico BM25 (Busca coincidencias exactas en todo el texto)", color="#FF6F00", icon="🟠")
 
@@ -1950,7 +1983,7 @@ if _es_entorno_interactivo():
     if HAS_TORCH and torch.cuda.is_available():
         torch.cuda.empty_cache()
 
-    display(HTML("<hr>"))
+    render_divider()
     print_banner("Paso 5b: Motor Semántico Bi-Encoder (Entiende sinónimos y contexto)", color="#1565C0", icon="🔵")
     t1 = time.time()
     if es_nomic:
@@ -2017,13 +2050,13 @@ if _es_entorno_interactivo():
     if HAS_TORCH and torch.cuda.is_available():
         torch.cuda.empty_cache()
 
-    display(HTML("<hr>"))
+    render_divider()
     print_banner("Paso 5c: Fusión A∪B (Unión de los mejores de BM25 + SBERT)", color="#2E7D32", icon="🟢")
     df_pool, pool_stats = construir_pool_fusion_v3(df_master, top_k_retrieval)
     print(f"   🟠 Solo BM25: {pool_stats['solo_bm25']} | 🔵 Solo SBERT: {pool_stats['solo_sbert']} | 🟢 AMBOS: {pool_stats['ambos']}")
     print(f"   ✅ Piscina unificada: {len(df_pool)} candidatos pasan al Cross-Encoder (en {time.time() - t0:.1f}s)")
 
-    display(HTML("<hr>"))
+    render_divider()
     print_banner("Paso 5d: Análisis Neuronal de Precisión (Cross-Encoder)", color="#34A853", icon="🔬")
     modelo_elegido_id = cfg_v3["modelo_elegido_id"]
     print(f"   📥 Inicializando Cross-Encoder: {modelo_elegido_id}")
@@ -2057,7 +2090,6 @@ if _es_entorno_interactivo():
     top_n_unpaywall_real = 0
 
     if enriquecer_unpaywall:
-        display(HTML("<hr>"))
         print_banner(f"Paso 6: Buscando PDFs gratis (Unpaywall Top-{top_n_unpaywall})", color="#FB923C", icon="🔓")
         render_callout(
             f"<b>Unpaywall Top-{top_n_unpaywall}:</b> Consulta la API pública de Unpaywall (solo envía DOIs) para localizar PDFs gratuitos legales en repositorios y preprints.",
@@ -2097,7 +2129,7 @@ if _es_entorno_interactivo():
     if descargar_pdfs_automatico and enriquecer_unpaywall and pdfs_gratis_count > 0:
         import requests as _req_pdf
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-        display(HTML("<hr>"))
+        render_divider()
         print_banner("Descargando PDFs abiertos automáticamente (ZIP)", color="#06B6D4", icon="⬇️")
         pdf_base = _construir_nombre_base(thesis_target, now_peru)
         pdf_dir = os.path.join(WORK_DIR, f"pdfs_{pdf_base}")
@@ -2174,7 +2206,6 @@ if _es_entorno_interactivo():
 
 if _es_entorno_interactivo():
     _t_paso7 = time.time()
-    display(HTML("<hr>"))
     print_banner("Paso 7: Pódium Final — Resultados consolidados", color="#EC4899", icon="👑")
     render_callout(
         "<b>Pódium Final:</b> Ranking consolidado con Relevancia Absoluta (%), enlaces clicables a DOI y PDFs abiertos en Unpaywall, tarjetas resumen y visualizaciones.",
@@ -2200,7 +2231,7 @@ if _es_entorno_interactivo():
     if mostrar_busqueda_interactiva and itables_show is not None:
         try:
             import ipywidgets as widgets
-            display(HTML("<h4>🔍 Búsqueda interactiva en resultados</h4>"))
+            display(HTML(f"<h4 style='font-family:{FONT_STACK}; margin:14px 0 8px 0;'>🔍 Búsqueda interactiva en resultados</h4>"))
             score_slider = widgets.FloatSlider(value=0, min=0, max=100, step=5, description="Relevancia mín (%):", layout=widgets.Layout(width="400px"))
             years_unique = ["Todos"] + sorted(df_final["year"].astype(str).unique().tolist(), key=lambda x: (x != "N/A", x))
             year_filter_w = widgets.SelectMultiple(options=years_unique, value=("Todos",), description="Años:", layout=widgets.Layout(width="300px"))
@@ -2227,7 +2258,7 @@ if _es_entorno_interactivo():
             mostrar_busqueda_interactiva = False
 
     if not mostrar_busqueda_interactiva or itables_show is None:
-        display(HTML("<h4>👑 Tabla Pódium Final (Navegable y Exportable)</h4>"))
+        display(HTML(f"<h4 style='font-family:{FONT_STACK}; margin:14px 0 8px 0;'>👑 Tabla Pódium Final (Navegable y Exportable)</h4>"))
         df_vis = _preparar_tabla_podio(df_final, nombres_fallback=True)
         styled_df = df_vis.style.background_gradient(subset=["Relevancia (%)"], cmap="Greens", vmin=0, vmax=100) if "Relevancia (%)" in df_vis.columns else df_vis
         if itables_show is not None:
@@ -2257,7 +2288,7 @@ if _es_entorno_interactivo():
             print("   ⚠️ wordcloud no instalado. Saltando.")
 
     if mostrar_diagrama_prisma:
-        display(HTML("<hr>"))
+        render_divider()
         print_banner("Diagrama PRISMA 2020 (Formato Oficial PRISMA-trAIce)", color="#0EA5E9", icon="📋")
         render_callout(
             "<b>Diagrama PRISMA 2020:</b> Flowchart oficial con las cifras reales del pipeline. Guardado siempre en <code>diagrama_prisma.png</code>.",
@@ -2280,7 +2311,6 @@ if _es_entorno_interactivo():
 
 if _es_entorno_interactivo():
     _t_paso8 = time.time()
-    display(HTML("<hr>"))
     print_banner("Paso 8: Exportación de Entregables y Reporte Excel", color="#059669", icon="📦")
     base_filename = _construir_nombre_base(thesis_target, now_peru)
     df_export, _suffix_export, _n_screening = seleccionar_subset_export(df_final, export_top_n, n_custom_screening)
@@ -2335,6 +2365,23 @@ if _es_entorno_interactivo():
             f"<div style='color:#6B7280; font-size:11px; margin-top:6px;'>🕐 {now_peru.strftime('%d/%m/%Y %H:%M:%S')} (Hora Perú UTC-5)</div>",
             bg="#FFFBEB", border="#D97706"
         )
+
+    if guardar_en_drive:
+        rutas_respaldo = list(archivos_principales + archivos_extra_v2)
+        for extra_art in ("diagrama_prisma.png", "wordcloud.png"):
+            ruta_art = os.path.join(WORK_DIR, extra_art)
+            if os.path.exists(ruta_art):
+                rutas_respaldo.append(ruta_art)
+        if "zip_path" in globals() and zip_path and os.path.exists(zip_path):
+            rutas_respaldo.append(zip_path)
+        res_drv = respaldar_en_google_drive(rutas_respaldo, base_filename)
+        if res_drv:
+            ruta_drv, copiados_drv = res_drv
+            render_callout(
+                f"<b>☁️ Respaldo guardado en tu Google Drive:</b> <code>{_html.escape(ruta_drv)}</code> "
+                f"({len(copiados_drv)} archivo(s) copiados de forma privada en tu cuenta).",
+                bg="#EFF6FF", border="#2563EB"
+            )
     _registrar_tiempo_etapa("paso_8_export", _t_paso8)
 
 
@@ -2344,7 +2391,6 @@ if _es_entorno_interactivo():
 
 if _es_entorno_interactivo():
     _t_paso9 = time.time()
-    display(HTML('<hr style="border: 0; height: 1px; background: rgba(15, 23, 42, 0.08); margin: 24px 0;">'))
     print_banner("Paso 9: Extracción Profunda en 5 Fases sobre los PDFs", color="#E11D48", icon="🤖")
     display(Markdown(construir_prompts_profundos(thesis_target)))
 

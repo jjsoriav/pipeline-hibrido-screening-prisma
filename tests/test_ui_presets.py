@@ -137,5 +137,8 @@ def test_sin_param_archivos_ya_en_panel_duplicado():
     src = Path("src/hybrid_search_colab_v3.py").read_text(encoding="utf-8")
     matches = re.findall(r"^\s*archivos_ya_en_panel\s*=", src, flags=re.MULTILINE)
     assert len(matches) == 1, f"Se esperaba 1 declaración de archivos_ya_en_panel y hay {len(matches)}"
+    assert "guardar_en_drive = False" in src
+    hud_drive = construir_hud_html(_resolver_base(), "word " * 120, guardar_en_drive=True)
+    assert "Respaldo Drive (propio)" in hud_drive
     assert len(PERFILES_DISCIPLINA) == 4
     assert len(PERFILES_EXPORTACION) == 5
