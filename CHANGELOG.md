@@ -306,5 +306,5 @@ Para consultar las decisiones de diseño arquitectónico, los registros de decis
 - [Keep a Changelog](https://keepachangelog.com/es/1.1.0/)
 - [Semantic Versioning](https://semver.org/lang/es/)
 - [Arquitectura y Decisiones de Diseño](docs/architecture.md)
-- [Issues abiertos](https://github.com/redentor159/pipeline-hibrido-screening-prisma/issues)
+- [Issues abiertos](https://github.com/jjsoriav/pipeline-hibrido-screening-prisma/issues)
 

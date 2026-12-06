@@ -156,7 +156,7 @@ El pipeline se ejecuta de forma interactiva directamente en Google Colab. No req
 Para entornos locales con soporte para scripts o automatización en lote, utiliza el motor modular [pipeline_hibrido_prisma.py](pipeline_hibrido_prisma.py):
 
 ```bash
-git clone https://github.com/redentor159/pipeline-hibrido-screening-prisma.git
+git clone https://github.com/jjsoriav/pipeline-hibrido-screening-prisma.git
 cd pipeline-hibrido-screening-prisma
 pip install -r requirements.txt
 python pipeline_hibrido_prisma.py
@@ -578,7 +578,7 @@ Si usas este pipeline en tu investigación, por favor cita:
   publisher    = {Zenodo},
   version      = {v3.0},
   doi          = {10.5281/zenodo.TU-DOI-AQUÍ},
-  url          = {https://github.com/redentor159/pipeline-hibrido-screening-prisma}
+  url          = {https://github.com/jjsoriav/pipeline-hibrido-screening-prisma}
 }
 ```
 
@@ -662,7 +662,7 @@ Universidad Católica Santo Toribio de Mogrovejo (USAT), Chiclayo, Perú.
 - 🎓 **ORCID**: [0009-0000-0688-2399](https://orcid.org/0009-0000-0688-2399)  
 - 📧 **Correo**: 72624280@usat.pe | josesoria554@gmail.com  
 - 📱 **Móvil**: +51 936 646 755  
-- 🐙 **GitHub**: [@redentor159](https://github.com/redentor159)  
+- 🐙 **GitHub**: [@jjsoriav](https://github.com/jjsoriav)  
 
 ### Asesor de Investigación y Coautor
 **Ing. Maximiliano Rodolfo Arroyo Ulloa, Mgtr.**  
@@ -688,11 +688,11 @@ Si usas este pipeline en tu tesis o paper, por favor:
 
 ## 📊 Estado del proyecto
 
-![GitHub stars](https://img.shields.io/github/stars/redentor159/pipeline-hibrido-screening-prisma.svg?style=social)
-![GitHub forks](https://img.shields.io/github/forks/redentor159/pipeline-hibrido-screening-prisma.svg?style=social)
-![GitHub issues](https://img.shields.io/github/issues/redentor159/pipeline-hibrido-screening-prisma.svg)
-![GitHub last commit](https://img.shields.io/github/last-commit/redentor159/pipeline-hibrido-screening-prisma.svg)
-![GitHub repo size](https://img.shields.io/github/repo-size/redentor159/pipeline-hibrido-screening-prisma.svg)
+![GitHub stars](https://img.shields.io/github/stars/jjsoriav/pipeline-hibrido-screening-prisma.svg?style=social)
+![GitHub forks](https://img.shields.io/github/forks/jjsoriav/pipeline-hibrido-screening-prisma.svg?style=social)
+![GitHub issues](https://img.shields.io/github/issues/jjsoriav/pipeline-hibrido-screening-prisma.svg)
+![GitHub last commit](https://img.shields.io/github/last-commit/jjsoriav/pipeline-hibrido-screening-prisma.svg)
+![GitHub repo size](https://img.shields.io/github/repo-size/jjsoriav/pipeline-hibrido-screening-prisma.svg)
 
 ---
 

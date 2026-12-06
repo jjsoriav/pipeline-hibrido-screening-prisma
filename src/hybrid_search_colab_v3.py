@@ -2,7 +2,7 @@
 # %% [markdown]
 # # 🎓 Buscador Sistemático de Antecedentes — Motor Híbrido PRISMA (v3.0)
 #
-# **Motor de Cribado Académico PRISMA** · *José Soria — USAT (Ingeniería Industrial)* · [📖 Manual Técnico y Documentación en GitHub →](https://github.com/redentor159/pipeline-hibrido-screening-prisma)
+# **Motor de Cribado Académico PRISMA** · *José Soria — USAT (Ingeniería Industrial)* · [📖 Manual Técnico y Documentación en GitHub →](https://github.com/jjsoriav/pipeline-hibrido-screening-prisma)
 #
 # > **¿Qué hace esta herramienta?** Lee miles de artículos exportados desde **Scopus, Web of Science, EBSCO, OpenAlex, Lens.org o Europe PMC**, limpia y unifica los datos, y combina **BM25 + SBERT + Cross-Encoder** para entregarte un ranking priorizado listo para tu tesis o revisión sistemática **PRISMA-trAIce** *(Paper LEIRD 2026 — Soria Vásquez, Arroyo Ulloa & Peche Cieza, USAT)*.
 #
